@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { RoutableRef } from '../../../../source-routes'
+import type { RoutableRef } from '../source-routes'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import FeedbackEmptyState from '@antfu/design/components/Feedback/FeedbackEmptyState.vue'
 import FeedbackLoading from '@antfu/design/components/Feedback/FeedbackLoading.vue'
-import { createGithubSource } from '@pulls.review/core/github'
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useAppContext } from '../../../../app-context'
-import DiffsPage from '../../../../components/diff/DiffsPage.vue'
-import { useCommitView } from '../../../../composables/useCommitView'
-import { useDocumentTitle } from '../../../../composables/useDocumentTitle'
-import { resolveStoredTokenMeta } from '../../../../composables/useGithubTokenMeta'
-import { createDiffsStore } from '../../../../stores/diffs-store'
+import { useAppContext } from '../app-context'
+import DiffsPage from '../components/diff/DiffsPage.vue'
+import { useCommitView } from '../composables/useCommitView'
+import { useDocumentTitle } from '../composables/useDocumentTitle'
+import { parentForRef } from '../source-routes'
+import { commitSourceForRef, createSourceForRef } from '../sources'
+import { createDiffsStore } from '../stores/diffs-store'
 
 const props = defineProps<{ sourceRef: RoutableRef }>()
 
@@ -24,19 +24,15 @@ const ref = props.sourceRef
 // `?from=<login>` deep-links a shared analysis (see plans/07); read once, never rewritten.
 const from = typeof route.query.from === 'string' ? route.query.from : undefined
 
-const parent = createDiffsStore(createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta }), { cache, llm, from })
-const { store, commitNav, selected } = useCommitView(
-  parent,
-  sha => createGithubSource({ kind: 'github-commit', owner: ref.owner, repo: ref.repo, sha }, credentials, { tokenMeta: resolveStoredTokenMeta }),
-  { cache, llm },
-)
+const parent = createDiffsStore(createSourceForRef(ref, credentials), { cache, llm, from })
+const { store, commitNav, selected } = useCommitView(parent, commitSourceForRef(ref, credentials), { cache, llm })
 
 // Matches the header's title and label; before the diff loads, the repo still
 // identifies what is opening.
 useDocumentTitle(() => {
   const diff = store.value.diff
   if (!diff)
-    return `${ref.owner}/${ref.repo}`
+    return parentForRef(ref)?.label ?? ''
   return diff.label ? `${diff.title} (${diff.label})` : diff.title
 })
 
