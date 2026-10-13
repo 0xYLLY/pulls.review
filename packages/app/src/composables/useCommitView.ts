@@ -17,9 +17,10 @@ export interface CommitNav {
 /**
  * Lets a diff with several commits be read one commit at a time: `?commit=<sha>` on the
  * diff's own route opens that commit as its own store, so the parent (and its commit
- * list) stays mounted while the page swaps what it renders.
+ * list) stays mounted while the page swaps what it renders. Without `sourceFor` there
+ * is no commit to open, so no list either.
  */
-export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => DiffSource, options: DiffsStoreOptions) {
+export function useCommitView(parent: DiffsStore, sourceFor: ((sha: string) => DiffSource) | undefined, options: DiffsStoreOptions) {
   const route = useRoute()
   const router = useRouter()
 
@@ -32,7 +33,7 @@ export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => Di
     scope?.stop()
     scope = undefined
     commitStore.value = undefined
-    if (sha) {
+    if (sha && sourceFor) {
       scope = effectScope()
       commitStore.value = scope.run(() => createDiffsStore(sourceFor(sha), options))
       commitStore.value!.load()
@@ -46,7 +47,7 @@ export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => Di
 
   const commitNav = computed<CommitNav | undefined>(() => {
     const commits = parent.diff?.commits
-    if (!commits || commits.length < 2)
+    if (!sourceFor || !commits || commits.length < 2)
       return undefined
     return { commits, selected: selected.value, select }
   })

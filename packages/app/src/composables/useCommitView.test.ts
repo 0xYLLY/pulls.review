@@ -24,17 +24,18 @@ afterEach(() => {
   scrollTo.mockReset()
 })
 
-async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS) {
+async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true } = {}) {
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
   const fetched: string[] = []
   let view!: ReturnType<typeof useCommitView>
   const Page = defineComponent({
     setup() {
       const parent = createDiffsStore(source({ ...parentPayload, commits }), { cache })
-      view = useCommitView(parent, (sha) => {
+      const sourceFor = (sha: string) => {
         fetched.push(sha)
         return source({ ref: { kind: 'paste', hash: sha }, title: `commit ${sha}` })
-      }, { cache })
+      }
+      view = useCommitView(parent, commitSource ? sourceFor : undefined, { cache })
       parent.load()
       return () => h('div')
     },
@@ -57,6 +58,14 @@ describe('useCommitView', () => {
   it('offers no navigation for a diff with a single commit', async () => {
     const { view } = await setup('/diff', [COMMITS[0]!])
     expect(view.commitNav.value).toBeUndefined()
+  })
+
+  it('offers no navigation, and opens no commit, for a diff whose host has no commit source', async () => {
+    const { view, fetched } = await setup('/diff?commit=bbb', COMMITS, { commitSource: false })
+
+    expect(view.commitNav.value).toBeUndefined()
+    expect(view.store.value.diff?.title).toBe('parent')
+    expect(fetched).toEqual([])
   })
 
   it('opens the commit named by ?commit= as its own diff and returns to the parent on back', async () => {

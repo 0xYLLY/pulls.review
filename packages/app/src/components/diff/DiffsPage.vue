@@ -16,6 +16,7 @@ import { CHAT_PANEL_DOCK_MIN_WIDTH } from '../../state/chat-panel'
 import { GROUP_SIDEBAR_MAX_RATIO, GROUP_SIDEBAR_MIN_WIDTH, groupSidebarWidth, isWide, showGroupSidebar } from '../../state/group-nav'
 import { scrollBehavior } from '../../state/smooth-scroll'
 import GithubTokenRecovery from '../settings/GithubTokenRecovery.vue'
+import GitlabTokenRecovery from '../settings/GitlabTokenRecovery.vue'
 import { diffVirtualizerKey } from './diff-virtualizer'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupSidebar from './DiffGroupSidebar.vue'
@@ -229,6 +230,11 @@ function refreshFromBanner() {
             class="mxa max-w-200 border border-base border-rounded p4"
             @saved="store?.load()"
           />
+          <GitlabTokenRecovery
+            v-else-if="store?.auth === 'gitlab-token'"
+            class="mxa max-w-200 border border-base border-rounded p4"
+            @saved="store?.load()"
+          />
         </div>
       </template>
       <template v-else-if="diff && grouped">
@@ -319,6 +325,10 @@ function refreshFromBanner() {
                 </div>
               </div>
             </slot>
+
+            <div v-if="diff.incomplete" class="mb-4 border border-amber:20 rounded-lg bg-amber:10 bg-raised px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+              {{ $t('pr.incomplete') }}
+            </div>
 
             <SharedAnalysisBanner v-if="store?.shared" :store="store" />
 
