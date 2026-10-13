@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # Every image and the npm registry are arguments, so a network without internet access
 # can name its own mirrors.
 ARG NODE_IMAGE=node:24-slim
