@@ -28,6 +28,15 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
   PR_GITLAB_HOST=gitlab.example.com pnpm run build
   ```
 
+  Or build it as a Docker image, which serves the site on port 80:
+
+  ```sh
+  docker build --build-arg PR_GITLAB_HOST=gitlab.example.com -t pulls-review .
+  docker run -p 8080:80 pulls-review
+  ```
+
+  The image build also takes its base images and npm registry as arguments (`NODE_IMAGE`, `NGINX_IMAGE`, `NPM_REGISTRY`), for a network that reaches them through its own mirrors.
+
   The instance must be reachable over HTTPS from the browser and allow cross-origin API requests, which GitLab does by default.
 
 ## Use in GitHub
