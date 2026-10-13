@@ -1,0 +1,61 @@
+# The same checks as `.github/workflows/ci.yml`, then the site's image. Every image and
+# the npm registry are variables, so an instance without internet access can name its
+# own mirrors.
+variables:
+  NODE_IMAGE: node:24
+  NPM_REGISTRY: https://registry.npmjs.org/
+  npm_config_registry: $NPM_REGISTRY
+  pnpm_config_registry: $NPM_REGISTRY
+
+default:
+  image: $NODE_IMAGE
+  before_script:
+    - npm install --global "$(node -p "require('./package.json').packageManager")"
+    # Install scripts stay off: the root `prepare` sets up agent skills, which the checks don't need.
+    - pnpm install --frozen-lockfile --ignore-scripts
+
+lint:
+  script:
+    - pnpm run lint
+
+typecheck:
+  script:
+    - pnpm --filter @pulls.review/app run build:embed
+    - pnpm run typecheck
+
+# Builds the site from the `Dockerfile` and pushes it to this project's container registry,
+# tagged with the commit and, on the default branch, `latest`. Runs once the checks pass.
+image:
+  stage: deploy
+  image: $DOCKER_IMAGE
+  services:
+    - $DOCKER_DIND_IMAGE
+  variables:
+    DOCKER_IMAGE: docker:29
+    DOCKER_DIND_IMAGE: docker:29-dind
+    DOCKER_TLS_CERTDIR: /certs
+    # What the `Dockerfile` builds from and serves with.
+    SITE_NODE_IMAGE: node:24-slim
+    SITE_NGINX_IMAGE: nginx:alpine
+    # The GitLab instance the site opens merge requests from: the one running this pipeline.
+    SITE_GITLAB_HOST: $CI_SERVER_HOST
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - >-
+      docker build
+      --build-arg NODE_IMAGE="$SITE_NODE_IMAGE"
+      --build-arg NGINX_IMAGE="$SITE_NGINX_IMAGE"
+      --build-arg NPM_REGISTRY="$NPM_REGISTRY"
+      --build-arg PR_GITLAB_HOST="$SITE_GITLAB_HOST"
+      --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+      .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE:latest"
+        docker push "$CI_REGISTRY_IMAGE:latest"
+      fi
