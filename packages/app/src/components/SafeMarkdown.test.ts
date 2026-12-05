@@ -25,6 +25,23 @@ it('drops javascript: links', async () => {
   expect(wrapper.find('a[href^="javascript"]').exists()).toBe(false)
 })
 
+it('drops tags that run script, restyle the page or post a form', async () => {
+  const wrapper = await render([
+    '<script src="https://evil.example/a.js"></script>',
+    '<script>alert(1)</script>',
+    '<iframe src="https://evil.example"></iframe>',
+    '<style>body{display:none}</style>',
+    '<base href="https://evil.example/">',
+    '<form action="https://evil.example"><input name="t"></form>',
+    '<svg><a><animate attributeName="href" values="javascript:alert(1)" /></a></svg>',
+    'still here',
+  ].join('\n\n'))
+
+  expect(wrapper.text()).toContain('still here')
+  for (const tag of ['script', 'iframe', 'style', 'base', 'form', 'svg'])
+    expect(wrapper.find(tag).exists(), tag).toBe(false)
+})
+
 it('still renders ordinary Markdown', async () => {
   const wrapper = await render('**bold** and [a link](https://gitlab.example.com/x)')
 
