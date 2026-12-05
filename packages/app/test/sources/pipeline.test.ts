@@ -154,6 +154,18 @@ describe('a GitLab merge request, from API to view', () => {
     })
   })
 
+  it('approves the head the reviewer is looking at, not whatever was pushed since', async () => {
+    const calls = stubApi(responses)
+    const store = await loadStore(calls)
+
+    await store.reviews!.submitReview('APPROVE', '')
+
+    expect(calls.find(call => call.method === 'POST')).toMatchObject({
+      url: `${MERGE_REQUEST_API}/approve`,
+      body: { sha: MERGE_REQUEST_SHAS.head_sha },
+    })
+  })
+
   it('sends GitLab only the GitLab token', async () => {
     const calls = stubApi(responses)
     await loadStore(calls)

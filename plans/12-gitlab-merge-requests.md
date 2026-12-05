@@ -75,7 +75,7 @@ GitLab has no review object. The `ReviewsApi` contract maps like this:
 | `reply`                | `POST discussions/:id/notes`                                        |
 | `editComment`/`delete` | `PUT`/`DELETE notes/:id`                                            |
 | `resolveThread`        | `PUT discussions/:id` `resolved: true` (`unresolveThread`: `false`) |
-| `submitReview`         | `APPROVE`: `POST approve`; a body: `POST notes`                     |
+| `submitReview`         | `APPROVE`: `POST approve` with the head `sha`; a body: `POST notes` |
 | `revokeApproval`       | `POST unapprove`                                                    |
 
 `ReviewsApi.supports` says what a source's review model has. GitLab reports
@@ -102,6 +102,9 @@ translates:
 A comment is placed on the version the reviewer loaded. If the merge request
 has moved past it (new commits, a force push), the write is refused with the
 `diffOutdated` diagnostic rather than landing on lines the reviewer never saw.
+An approval is pinned the same way: it carries the head `sha` on screen, and
+GitLab's 409 for a moved head becomes `diffOutdated` rather than approving
+commits the reviewer never saw.
 
 Reading back, a thread whose position is pinned to an older head is
 `outdated`. GitLab itself moves a position forward while its line survives new
