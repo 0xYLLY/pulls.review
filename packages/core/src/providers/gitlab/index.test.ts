@@ -184,25 +184,42 @@ describe('gitlab reviews', () => {
     const calls = stubGitlab({ [`POST ${API}/notes`]: () => ({ id: 9 }), [`POST ${API}/approve`]: () => ({}), [`POST ${API}/unapprove`]: () => ({}) })
     const { reviews } = createGitlabMergeRequestSource(ref, credentials)
 
-    await reviews.submitReview('COMMENT', 'general remark')
-    await reviews.submitReview('APPROVE', '')
-    await reviews.submitReview('APPROVE', 'lgtm')
+    await reviews.submitReview('COMMENT', 'general remark', undefined, 'head')
+    await reviews.submitReview('APPROVE', '', undefined, 'head')
+    await reviews.submitReview('APPROVE', 'lgtm', undefined, 'head')
     await reviews.revokeApproval!()
 
     expect(calls.map(({ url, body }) => [url.slice(API.length), body])).toEqual([
       ['/notes', { body: 'general remark' }],
-      ['/approve', undefined],
-      ['/approve', undefined],
+      ['/approve', { sha: 'head' }],
+      ['/approve', { sha: 'head' }],
       ['/notes', { body: 'lgtm' }],
       ['/unapprove', undefined],
     ])
+  })
+
+  it('refuses to approve once the merge request has moved past the loaded diff', async () => {
+    // GitLab answers 409 when `sha` is no longer the merge request's head.
+    const calls = stubGitlab({ [`POST ${API}/approve`]: () => new Response(JSON.stringify({ message: 'SHA does not match HEAD of source branch' }), { status: 409 }) })
+    const { reviews } = createGitlabMergeRequestSource(ref, credentials)
+
+    await expect(reviews.submitReview('APPROVE', 'lgtm', undefined, 'head')).rejects.toMatchObject({ name: 'diffOutdated' })
+    expect(calls).toHaveLength(1)
+  })
+
+  it('refuses to approve without the head on screen, instead of approving whatever GitLab has now', async () => {
+    const calls = stubGitlab({ [`POST ${API}/approve`]: () => ({}) })
+    const { reviews } = createGitlabMergeRequestSource(ref, credentials)
+
+    await expect(reviews.submitReview('APPROVE', 'lgtm')).rejects.toMatchObject({ name: 'approvalNeedsHead' })
+    expect(calls).toHaveLength(0)
   })
 
   it('leaves no summary behind when GitLab refuses the approval', async () => {
     const calls = stubGitlab({ [`POST ${API}/approve`]: () => new Response(JSON.stringify({ message: '401 Unauthorized' }), { status: 401 }) })
     const { reviews } = createGitlabMergeRequestSource(ref, credentials)
 
-    await expect(reviews.submitReview('APPROVE', 'lgtm')).rejects.toMatchObject({ name: 'approvalRefused' })
+    await expect(reviews.submitReview('APPROVE', 'lgtm', undefined, 'head')).rejects.toMatchObject({ name: 'approvalRefused' })
     expect(calls).toHaveLength(1)
   })
 

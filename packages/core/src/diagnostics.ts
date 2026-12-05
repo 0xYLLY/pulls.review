@@ -28,10 +28,14 @@ export const diagnostics = defineDiagnostics({
     },
     diffOutdated: {
       why: 'The merge request has new commits since this diff was loaded.',
-      fix: 'Refresh the diff, then comment again.',
+      fix: 'Refresh the diff, then try again.',
     },
     lineNotInDiff: {
       why: (p: { path: string, line: number }) => `Line ${p.line} of ${p.path} is not part of this diff.`,
+    },
+    approvalNeedsHead: {
+      why: 'There is no loaded diff to pin the approval to.',
+      fix: 'Load the diff, then approve again.',
     },
     approvalRefused: {
       why: 'GitLab did not accept the approval.',
