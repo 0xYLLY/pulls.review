@@ -207,11 +207,19 @@ describe('gitlab reviews', () => {
     expect(calls).toHaveLength(1)
   })
 
+  it('refuses to approve without the head on screen, instead of approving whatever GitLab has now', async () => {
+    const calls = stubGitlab({ [`POST ${API}/approve`]: () => ({}) })
+    const { reviews } = createGitlabMergeRequestSource(ref, credentials)
+
+    await expect(reviews.submitReview('APPROVE', 'lgtm')).rejects.toMatchObject({ name: 'approvalNeedsHead' })
+    expect(calls).toHaveLength(0)
+  })
+
   it('leaves no summary behind when GitLab refuses the approval', async () => {
     const calls = stubGitlab({ [`POST ${API}/approve`]: () => new Response(JSON.stringify({ message: '401 Unauthorized' }), { status: 401 }) })
     const { reviews } = createGitlabMergeRequestSource(ref, credentials)
 
-    await expect(reviews.submitReview('APPROVE', 'lgtm')).rejects.toMatchObject({ name: 'approvalRefused' })
+    await expect(reviews.submitReview('APPROVE', 'lgtm', undefined, 'head')).rejects.toMatchObject({ name: 'approvalRefused' })
     expect(calls).toHaveLength(1)
   })
 

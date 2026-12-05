@@ -33,6 +33,10 @@ export const diagnostics = defineDiagnostics({
     lineNotInDiff: {
       why: (p: { path: string, line: number }) => `Line ${p.line} of ${p.path} is not part of this diff.`,
     },
+    approvalNeedsHead: {
+      why: 'There is no loaded diff to pin the approval to.',
+      fix: 'Load the diff, then approve again.',
+    },
     approvalRefused: {
       why: 'GitLab did not accept the approval.',
       fix: 'You may be the author, have approved already, or not be an eligible approver.',
