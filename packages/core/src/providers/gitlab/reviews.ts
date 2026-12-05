@@ -52,10 +52,10 @@ export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef
     deleteComment: commentId => asWrite(() => deleteNote(client, mr, commentId)),
     resolveThread: threadId => asWrite(() => setDiscussionResolved(client, mr, threadId, true)),
     unresolveThread: threadId => asWrite(() => setDiscussionResolved(client, mr, threadId, false)),
-    submitReview: (verdict, body) => asWrite(async () => {
+    submitReview: (verdict, body, _pendingReview, headSha) => asWrite(async () => {
       // Approving first: a refused approval must not leave its summary behind as a stray comment.
       if (verdict === 'APPROVE')
-        await approve(client, mr)
+        await approve(client, mr, headSha)
       if (body.trim())
         await createNote(client, mr, body)
     }),

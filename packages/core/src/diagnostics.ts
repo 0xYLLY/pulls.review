@@ -28,7 +28,7 @@ export const diagnostics = defineDiagnostics({
     },
     diffOutdated: {
       why: 'The merge request has new commits since this diff was loaded.',
-      fix: 'Refresh the diff, then comment again.',
+      fix: 'Refresh the diff, then try again.',
     },
     lineNotInDiff: {
       why: (p: { path: string, line: number }) => `Line ${p.line} of ${p.path} is not part of this diff.`,
