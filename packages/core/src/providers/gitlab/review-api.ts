@@ -74,9 +74,9 @@ export async function deleteNote(client: GitlabClient, mr: MergeRequestRef, note
  * so commits pushed after the reviewer loaded the diff are never approved unseen.
  * GitLab answers 401 to a valid token whose user may not approve this merge request.
  */
-export async function approve(client: GitlabClient, mr: MergeRequestRef, sha: string | undefined): Promise<void> {
+export async function approve(client: GitlabClient, mr: MergeRequestRef, sha: string): Promise<void> {
   try {
-    await client.request(`${mergeRequestPath(mr)}/approve`, { method: 'POST', body: sha ? { sha } : undefined })
+    await client.request(`${mergeRequestPath(mr)}/approve`, { method: 'POST', body: { sha } })
   }
   catch (err) {
     if (err instanceof GitlabApiError && err.status === 409)
