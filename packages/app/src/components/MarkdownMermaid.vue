@@ -11,6 +11,8 @@ const isDark = inject(isDarkKey, defaultIsDark)
 
 // `beautiful-mermaid` covers fewer diagram types than GitHub's renderer and throws on
 // the rest (and on invalid source), which then stays readable as the code block it was.
+// It escapes labels and ignores `style`/`classDef`, so the SVG is safe to inline; its stylesheet
+// does `@import` fonts from Google, though, which an air-gapped build can't reach and shouldn't try.
 const svg = computed(() => {
   try {
     return renderMermaidSVG(props.content, {
@@ -18,7 +20,7 @@ const svg = computed(() => {
       fg: isDark.value ? '#e5e5e5' : '#262626',
       transparent: true,
       padding: 16,
-    })
+    }).replace(/@import url\([^)]*\);/g, '')
   }
   catch {
     return undefined
