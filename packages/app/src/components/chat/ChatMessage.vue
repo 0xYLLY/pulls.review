@@ -2,9 +2,9 @@
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import type { ToolCall } from '@earendil-works/pi-ai'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
-import { Markdown } from '@comark/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import Markdown from '../SafeMarkdown'
 
 const props = defineProps<{
   message: AgentMessage
