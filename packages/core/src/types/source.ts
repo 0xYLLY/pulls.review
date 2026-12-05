@@ -107,8 +107,11 @@ export interface ReviewsApi {
   resolveThread: (threadId: string) => Promise<void>
   /** Reopens a resolved thread, where the source can. */
   unresolveThread?: (threadId: string) => Promise<void>
-  /** Submits `pendingReview` when given, else a review with no draft comments. */
-  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }) => Promise<void>
+  /**
+   * Submits `pendingReview` when given, else a review with no draft comments.
+   * `headSha` is the head of the diff on screen; a source that can pins an approval to it.
+   */
+  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }, headSha?: string) => Promise<void>
   discardPendingReview: (pendingReview: { id: number }) => Promise<void>
   /** Withdraws the viewer's approval, where the source can. */
   revokeApproval?: () => Promise<void>

@@ -5,9 +5,9 @@ import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.v
 import DisplayBadge from '@antfu/design/components/Display/DisplayBadge.vue'
 import DisplayDate from '@antfu/design/components/Display/DisplayDate.vue'
 import FormTextarea from '@antfu/design/components/Form/FormTextarea.vue'
-import { Markdown } from '@comark/vue'
 import { ref } from 'vue'
 import GithubAvatar from '../GithubAvatar.vue'
+import Markdown from '../SafeMarkdown'
 
 const props = defineProps<{
   comment: ReviewComment

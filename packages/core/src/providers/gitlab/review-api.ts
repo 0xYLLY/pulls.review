@@ -69,12 +69,18 @@ export async function deleteNote(client: GitlabClient, mr: MergeRequestRef, note
   await client.request(`${mergeRequestPath(mr)}/notes/${noteId}`, { method: 'DELETE' })
 }
 
-/** GitLab answers 401 to a valid token whose user may not approve this merge request. */
-export async function approve(client: GitlabClient, mr: MergeRequestRef): Promise<void> {
+/**
+ * Approves `sha` only: GitLab answers 409 once the merge request's head has moved past it,
+ * so commits pushed after the reviewer loaded the diff are never approved unseen.
+ * GitLab answers 401 to a valid token whose user may not approve this merge request.
+ */
+export async function approve(client: GitlabClient, mr: MergeRequestRef, sha: string): Promise<void> {
   try {
-    await client.request(`${mergeRequestPath(mr)}/approve`, { method: 'POST' })
+    await client.request(`${mergeRequestPath(mr)}/approve`, { method: 'POST', body: { sha } })
   }
   catch (err) {
+    if (err instanceof GitlabApiError && err.status === 409)
+      throw diagnostics.diffOutdated()
     throw err instanceof GitlabApiError && err.status === 401 ? diagnostics.approvalRefused() : err
   }
 }

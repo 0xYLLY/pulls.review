@@ -2,6 +2,7 @@ import type { ReviewsApi } from '../../types/source'
 import type { MergeRequestRef } from './api'
 import type { GitlabClient } from './client'
 import type { DiffVersion } from './position'
+import { diagnostics } from '../../diagnostics'
 import { fetchMergeRequest, mergeRequestUrl } from './api'
 import { toGitlabPosition } from './position'
 import { approve, createDiffDiscussion, createNote, deleteNote, fetchApprovals, fetchDiscussions, replyToDiscussion, setDiscussionResolved, unapprove, updateNote } from './review-api'
@@ -52,10 +53,14 @@ export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef
     deleteComment: commentId => asWrite(() => deleteNote(client, mr, commentId)),
     resolveThread: threadId => asWrite(() => setDiscussionResolved(client, mr, threadId, true)),
     unresolveThread: threadId => asWrite(() => setDiscussionResolved(client, mr, threadId, false)),
-    submitReview: (verdict, body) => asWrite(async () => {
+    submitReview: (verdict, body, _pendingReview, headSha) => asWrite(async () => {
       // Approving first: a refused approval must not leave its summary behind as a stray comment.
-      if (verdict === 'APPROVE')
-        await approve(client, mr)
+      if (verdict === 'APPROVE') {
+        // Without a sha GitLab approves whatever its head is now: refuse rather than approve unseen commits.
+        if (!headSha)
+          throw diagnostics.approvalNeedsHead()
+        await approve(client, mr, headSha)
+      }
       if (body.trim())
         await createNote(client, mr, body)
     }),

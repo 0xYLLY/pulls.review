@@ -95,7 +95,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
     editComment: (commentId: number, body: string) => mutate(() => api.editComment(commentId, body)),
     deleteComment: (commentId: number) => mutate(() => api.deleteComment(commentId)),
     resolveThread: (threadId: string) => mutate(() => api.resolveThread(threadId)),
-    submitReview: (verdict: ReviewVerdict, body: string) => mutate(() => api.submitReview(verdict, body, data.value.pendingReview)),
+    submitReview: (verdict: ReviewVerdict, body: string) => mutate(() => api.submitReview(verdict, body, data.value.pendingReview, opts.getHeadSha())),
     discardPendingReview,
     revokeApproval: revokeApproval && (() => mutate(revokeApproval)),
   }) as DiffsStoreReviews

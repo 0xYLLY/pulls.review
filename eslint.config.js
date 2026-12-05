@@ -18,4 +18,11 @@ export default antfu(
       },
     },
   },
+  {
+    files: ['packages/app/src/**/*.{ts,vue}'],
+    ignores: ['packages/app/src/components/SafeMarkdown.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [{ name: '@comark/vue', importNames: ['Markdown'], message: 'Render Markdown through components/SafeMarkdown, which strips event handlers from raw HTML.' }] }],
+    },
+  },
 )
