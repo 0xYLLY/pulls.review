@@ -42,6 +42,18 @@ it('drops tags that run script, restyle the page or post a form', async () => {
     expect(wrapper.find(tag).exists(), tag).toBe(false)
 })
 
+it('drops the author\'s style and class, so nothing can be laid over the app', async () => {
+  const wrapper = await render([
+    '<div style="position:fixed;inset:0;z-index:9999"><a href="https://evil.example">Sign in again</a></div>',
+    '<p class="fixed inset-0 z-50">overlay</p>',
+    '**bold**{style="position:fixed" class="fixed"}',
+  ].join('\n\n'))
+
+  expect(wrapper.text()).toContain('Sign in again')
+  expect(wrapper.find('.comark-content [style]').exists()).toBe(false)
+  expect(wrapper.find('.comark-content [class]').exists()).toBe(false)
+})
+
 it('still renders ordinary Markdown', async () => {
   const wrapper = await render('**bold** and [a link](https://gitlab.example.com/x)')
 
