@@ -74,6 +74,7 @@ export interface DiffsStoreReviews {
   editComment: (commentId: number, body: string) => Promise<void>
   deleteComment: (commentId: number) => Promise<void>
   resolveThread: (threadId: string) => Promise<void>
+  unresolveThread?: (threadId: string) => Promise<void>
   submitReview: (verdict: ReviewVerdict, body: string) => Promise<void>
   discardPendingReview: () => Promise<void>
   /** `undefined` = the source has no approval of the viewer's to withdraw. */

@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { DiffsStore } from '../../stores/types'
+import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { computed, ref } from 'vue'
+import AppModal from '../AppModal.vue'
 import DiffReviewButton from './DiffReviewButton.vue'
 import DiffStats from './DiffStats.vue'
 import ReviewProgressModal from './ReviewProgressModal.vue'
 import ReviewSubmitModal from './ReviewSubmitModal.vue'
+import ReviewThreadCard from './ReviewThreadCard.vue'
 
 const props = defineProps<{
   document?: Document | ShadowRoot
@@ -22,6 +25,8 @@ const deletions = computed(() => files.value.reduce((sum, file) => sum + file.de
 const progress = computed(() => totalFiles.value === 0 ? 1 : reviewedCount.value / totalFiles.value)
 
 const reviews = computed(() => props.store.reviews)
+const resolved = computed(() => reviews.value?.threads.filter(thread => thread.resolved) ?? [])
+const historyOpen = ref(false)
 const reviewModalOpen = ref(false)
 const progressModalOpen = ref(false)
 </script>
@@ -40,6 +45,19 @@ const progressModalOpen = ref(false)
       <span v-if="compact" class="text-xs font-mono">{{ reviewedCount }}<span class="opacity-50">/{{ totalFiles }}</span></span>
       <span v-else>{{ reviewedCount }} <span class="text-xs opacity-50">{{ $t('pr.reviewedOf', { total: totalFiles }) }}</span></span>
     </button>
+    <ActionButton v-if="resolved.length" size="sm" variant="text" icon="i-ph:check-circle" @click="historyOpen = true">
+      {{ $t('file.resolved', { n: resolved.length }) }}
+    </ActionButton>
+    <AppModal v-if="reviews" v-model:open="historyOpen" :title="$t('gitlabReview.resolved')" :document="document">
+      <div v-for="thread in resolved" :key="thread.rootId" class="mb-3">
+        <div class="break-all text-xs font-mono">
+          {{ thread.path }}{{ thread.line ? `:${thread.line}` : '' }}
+          <span v-if="thread.outdated">{{ $t('share.outdated') }}</span>
+        </div>
+        <ReviewThreadCard :thread="thread" :reviews="reviews" />
+      </div>
+      <p v-if="!resolved.length">{{ $t('file.resolved', { n: 0 }) }}</p>
+    </AppModal>
     <DiffReviewButton
       v-if="reviews?.canWrite"
       :pending-comment-count="reviews.pendingCommentCount"

@@ -25,6 +25,8 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
       await resolve()
     if (!current.value)
       throw new Error(t('errors.tokenRequired', { provider }))
+    if (!canWrite.value)
+      throw new Error(writeBlockedReason.value ?? t('gitlabReview.readOnly'))
     try {
       return await action()
     }

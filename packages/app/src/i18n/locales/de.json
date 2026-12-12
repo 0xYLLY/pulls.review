@@ -465,5 +465,11 @@
       "current": "Ausgecheckt",
       "github": "Oder ein GitHub-Pull-Request, -Vergleich oder -Commit"
     }
+  },
+  "gitlabReview": {
+    "resolved": "Erledigte Diskussionen",
+    "reopen": "Wieder öffnen",
+    "readOnly": "Du hast nur Lesezugriff.",
+    "unavailable": "Diese Aktion ist nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut."
   }
 }

@@ -75,7 +75,15 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
       await mutate(() => api.discardPendingReview(pending))
   }
 
-  const { revokeApproval } = api
+  const { revokeApproval, unresolveThread } = api
+
+  async function changeResolution(threadId: string, resolved: boolean) {
+    const thread = data.value.threads.find(item => item.threadId === threadId)
+    const action = resolved ? api.resolveThread : unresolveThread
+    if (!action || !threadId || thread?.resolved !== !resolved || thread.pending)
+      throw new Error(t('gitlabReview.unavailable'))
+    await mutate(() => action(threadId))
+  }
 
   return reactive({
     supports: api.supports,
@@ -94,7 +102,8 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
     reply: (rootCommentId: number, body: string) => mutate(() => api.reply(rootCommentId, body)),
     editComment: (commentId: number, body: string) => mutate(() => api.editComment(commentId, body)),
     deleteComment: (commentId: number) => mutate(() => api.deleteComment(commentId)),
-    resolveThread: (threadId: string) => mutate(() => api.resolveThread(threadId)),
+    resolveThread: (threadId: string) => changeResolution(threadId, true),
+    unresolveThread: unresolveThread && ((threadId: string) => changeResolution(threadId, false)),
     submitReview: (verdict: ReviewVerdict, body: string) => mutate(() => api.submitReview(verdict, body, data.value.pendingReview, opts.getHeadSha())),
     discardPendingReview,
     revokeApproval: revokeApproval && (() => mutate(revokeApproval)),

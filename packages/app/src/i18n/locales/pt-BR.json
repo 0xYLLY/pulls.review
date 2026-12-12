@@ -465,5 +465,11 @@
       "current": "Branch atual",
       "github": "Ou um pull request, comparação ou commit do GitHub"
     }
+  },
+  "gitlabReview": {
+    "resolved": "Discussões resolvidas",
+    "reopen": "Reabrir",
+    "readOnly": "Você tem acesso somente para leitura.",
+    "unavailable": "Esta ação não está mais disponível. Atualize e tente novamente."
   }
 }

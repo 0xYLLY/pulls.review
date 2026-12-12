@@ -465,5 +465,11 @@
       "current": "目前分支",
       "github": "或開啟 GitHub 的 Pull Request、比較或提交"
     }
+  },
+  "gitlabReview": {
+    "resolved": "已解決的討論",
+    "reopen": "重新開啟",
+    "readOnly": "你只有唯讀權限。",
+    "unavailable": "此操作已無法使用。請重新整理後再試一次。"
   }
 }

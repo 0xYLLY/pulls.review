@@ -160,11 +160,11 @@ watch(containerRef, (el, previousEl) => {
 }, { immediate: true })
 onBeforeUnmount(() => resizeObserver?.disconnect())
 
-// --- Review comment threads (github only - `store.reviews` is undefined elsewhere) ---
+// --- Review comment threads (only for sources that support reviews) ---
 
 const reviews = computed(() => props.store.reviews)
 
-// Resolved and outdated threads are hidden by design; the global toggle hides
+// Resolved threads appear in the history dialog instead of inline; the global toggle hides
 // submitted threads but never the viewer's own pending drafts.
 const visibleThreads = computed(() => {
   const r = reviews.value

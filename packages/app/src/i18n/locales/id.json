@@ -465,5 +465,11 @@
       "current": "Branch saat ini",
       "github": "Atau pull request, perbandingan, atau commit GitHub"
     }
+  },
+  "gitlabReview": {
+    "resolved": "Diskusi terselesaikan",
+    "reopen": "Buka kembali",
+    "readOnly": "Akses Anda hanya untuk membaca.",
+    "unavailable": "Tindakan ini tidak tersedia lagi. Muat ulang dan coba lagi."
   }
 }

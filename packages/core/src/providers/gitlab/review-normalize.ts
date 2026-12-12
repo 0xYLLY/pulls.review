@@ -42,7 +42,7 @@ export function normalizeReviewData(input: {
       threads.push({
         rootId: root.id,
         ...fromGitlabPosition(root.position, input.headSha),
-        resolved: resolvable.length > 0 && resolvable.every(note => note.resolved),
+        resolved: resolvable.length ? resolvable.every(note => note.resolved) : undefined,
         threadId: discussion.id,
         pending: false,
         comments: notes.map(toComment),

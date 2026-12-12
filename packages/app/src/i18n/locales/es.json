@@ -465,5 +465,11 @@
       "current": "Rama actual",
       "github": "O un pull request, comparación o commit de GitHub"
     }
+  },
+  "gitlabReview": {
+    "resolved": "Discusiones resueltas",
+    "reopen": "Reabrir",
+    "readOnly": "Solo tienes acceso de lectura.",
+    "unavailable": "Esta acción ya no está disponible. Actualiza la página e inténtalo de nuevo."
   }
 }

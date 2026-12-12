@@ -474,5 +474,11 @@
       "current": "Checked out",
       "github": "Or a GitHub pull request, compare or commit"
     }
+  },
+  "gitlabReview": {
+    "resolved": "Resolved discussions",
+    "reopen": "Reopen",
+    "readOnly": "You have read-only access.",
+    "unavailable": "This action is no longer available. Refresh and try again."
   }
 }
