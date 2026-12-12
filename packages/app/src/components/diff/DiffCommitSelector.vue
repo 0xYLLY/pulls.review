@@ -48,7 +48,7 @@ const current = computed(() => {
   return baseline.value?.viewing ? SINCE : ALL
 })
 
-function choose(value: string) {
+function choose(value?: string) {
   if (value === SINCE)
     baseline.value?.open()
   else
