@@ -88,11 +88,14 @@ The template carries three placeholders:
 | `{{PR_GITLAB_HOST}}`     | `host[:port]` of the GitLab instance | `@include`, the page origin check    |
 | `{{PR_GITLAB_HOSTNAME}}` | the same host without its port       | `@match`                             |
 
-The deployment renders them when it starts and serves the result at
-`{site}/pulls-review-gitlab.user.js`. Unconfigured, it serves nothing there.
-The same deployment sends `frame-ancestors` naming the GitLab origin and gives
-the site its runtime GitLab host, which MUST equal `{{PR_GITLAB_HOST}}`. That
-contract lives with the deployment, not in this package.
+The Docker image renders them when it starts (`docker/configure.sh`, from
+`PR_GITLAB_HOST` and `PR_SITE_ORIGIN`) and serves the result at
+`{site}/pulls-review-gitlab.user.js`. Without both values that path is a 404,
+and the template itself is never served. The same step sends `frame-ancestors`
+naming the GitLab origin and gives the site its runtime GitLab host, so the
+framed site and the script agree on the instance. The image workflow
+(`.github/workflows/gitlab-image.yml`) checks both cases against example
+hosts.
 
 `@match` carries the hostname because userscript managers differ on ports in
 `@match`; `@include` carries the port. When the script runs it checks the
@@ -114,7 +117,11 @@ script at a release, not at every deployment.
 
 Unit tests (happy-dom): configuration checks, merge request paths, mounting,
 host pinning, navigation, focus and keyboard, the CSP notice and teardown. A
-build test bundles the template and checks its placeholders, that it names no
-endpoint, and that it compiles once rendered.
+build test bundles the template and checks its placeholders and that it names
+no endpoint. It then runs the rendered script in a page on the configured host,
+where the panel appears, and on another port, where it does not; the
+unrendered template does nothing. The image workflow fetches the rendered
+script from a container started with example hosts, and gets a 404 from one
+started without them.
 
-Not checked against a running GitLab instance.
+Not checked against a running GitLab instance or in a userscript manager.

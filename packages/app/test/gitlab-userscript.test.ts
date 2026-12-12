@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { Script } from 'node:vm'
+import { Window } from 'happy-dom'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { buildGitlabUserscriptTemplate } from '../vite.config.gitlab'
 
@@ -40,10 +40,24 @@ describe('gitlab userscript template', () => {
     expect(template).toContain('.dark .bg-base')
   })
 
-  it('is valid JavaScript once rendered', () => {
+  it('runs once rendered: the panel appears on the configured host and nowhere else', async () => {
     const rendered = render(template, { site: 'https://review.example.com', host: 'gitlab.example.com:8443', hostname: 'gitlab.example.com' })
     expect(rendered).not.toContain('{{')
-    // Compiles only; running it needs a GitLab page (see src/embed/gitlab/main.test.ts).
-    expect(() => new Script(rendered)).not.toThrow()
+    const panelOn = async (url: string) => {
+      const page = new Window({ url })
+      page.eval(rendered)
+      const mounted = !!page.document.getElementById('pulls-review-gitlab')
+      await page.happyDOM.close()
+      return mounted
+    }
+    expect(await panelOn('https://gitlab.example.com:8443/group/project/-/merge_requests/1')).toBe(true)
+    expect(await panelOn('https://gitlab.example.com/group/project/-/merge_requests/1')).toBe(false)
+  })
+
+  it('does nothing when run unrendered', async () => {
+    const page = new Window({ url: 'https://gitlab.example.com/group/project/-/merge_requests/1' })
+    page.eval(template)
+    expect(page.document.getElementById('pulls-review-gitlab')).toBeNull()
+    await page.happyDOM.close()
   })
 })
