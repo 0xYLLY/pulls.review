@@ -24,6 +24,20 @@ describe('commentComposer', () => {
     expect(wrapper.emitted('submit')).toEqual([['check this', 'draft'], ['check this', 'single']])
   })
 
+  it('keeps the text and Cancel available after a refused write', async () => {
+    const { wrapper } = mountComposer({ hasPendingReview: false, reviewMode: false, canDraft: true })
+    await wrapper.get('textarea').setValue('keep this')
+    await wrapper.setProps({ readOnly: true, error: 'Forbidden' })
+    expect(wrapper.get('textarea').element.value).toBe('keep this')
+    await wrapper.get('textarea').trigger('keydown.enter', { ctrlKey: true })
+    await wrapper.get('textarea').trigger('keydown.enter', { metaKey: true })
+    const buttons = wrapper.findAll('button')
+    expect(buttons.map(button => button.element.disabled)).toEqual([false, true, true])
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    await buttons[0]!.trigger('click')
+    expect(wrapper.emitted('cancel')).toHaveLength(1)
+  })
+
   it('posts at once, by button or shortcut, where the source has no pending reviews', async () => {
     const { wrapper, labels } = mountComposer({ hasPendingReview: false, reviewMode: false })
     expect(labels()).toEqual(['Cancel', 'Add single comment'])
