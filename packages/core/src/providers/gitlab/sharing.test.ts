@@ -3,7 +3,7 @@ import type { Credentials } from '../../types/source'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseSharedAnalysisBody } from '../shared-analysis-body'
 import { createGitlabClient } from './client'
-import { createGitlabSharingApi, gitlabSitePath, renderSharedAnalysisNote } from './sharing'
+import { createGitlabSharingApi, renderSharedAnalysisNote } from './sharing'
 
 const mr = { project: 'group/sub/project', iid: '12' }
 const API = 'https://gitlab.com/api/v4/projects/group%2Fsub%2Fproject/merge_requests/12'
@@ -57,8 +57,23 @@ describe('renderSharedAnalysisNote', () => {
     expect(parseSharedAnalysisBody(renderSharedAnalysisNote('gitlab.com', mr, 'ada', analysis))).toEqual(analysis)
   })
 
-  it('names another instance in the link, so it can never read as a gitlab.com project', () => {
-    expect(gitlabSitePath('gitlab.example.com', mr)).toBe('/gl/@gitlab.example.com/group/sub/project/-/merge_requests/12')
+  it('links to the configured deployment and preserves its port', () => {
+    const body = renderSharedAnalysisNote('gitlab.example.com:8443', mr, 'ada+bot', analysis, 'https://review.example.com:9443/')
+    expect(body).toContain('https://review.example.com:9443/gl/group/sub/project/-/merge_requests/12?from=ada%2Bbot')
+    expect(body).toContain('[pulls.review](https://review.example.com:9443)')
+    expect(body).not.toContain('https://pulls.review')
+    expect(parseSharedAnalysisBody(body)).toEqual(analysis)
+  })
+
+  it('refuses to share on another instance without a site, before any request', async () => {
+    stubNotes([])
+    const api = createGitlabSharingApi(createGitlabClient('gitlab.example.com', credentials), mr)
+    await expect(api.upsert('ada', analysis)).rejects.toMatchObject({ name: 'gitlabSiteRequired' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it.each(['https://pulls.review', 'http://example.com', 'https://user@example.com', 'https://example.com/path', 'https://example.com?', 'https://example.com#', 'https://example.com:65536', 'https://example.com/../', 'https://example.com\n'])('rejects an unsafe custom origin %j', (origin) => {
+    expect(() => renderSharedAnalysisNote('gitlab.example.com', mr, 'ada', analysis, origin)).toThrow()
   })
 })
 

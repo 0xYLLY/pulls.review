@@ -18,14 +18,17 @@ lint:
   script:
     - pnpm run lint
 
+test:
+  script:
+    - sh docker/configure.test.sh
+    - pnpm run test
+
 typecheck:
   script:
     - pnpm --filter @pulls.review/app run build:embed
     - pnpm run typecheck
 
-# Builds the site from the `Dockerfile` and pushes it to this project's container registry,
-# tagged with the commit and, on the default branch, `latest`. Runs once the checks pass.
-image:
+.docker:
   stage: deploy
   image: $DOCKER_IMAGE
   services:
@@ -37,20 +40,27 @@ image:
     # What the `Dockerfile` builds from and serves with.
     SITE_NODE_IMAGE: node:24-slim
     SITE_NGINX_IMAGE: nginx:alpine
-    # The GitLab instance the site opens merge requests from: the one running this pipeline.
-    SITE_GITLAB_HOST: $CI_SERVER_HOST
+  before_script: []
+
+# Only the registry image carries this installation's settings.
+site-image:
+  extends: .docker
+  variables:
+    SITE_GITLAB_HOST: $CI_SERVER_FQDN
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
+    - test -n "$SITE_GITLAB_HOST"
     - >-
       docker build
       --build-arg NODE_IMAGE="$SITE_NODE_IMAGE"
       --build-arg NGINX_IMAGE="$SITE_NGINX_IMAGE"
       --build-arg NPM_REGISTRY="$NPM_REGISTRY"
       --build-arg PR_GITLAB_HOST="$SITE_GITLAB_HOST"
+      --build-arg PR_SITE_ORIGIN="$PR_SITE_ORIGIN"
       --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
       .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
@@ -59,3 +69,25 @@ image:
         docker tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE:latest"
         docker push "$CI_REGISTRY_IMAGE:latest"
       fi
+
+# Optional generic archive for a protected, trusted runner with Docker support.
+offline-image:
+  extends: .docker
+  rules:
+    - if: '$SITE_OFFLINE_ARCHIVE == "true" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - >-
+      docker build --platform linux/amd64 --provenance=false --sbom=false
+      --build-arg NODE_IMAGE="$SITE_NODE_IMAGE"
+      --build-arg NGINX_IMAGE="$SITE_NGINX_IMAGE"
+      --build-arg NPM_REGISTRY="$NPM_REGISTRY"
+      --tag "pulls-review:$CI_COMMIT_SHA" . >/dev/null 2>&1
+    - docker save -o image.tar "pulls-review:$CI_COMMIT_SHA"
+    - gzip -n -c image.tar > "pulls-review-$CI_COMMIT_SHA.tar.gz"
+    - sha256sum "pulls-review-$CI_COMMIT_SHA.tar.gz" > "pulls-review-$CI_COMMIT_SHA.tar.gz.sha256"
+  artifacts:
+    name: pulls-review-linux-amd64-$CI_COMMIT_SHA
+    expire_in: 14 days
+    paths:
+      - pulls-review-$CI_COMMIT_SHA.tar.gz
+      - pulls-review-$CI_COMMIT_SHA.tar.gz.sha256
