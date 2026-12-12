@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "審查變更",
-    "updateUserscript": "更新使用者腳本"
+    "updateUserscript": "更新使用者腳本",
+    "gitlab": {
+      "open": "審查變更",
+      "panelLabel": "審查面板",
+      "frameTitle": "此合併請求的審查",
+      "openInNewTab": "在新分頁中開啟",
+      "close": "關閉審查",
+      "resize": "調整審查面板寬度",
+      "frameBlocked": "此 GitLab 執行個體不允許在本頁面內載入審查。請改在新分頁中開啟。"
+    }
   },
   "pulls": {
     "loading": "正在載入 pull request…",

@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "审查变更",
-    "updateUserscript": "更新用户脚本"
+    "updateUserscript": "更新用户脚本",
+    "gitlab": {
+      "open": "审查变更",
+      "panelLabel": "审查面板",
+      "frameTitle": "此合并请求的审查",
+      "openInNewTab": "在新标签页中打开",
+      "close": "关闭审查",
+      "resize": "调整审查面板宽度",
+      "frameBlocked": "此 GitLab 实例不允许在本页面内加载审查。请改为在新标签页中打开。"
+    }
   },
   "pulls": {
     "loading": "正在加载 pull request…",

@@ -21,6 +21,7 @@
     "scripts/**/*.ts",
     "vite.config.ts",
     "vite.config.embed.ts",
+    "vite.config.gitlab.ts",
     "vite.config.local.ts",
     "vitest.config.ts",
     "uno.config.ts"

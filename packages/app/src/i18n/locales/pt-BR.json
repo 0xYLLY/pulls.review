@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Revisar alterações",
-    "updateUserscript": "Atualizar userscript"
+    "updateUserscript": "Atualizar userscript",
+    "gitlab": {
+      "open": "Revisar alterações",
+      "panelLabel": "Painel de revisão",
+      "frameTitle": "Revisão deste merge request",
+      "openInNewTab": "Abrir em uma nova aba",
+      "close": "Fechar revisão",
+      "resize": "Redimensionar o painel de revisão",
+      "frameBlocked": "Esta instância do GitLab não permite carregar a revisão dentro desta página. Abra-a em uma nova aba."
+    }
   },
   "pulls": {
     "loading": "Carregando pull requests…",

@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Review Changes",
-    "updateUserscript": "Update userscript"
+    "updateUserscript": "Update userscript",
+    "gitlab": {
+      "open": "Review changes",
+      "panelLabel": "Review panel",
+      "frameTitle": "Review of this merge request",
+      "openInNewTab": "Open in a new tab",
+      "close": "Close review",
+      "resize": "Resize review panel",
+      "frameBlocked": "This GitLab instance does not let the review load inside this page. Open it in a new tab instead."
+    }
   },
   "pulls": {
     "loading": "Loading pull requests…",

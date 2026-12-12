@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "変更をレビュー",
-    "updateUserscript": "ユーザースクリプトを更新"
+    "updateUserscript": "ユーザースクリプトを更新",
+    "gitlab": {
+      "open": "変更をレビュー",
+      "panelLabel": "レビューパネル",
+      "frameTitle": "このマージリクエストのレビュー",
+      "openInNewTab": "新しいタブで開く",
+      "close": "レビューを閉じる",
+      "resize": "レビューパネルの幅を変更",
+      "frameBlocked": "この GitLab インスタンスでは、このページ内にレビューを読み込めません。新しいタブで開いてください。"
+    }
   },
   "pulls": {
     "loading": "pull request を読み込み中…",

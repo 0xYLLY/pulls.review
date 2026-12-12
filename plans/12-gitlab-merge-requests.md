@@ -22,8 +22,9 @@ diff.
   the merge request, approve and revoke approval.
 - Sharing an AI analysis as a note, in the comment format of Plan 07.
 
-Not built: CI status, a GitLab userscript, compare and commit routes, OAuth,
-merging, and more than one GitLab instance in a single build.
+Not built: CI status, compare and commit routes, OAuth,
+merging, and more than one GitLab instance in a single build. The GitLab
+userscript is Plan 15.
 
 ## The ref and its keys
 

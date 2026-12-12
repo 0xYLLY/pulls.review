@@ -406,6 +406,12 @@ land later without a rewrite:
   so the page reflows beside the drawer; `https://pulls.review/gh/...` links
   to the current PR open in the drawer (honouring `?from=`), with an appended
   icon that still opens the site in a new tab.
+- The site build also emits a GitLab userscript template
+  (`vite.config.gitlab.ts`, `plans/15-gitlab-userscript.md`). Unlike the
+  GitHub embed it carries no app code: `app/embed/gitlab/` adds an opener and a
+  drawer that frames the site's `/gl/...` page, which keeps its own origin,
+  storage and credentials. The deployment fills in the site origin and GitLab
+  host.
 - Diff layout (split/unified) is user-toggleable; both are supported by
   `@pierre/diffs`.
 - The group list is user-toggleable between tabs in the sticky `DiffsHeader`

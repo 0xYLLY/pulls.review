@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Tinjau Perubahan",
-    "updateUserscript": "Perbarui userscript"
+    "updateUserscript": "Perbarui userscript",
+    "gitlab": {
+      "open": "Tinjau Perubahan",
+      "panelLabel": "Panel tinjauan",
+      "frameTitle": "Tinjauan merge request ini",
+      "openInNewTab": "Buka di tab baru",
+      "close": "Tutup tinjauan",
+      "resize": "Ubah lebar panel tinjauan",
+      "frameBlocked": "Instans GitLab ini tidak mengizinkan tinjauan dimuat di halaman ini. Buka di tab baru saja."
+    }
   },
   "pulls": {
     "loading": "Memuat pull request…",

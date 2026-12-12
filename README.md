@@ -39,6 +39,18 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
 
   The instance must be reachable over HTTPS from the browser and allow cross-origin API requests, which GitLab does by default.
 
+### Review from the merge request page
+
+A self-managed deployment can serve a userscript that opens the review in a panel on each GitLab merge request page. The deployment configures it with the site's origin and the GitLab host; unconfigured, it serves no script. The site and GitLab must be on different origins.
+
+1. Install a userscript manager such as Tampermonkey or Violentmonkey.
+2. Open `https://<review site>/pulls-review-gitlab.user.js` and install the script.
+3. Open a merge request on GitLab and select **Review changes** at the right edge of the page.
+
+The review runs on the site, in a frame. Enter the GitLab token in the panel's **Settings**: the panel keeps its own settings, and the GitLab page never sees them.
+
+GitLab may refuse to frame another site. A GitLab administrator allows it by adding the review site's origin to the `frame_src` directive of GitLab's content security policy (`gitlab_rails['content_security_policy']` in `gitlab.rb`), keeping the sources already listed. Until then, and on gitlab.com, use **Open in a new tab** in the panel's header.
+
 ### Download a Docker image for offline use
 
 Each push to the fork's GitLab feature and integration branches builds a generic Linux amd64 image. Open **Actions → GitLab offline image**, select the run for the trusted commit, and download `pulls-review-linux-amd64-<commit>` within 14 days. Extract the ZIP and transfer both files to the offline machine.

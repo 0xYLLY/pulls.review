@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Änderungen reviewen",
-    "updateUserscript": "Userscript aktualisieren"
+    "updateUserscript": "Userscript aktualisieren",
+    "gitlab": {
+      "open": "Änderungen reviewen",
+      "panelLabel": "Review-Bereich",
+      "frameTitle": "Review dieses Merge Requests",
+      "openInNewTab": "In neuem Tab öffnen",
+      "close": "Review schließen",
+      "resize": "Breite des Review-Bereichs ändern",
+      "frameBlocked": "Diese GitLab-Instanz lässt das Review nicht innerhalb dieser Seite laden. Öffne es stattdessen in einem neuen Tab."
+    }
   },
   "pulls": {
     "loading": "Pull Requests werden geladen…",

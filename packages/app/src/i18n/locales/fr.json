@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Relire les modifications",
-    "updateUserscript": "Mettre à jour le userscript"
+    "updateUserscript": "Mettre à jour le userscript",
+    "gitlab": {
+      "open": "Relire les modifications",
+      "panelLabel": "Panneau de relecture",
+      "frameTitle": "Relecture de cette merge request",
+      "openInNewTab": "Ouvrir dans un nouvel onglet",
+      "close": "Fermer la relecture",
+      "resize": "Redimensionner le panneau de relecture",
+      "frameBlocked": "Cette instance GitLab ne permet pas de charger la relecture dans cette page. Ouvrez-la plutôt dans un nouvel onglet."
+    }
   },
   "pulls": {
     "loading": "Chargement des pull requests…",

@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Ревью изменений",
-    "updateUserscript": "Обновить userscript"
+    "updateUserscript": "Обновить userscript",
+    "gitlab": {
+      "open": "Ревью изменений",
+      "panelLabel": "Панель ревью",
+      "frameTitle": "Ревью этого merge request",
+      "openInNewTab": "Открыть в новой вкладке",
+      "close": "Закрыть ревью",
+      "resize": "Изменить ширину панели ревью",
+      "frameBlocked": "Этот экземпляр GitLab не позволяет загрузить ревью внутри страницы. Откройте его в новой вкладке."
+    }
   },
   "pulls": {
     "loading": "Загрузка pull request'ов…",
