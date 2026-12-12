@@ -95,6 +95,7 @@ offline-image:
 
 # Opt in only after provisioning the isolated runner and pins in Plan 16.
 gitlab-analysis:
+  stage: deploy
   image:
     name: $PULLS_REVIEW_ANALYSIS_IMAGE
     entrypoint: ['']

@@ -57,6 +57,9 @@ function stubGitlab(notes: ReturnType<typeof note>[] = []) {
     scopes: ['api'],
     sha: head,
     diffHead: head,
+    baseSha: 'c'.repeat(40),
+    startSha: 'd'.repeat(40),
+    targetBranch: 'trunk',
     failWrite: 0,
     writes: [] as { url: string, method: string, body: string }[],
   }
@@ -73,7 +76,8 @@ function stubGitlab(notes: ReturnType<typeof note>[] = []) {
         state: 'opened',
         web_url: `${projectUrl}/-/merge_requests/12`,
         sha: state.sha,
-        diff_refs: { base_sha: 'base', start_sha: 'start', head_sha: state.diffHead },
+        target_branch: state.targetBranch,
+        diff_refs: { base_sha: state.baseSha, start_sha: state.startSha, head_sha: state.diffHead },
         changes_count: '1',
       })
     }
@@ -214,7 +218,7 @@ describe('runGitlabCi', () => {
     expect(analyze).not.toHaveBeenCalled()
   })
 
-  it.each([{ login: '' }, { scopes: ['read_api'] }, { sha: '' }, { diffHead: other }])('fails closed before analysis for %o', async (override) => {
+  it.each([{ login: '' }, { scopes: ['read_api'] }, { sha: '' }, { diffHead: other }, { baseSha: '' }, { startSha: '' }])('fails closed before analysis for %o', async (override) => {
     const { state } = stubGitlab()
     Object.assign(state, override)
     expect((await runGitlabCi(env, pins, analyze)).ok).toBe(false)
@@ -222,13 +226,19 @@ describe('runGitlabCi', () => {
     expect(state.writes).toEqual([])
   })
 
-  it('skips publication when the live SHA changes while diff refs still point at the old head', async () => {
+  it.each([
+    { sha: other },
+    { sha: other, diffHead: other },
+    { baseSha: other },
+    { startSha: other },
+    { targetBranch: 'release' },
+  ])('skips publication after a push or retarget during analysis (%o)', async (change) => {
     const { state } = stubGitlab()
     const outcome = await runGitlabCi(env, pins, async () => {
-      state.sha = other
+      Object.assign(state, change)
       return { result, transcript: [] }
     })
-    expect(outcome.ok).toBe(false)
+    expect(outcome).toEqual({ ok: false, message: 'GitLab analysis stopped during diff verification or note publication.' })
     expect(state.writes).toEqual([])
   })
 
@@ -252,6 +262,6 @@ describe('runGitlabCi', () => {
   it('keeps GitLab response bodies out of failure messages', async () => {
     const { state } = stubGitlab()
     state.failWrite = 403
-    expect(await runGitlabCi(env, pins, analyze)).toEqual({ ok: false, message: 'GitLab analysis stopped during head verification or note publication.' })
+    expect(await runGitlabCi(env, pins, analyze)).toEqual({ ok: false, message: 'GitLab analysis stopped during diff verification or note publication.' })
   })
 })

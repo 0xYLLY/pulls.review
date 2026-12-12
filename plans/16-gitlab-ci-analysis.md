@@ -114,11 +114,18 @@ analysis. A matching head skips the model and the write. An older analysis
 is updated in place. A note outside that window may be missed. A project
 resource group serializes runs.
 
-The MR must remain open with matching live and diff head SHAs. The CLI
-checks again immediately before each POST or PUT, including after a deleted
-note. GitLab notes have no conditional SHA write, so a push after the last
-read can still race the write. Only `{ headSha, result }` goes into the
-shared payload. The app can flag a stale result. No transcript is shared.
+The MR must remain open with matching live and diff head SHAs. Before each
+POST or PUT, including after a deleted note, the CLI verifies that the target
+branch and the base, start and head SHAs still match the original diff.
+GitLab notes have no conditional SHA write, so a push or retarget after the
+last read can still race the write. Only `{ headSha, result }` goes into the
+shared payload. No transcript is shared.
+
+After a push, compare the head shown in the note with the current MR head.
+The app can flag an outdated result when it offers a choice of analyses.
+Following the note link without a local analysis can load the shared result
+directly without a warning. After a retarget, check the diff too. A change
+of target can leave the head unchanged and the next run will skip that head.
 
 The job reports only a fixed success or failure message. On failure, check
 the protected settings, pins, CA trust, bot permissions, model availability
