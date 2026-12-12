@@ -1,5 +1,5 @@
 import type { DiffsPayload, GroupedResult } from '@pulls.review/core/types'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import partiallyReviewed from '../../../test/fixtures/synthetic/partially-reviewed.json'
@@ -84,9 +84,9 @@ describe('diffsPage drawer navigation', () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(700)
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(336)
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
-    const wrapper = shallowMount(DiffsPage, {
+    const wrapper = mount(DiffsPage, {
       props: { store, document },
-      global: { plugins: [i18n], stubs: { DiffGroup: false, FileTreeDrawer: false } },
+      global: { plugins: [i18n], stubs: { DiffsHeader: true, FileDiff: true, FileTree: true, ChatWidget: true } },
       attachTo: document.body,
     })
     wrappers.push(wrapper)
@@ -96,7 +96,7 @@ describe('diffsPage drawer navigation', () => {
       await nextTick()
       const buttons = document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')
       const button = [...buttons].find(matches)
-      expect(button).toBeDefined()
+      expect(button, document.querySelector('[role="dialog"]')?.textContent ?? 'Drawer missing').toBeDefined()
       button!.click()
       await nextTick()
       await nextTick()
