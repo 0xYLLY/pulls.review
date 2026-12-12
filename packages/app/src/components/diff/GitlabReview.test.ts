@@ -4,25 +4,40 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createStorage } from 'unstorage'
 import memoryDriver from 'unstorage/drivers/memory'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { effectScope } from 'vue'
 import { MERGE_REQUEST_API as api, MERGE_REQUEST_REF, MERGE_REQUEST_RESPONSES, MERGE_REQUEST_SHAS } from '../../../test/fixtures/gitlab/merge-request'
+import { settingsCredentials } from '../../app-context'
 import { i18n } from '../../i18n'
+import { settings } from '../../state/settings'
 import { createDiffsStore } from '../../stores/diffs-store'
 import DiffPrMeta from './DiffPrMeta.vue'
+import ReviewSummaries from './ReviewSummaries.vue'
 
 const target = { path: 'src/upload.ts', side: 'additions', line: 2 } as const
 const position = { position_type: 'text', ...MERGE_REQUEST_SHAS, new_path: target.path, old_path: target.path, new_line: 2 }
 let wrapper: ReturnType<typeof mount> | undefined
 
+let storeScope: ReturnType<typeof effectScope>
+const originalTokens = settings.value.gitlabTokens
+
+function setToken(value: string) {
+  settings.value = { ...settings.value, gitlabTokens: { [MERGE_REQUEST_REF.host]: value } }
+}
+
 afterEach(() => {
+  storeScope?.stop()
+  settings.value = { ...settings.value, gitlabTokens: originalTokens }
   wrapper?.unmount()
   vi.unstubAllGlobals()
 })
 
-async function setup(scope = 'api') {
+async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy' | 'current') {
   const responses = structuredClone(MERGE_REQUEST_RESPONSES)
-  const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean }[] }[])[1]!
-  for (const note of discussion.notes)
+  const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean, author: { avatar_url: string | null } }[] }[])[1]!
+  for (const note of discussion.notes) {
     note.resolved = true
+    note.author.avatar_url = null
+  }
   const drafts = [1, 2, 3].map(id => ({ id, note: `private note ${id}`, position: { ...position }, resolve_discussion: false }))
   drafts[2]!.position.head_sha = 'old'
   const writes: { path: string, method: string, body: unknown }[] = []
@@ -54,13 +69,27 @@ async function setup(scope = 'api') {
       throw new Error(`Unexpected request ${path}`)
     return Response.json(responses[url])
   })
-  const source = createGitlabMergeRequestSource(MERGE_REQUEST_REF, {
-    githubToken: async () => undefined,
-    gitlabToken: async () => 'fixture',
-  }, { tokenMeta: async () => ({ login: 'bob', scopes: [scope] }) })
+  setToken('fixture')
+  const source = createGitlabMergeRequestSource(MERGE_REQUEST_REF, settingsCredentials, {
+    tokenMeta: async (_, token) => token === 'fixture'
+      ? { login: 'bob', scopes: [scope] }
+      : { login: 'ada', scopes: ['read_api'] },
+  })
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
+  if (cached) {
+    const seed = createGitlabMergeRequestSource(MERGE_REQUEST_REF, settingsCredentials)
+    const diff = await seed.fetch()
+    if (cached === 'legacy')
+      delete diff.startSha
+    await cache.diffs.putDiff(await seed.key(), diff, diff.head!.sha)
+    if (cached === 'base_sha' || cached === 'start_sha') {
+      const details = responses[api] as { diff_refs: typeof MERGE_REQUEST_SHAS }
+      details.diff_refs[cached] = 'retargeted'
+    }
+  }
   const snapshot = vi.spyOn(cache.diffs, 'setReviewData')
-  const store = createDiffsStore(source, { cache })
+  storeScope = effectScope()
+  const store = storeScope.run(() => createDiffsStore(source, { cache }))!
   await store.load()
   await flushPromises()
   const reviews = store.reviews!
@@ -85,6 +114,75 @@ async function select(index: number) {
 }
 
 describe('merge request reviews from GitLab REST to the diff header', () => {
+  it('clears the private preview and write access immediately on sign-out', async () => {
+    const { reviews, writes } = await setup()
+    await click('Private drafts (3)')
+    await select(0)
+    await click('Publish selected')
+    expect(document.body.textContent).toContain('private note 1')
+    setToken('')
+    expect(reviews.viewerLogin).toBeUndefined()
+    expect(reviews.canWrite).toBe(false)
+    expect(reviews.drafts!.notes).toEqual([])
+    await flushPromises()
+    expect(document.body.textContent).not.toContain('private note')
+    expect(button('Publish selected')).toBeUndefined()
+    expect(writes).toEqual([])
+  })
+
+  it('ignores a late list from a previous token and rechecks the new permissions', async () => {
+    const { reviews, drafts } = await setup()
+    const oldList = Response.json(drafts)
+    let release!: (response: Response) => void
+    const request = new Promise<Response>((resolve) => {
+      release = resolve
+    })
+    const original = globalThis.fetch
+    vi.stubGlobal('fetch', vi.fn(original).mockReturnValueOnce(request))
+    const pending = reviews.drafts!.load()
+    await flushPromises()
+    drafts.length = 0
+    setToken('replacement')
+    expect(reviews.drafts!.available).toBe(false)
+    expect(reviews.canWrite).toBe(false)
+    await flushPromises()
+    expect(reviews.viewerLogin).toBe('ada')
+    expect(reviews.canWrite).toBe(false)
+    expect(reviews.drafts!.available).toBe(true)
+    release(oldList)
+    await pending
+    expect(reviews.drafts!.notes).toEqual([])
+  })
+
+  it('stops before publishing if credentials change during the draft preflight', async () => {
+    const { reviews, writes } = await setup()
+    const drafts = reviews.drafts!
+    const pending = drafts.finish('publish', drafts.notes.slice(0, 2))
+    setToken('replacement')
+    await expect(pending).rejects.toThrow()
+    await flushPromises()
+    expect(writes).toEqual([])
+    expect(drafts.busy).toBe(false)
+    expect(drafts.error).toBeUndefined()
+  })
+
+  it('uses initials for GitLab authors without avatars in history and summaries', async () => {
+    const { reviews } = await setup()
+    await click('1 resolved')
+    const cards = document.body.querySelectorAll('article header [role="img"]')
+    expect(Array.from(cards, card => card.textContent)).toEqual(['B', 'A'])
+    expect(document.body.querySelector('article header img')).toBeNull()
+
+    const summaries = mount(ReviewSummaries, {
+      props: { summaries: reviews.summaries, auth: reviews.auth },
+      global: { plugins: [i18n] },
+    })
+    await summaries.get('button').trigger('click')
+    expect(summaries.get('[role="img"]').text()).toBe('B')
+    expect(summaries.find('img').exists()).toBe(false)
+    summaries.unmount()
+  })
+
   it('reopens a resolved discussion and reloads the thread', async () => {
     const { reviews, writes } = await setup()
     await click('1 resolved')
@@ -172,6 +270,20 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     await expect(reviews.addComment(target, 'now', 'single')).rejects.toMatchObject({ name: 'diffOutdated' })
     await expect(reviews.drafts!.finish('publish', [reviews.drafts!.notes[0]!])).rejects.toMatchObject({ name: 'diffOutdated' })
     expect(writes).toEqual([])
+  })
+
+  it.each(['base_sha', 'start_sha', 'legacy'] as const)('rejects writes on a cache hit with unchanged head but unverified refs (%s)', async (cached) => {
+    const { reviews, writes } = await setup('api', cached)
+    await expect(reviews.drafts!.create(target, 'later')).rejects.toMatchObject({ name: 'diffOutdated' })
+    await expect(reviews.addComment(target, 'now', 'single')).rejects.toMatchObject({ name: 'diffOutdated' })
+    await expect(reviews.drafts!.finish('publish', [reviews.drafts!.notes[0]!])).rejects.toMatchObject({ name: 'diffOutdated' })
+    expect(writes).toEqual([])
+  })
+
+  it('retains all three position refs through a cache round trip', async () => {
+    const { reviews, writes } = await setup('api', 'current')
+    await reviews.addComment(target, 'now', 'single')
+    expect(writes[0]?.body).toMatchObject({ position })
   })
 
   it('blocks publishing an old draft even when the displayed head is current', async () => {

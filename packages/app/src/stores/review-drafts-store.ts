@@ -1,6 +1,6 @@
 import type { ReviewDraft, ReviewDraftsApi, ReviewDraftTarget } from '@pulls.review/core/types'
 import type { ReviewsStoreOptions } from './reviews-store'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { t } from '../i18n'
 
 /** Private to this viewer. Drafts never enter the diff cache or a pending GitHub review. */
@@ -11,16 +11,26 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
   const error = ref<string>()
   let generation = 0
 
-  async function load() {
-    const request = ++generation
+  function reset() {
+    generation++
     available.value = false
     notes.value = []
     error.value = undefined
+  }
+
+  watch(access.session, () => {
+    reset()
+    busy.value = false
+  }, { flush: 'sync' })
+
+  async function load() {
+    reset()
+    const request = generation
     const viewer = access.viewerLogin.value
     if (!viewer)
       return
     try {
-      const fresh = await api.list()
+      const fresh = await api.list(access.session.value.signal)
       if (request === generation && viewer === access.viewerLogin.value) {
         notes.value = fresh
         available.value = true
@@ -42,13 +52,26 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
     const head = getHeadSha()
     if (!head)
       throw new Error(t('errors.diffNotLoaded'))
+    const { signal } = access.session.value
     busy.value = true
     try {
-      await access.write(() => api.create(target, body, head))
+      await access.write(() => api.create(target, body, head, signal))
     }
     finally {
-      await load()
-      busy.value = false
+      if (!signal.aborted)
+        await load()
+      if (!signal.aborted)
+        busy.value = false
+    }
+  }
+
+  async function refreshAfterPublish(signal: AbortSignal) {
+    try {
+      await refreshReviews()
+    }
+    catch {
+      if (!signal.aborted)
+        error.value = t('gitlabReview.refreshFailed')
     }
   }
 
@@ -61,29 +84,28 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
     }
 
     busy.value = true
+    const { signal } = access.session.value
     let completed = 0
     try {
       for (const draft of selection) {
+        signal.throwIfAborted()
         if (action === 'publish' && head !== getHeadSha())
           break
-        await access.write(() => action === 'publish' ? api.publish(draft, head!) : api.discard(draft))
+        await access.write(() => action === 'publish' ? api.publish(draft, head!, signal) : api.discard(draft, signal))
         completed++
       }
     }
     finally {
       // The server may already have applied part of the selection. Never replay on failure.
-      await load()
-      if (action === 'publish') {
-        try {
-          await refreshReviews()
-        }
-        catch {
-          error.value = t('gitlabReview.refreshFailed')
-        }
+      if (!signal.aborted)
+        await load()
+      if (!signal.aborted && action === 'publish')
+        await refreshAfterPublish(signal)
+      if (!signal.aborted) {
+        busy.value = false
+        if (completed < selection.length)
+          error.value = t('gitlabReview.partial', { done: completed, total: selection.length })
       }
-      busy.value = false
-      if (completed < selection.length)
-        error.value = t('gitlabReview.partial', { done: completed, total: selection.length })
     }
   }
 

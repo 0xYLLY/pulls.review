@@ -1,6 +1,6 @@
 import type { DiffSource, Viewer } from '@pulls.review/core/types'
 import { Diagnostic } from 'nostics'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { hostName, reviewKey } from '../host-name'
 import { t } from '../i18n'
 
@@ -16,13 +16,27 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
   const viewerLogin = computed(() => current.value?.login)
   const canWrite = computed(() => !!current.value?.canWrite && !writeBlockedReason.value)
 
+  const session = shallowRef(new AbortController())
+
+  function invalidate() {
+    session.value.abort()
+    current.value = undefined
+    writeBlockedReason.value = undefined
+    session.value = new AbortController()
+  }
+
   async function resolve() {
-    current.value = await viewer()
+    const { signal } = session.value
+    const next = await viewer()
+    if (!signal.aborted)
+      current.value = next
   }
 
   async function write<T>(action: () => Promise<T>): Promise<T> {
+    const { signal } = session.value
     if (!current.value)
       await resolve()
+    signal.throwIfAborted()
     if (!current.value)
       throw new Error(t(reviewKey(auth, 'errors.tokenRequired'), { provider }))
     if (!canWrite.value)
@@ -31,13 +45,13 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
       return await action()
     }
     catch (err) {
-      if (err instanceof Diagnostic && err.name === 'writeForbidden')
+      if (!signal.aborted && err instanceof Diagnostic && err.name === 'writeForbidden')
         writeBlockedReason.value = `This token cannot write to this repository. It needs ${err.data?.needs}.`
       throw err
     }
   }
 
-  return { auth, provider, viewerLogin, canWrite, writeBlockedReason, resolve, write }
+  return { auth, provider, session, invalidate, viewerLogin, canWrite, writeBlockedReason, resolve, write }
 }
 
 export type WriteAccess = ReturnType<typeof createWriteAccess>

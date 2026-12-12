@@ -30,6 +30,7 @@ export function createRpcCredentials(rpc: LocalRpc, fallback: Credentials): Cred
       return await token ?? fallback.githubToken()
     },
     gitlabToken: fallback.gitlabToken,
+    onGitlabTokenChange: fallback.onGitlabTokenChange,
   }
 }
 

@@ -33,6 +33,19 @@ const notice = () => shadow().querySelector<HTMLElement>('[role="status"]')!
 
 let stop: (() => void) | undefined
 
+function violation(init: { directive: string, blockedURI: string, disposition?: 'enforce' | 'report' }): Event {
+  return Object.assign(new Event('securitypolicyviolation'), {
+    effectiveDirective: init.directive,
+    violatedDirective: init.directive,
+    blockedURI: init.blockedURI,
+    disposition: init.disposition ?? 'enforce',
+  })
+}
+
+function pointer(type: string, clientX: number): Event {
+  return Object.assign(new Event(type, { bubbles: true }), { clientX, pointerId: 1 })
+}
+
 beforeEach(() => {
   happyDOM.setURL(`${GITLAB}${MR_PATH}`)
   document.documentElement.lang = 'en'
@@ -144,10 +157,18 @@ describe('panel', () => {
     expect(document.getElementById(HOST_ID)!.hidden).toBe(false)
   })
 
+  it('closes on a merge request page that is not one of its tabs', async () => {
+    stop = start(options)
+    opener().click()
+    await navigate(`${MR_PATH}/edit`)
+    expect(document.getElementById(HOST_ID)!.hidden).toBe(true)
+    expect(frame()).toBeNull()
+  })
+
   it('shows the new-tab notice when GitLab\'s CSP refuses the frame', () => {
     stop = start(options)
     opener().click()
-    document.dispatchEvent(Object.assign(new Event('securitypolicyviolation'), { effectiveDirective: 'frame-src', violatedDirective: 'frame-src', blockedURI: REVIEW }))
+    document.dispatchEvent(violation({ directive: 'frame-src', blockedURI: REVIEW }))
     expect(notice().hidden).toBe(false)
     expect(frame()).toBeNull()
     expect(newTab().href).toBe(REVIEW)
@@ -156,10 +177,46 @@ describe('panel', () => {
   it('ignores CSP reports about anything else', () => {
     stop = start(options)
     opener().click()
-    document.dispatchEvent(Object.assign(new Event('securitypolicyviolation'), { effectiveDirective: 'frame-src', violatedDirective: 'frame-src', blockedURI: 'https://ads.example.net/frame' }))
-    document.dispatchEvent(Object.assign(new Event('securitypolicyviolation'), { effectiveDirective: 'img-src', violatedDirective: 'img-src', blockedURI: `${SITE}/logo.png` }))
+    document.dispatchEvent(violation({ directive: 'frame-src', blockedURI: 'https://ads.example.net/frame' }))
+    document.dispatchEvent(violation({ directive: 'img-src', blockedURI: `${SITE}/logo.png` }))
+    // Another port on the site's hostname is another origin.
+    document.dispatchEvent(violation({ directive: 'frame-src', blockedURI: 'https://review.example.com:8443/gl/group/sub/project/-/merge_requests/3' }))
     expect(notice().hidden).toBe(true)
     expect(frame()).not.toBeNull()
+  })
+
+  it('keeps the frame when the policy only reports', () => {
+    stop = start(options)
+    opener().click()
+    document.dispatchEvent(violation({ directive: 'frame-src', blockedURI: REVIEW, disposition: 'report' }))
+    expect(notice().hidden).toBe(true)
+    expect(frame()).not.toBeNull()
+  })
+
+  it('gives the frame its input back when the browser cancels a resize', () => {
+    stop = start(options)
+    opener().click()
+    const separator = shadow().querySelector<HTMLElement>('[role="separator"]')!
+    const slot = frame()!.parentElement!
+    separator.dispatchEvent(pointer('pointerdown', 500))
+    separator.dispatchEvent(pointer('pointermove', 460))
+    const resized = separator.getAttribute('aria-valuenow')
+    expect(slot.style.pointerEvents).toBe('none')
+
+    separator.dispatchEvent(pointer('pointercancel', 460))
+    expect(slot.style.pointerEvents).toBe('')
+    separator.dispatchEvent(pointer('pointermove', 300))
+    expect(separator.getAttribute('aria-valuenow')).toBe(resized)
+  })
+
+  it('ends a resize when the drawer closes mid-drag', () => {
+    stop = start(options)
+    opener().click()
+    const separator = shadow().querySelector<HTMLElement>('[role="separator"]')!
+    separator.dispatchEvent(pointer('pointerdown', 500))
+    closeButton().click()
+    opener().click()
+    expect(frame()!.parentElement!.style.pointerEvents).toBe('')
   })
 
   it('resizes from the keyboard and remembers the width', () => {

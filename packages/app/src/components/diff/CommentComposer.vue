@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   reviewMode?: boolean
   canDraft?: boolean
   busy?: boolean
+  readOnly?: boolean
   error?: string
 }>(), { reviewMode: true })
 
@@ -21,7 +22,7 @@ const emit = defineEmits<{
 const body = ref('')
 
 function submit(mode: 'single' | 'review' | 'draft') {
-  if (props.busy || !body.value.trim())
+  if (props.busy || props.readOnly || !body.value.trim())
     return
   emit('submit', body.value, mode)
 }
@@ -50,12 +51,12 @@ function submit(mode: 'single' | 'review' | 'draft') {
         size="sm"
         :variant="reviewMode ? undefined : 'primary'"
         :loading="!reviewMode && busy"
-        :disabled="busy || !body.trim()"
+        :disabled="busy || readOnly || !body.trim()"
         @click="submit('single')"
       >
         {{ $t('review.addSingle') }}
       </ActionButton>
-      <ActionButton v-if="canDraft" size="sm" :disabled="busy || !body.trim()" @click="submit('draft')">
+      <ActionButton v-if="canDraft" size="sm" :disabled="busy || readOnly || !body.trim()" @click="submit('draft')">
         {{ $t('gitlabReview.saveDraft') }}
       </ActionButton>
       <ActionButton
@@ -63,7 +64,7 @@ function submit(mode: 'single' | 'review' | 'draft') {
         size="sm"
         variant="primary"
         :loading="busy"
-        :disabled="!body.trim()"
+        :disabled="readOnly || !body.trim()"
         @click="submit('review')"
       >
         {{ $t(hasPendingReview ? 'review.addToReview' : 'review.startReview') }}

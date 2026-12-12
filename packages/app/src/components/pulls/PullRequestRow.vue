@@ -5,7 +5,7 @@ import { labelStyle } from '@antfu/design/utils/color'
 import { pullRequestRef } from '@pulls.review/core/types'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { requestLabel } from '../../host-name'
+import { repositoryAuth, requestLabel } from '../../host-name'
 import { formatTimeAgo } from '../../i18n/time-ago'
 import { routeForRef } from '../../source-routes'
 import { isDark } from '../../state/dark'
@@ -22,6 +22,7 @@ const props = defineProps<{
 
 const { locale } = useI18n()
 
+const auth = computed(() => repositoryAuth(props.repository))
 const openedAgo = computed(() => formatTimeAgo(new Date(props.pr.createdAt), locale.value))
 // The locally viewed diff is the one the reader will actually reopen; the API's
 // counts only fill in when a token exposed them and nothing is cached.
@@ -82,7 +83,7 @@ const REVIEW_ICON: Record<ReviewDecision, string> = {
           </template>
           <template #author>
             <span class="inline-flex items-center gap-1 align-bottom font-medium">
-              <GithubAvatar v-if="pr.author" :login="pr.author.login" :avatar-url="pr.author.avatarUrl" :size="14" />
+              <GithubAvatar v-if="pr.author" :auth="auth" :login="pr.author.login" :avatar-url="pr.author.avatarUrl" :size="14" />
               {{ pr.author?.login ?? 'ghost' }}
             </span>
           </template>
@@ -134,6 +135,7 @@ const REVIEW_ICON: Record<ReviewDecision, string> = {
           <GithubAvatar
             v-for="assignee in pr.assignees"
             :key="assignee.login"
+            :auth="auth"
             :login="assignee.login"
             :avatar-url="assignee.avatarUrl"
             :size="20"

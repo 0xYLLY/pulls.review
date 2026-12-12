@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DiffSource } from '@pulls.review/core/types'
 import { computed, ref, watch } from 'vue'
+import { gitlabAvatarUrl } from '../gitlab-host'
 
 const props = withDefaults(defineProps<{
   login: string
@@ -11,7 +12,9 @@ const props = withDefaults(defineProps<{
 }>(), { size: 20 })
 
 const failed = ref(false)
-const src = computed(() => props.avatarUrl || (props.auth === 'gitlab-token' ? undefined : `https://github.com/${props.login.replace(/\[bot\]$/, '')}.png?size=${props.size * 2}`))
+const src = computed(() => props.auth === 'gitlab-token'
+  ? gitlabAvatarUrl(props.avatarUrl)
+  : props.avatarUrl || `https://github.com/${props.login.replace(/\[bot\]$/, '')}.png?size=${props.size * 2}`)
 
 watch(src, () => {
   failed.value = false

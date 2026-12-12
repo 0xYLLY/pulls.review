@@ -73,6 +73,7 @@ export async function normalizeMergeRequest(
     description: mr.description ?? '',
     url: mr.web_url,
     base: mr.diff_refs ? { sha: mr.diff_refs.base_sha, ref: mr.target_branch } : undefined,
+    startSha: mr.diff_refs?.start_sha,
     head: { sha: headSha, ref: mr.source_branch },
     createdAt: mr.created_at,
     updatedAt: mr.updated_at,

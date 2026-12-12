@@ -400,7 +400,7 @@ function refreshFromBanner() {
 
             <SharedAnalysisBanner v-if="store?.shared" :store="store" />
 
-            <ReviewSummaries v-if="store?.reviews" :summaries="store.reviews.summaries" />
+            <ReviewSummaries v-if="store?.reviews" :summaries="store.reviews.summaries" :auth="store.auth" />
 
             <Suspense v-if="grouped?.overallSummary">
               <Markdown :value="grouped?.overallSummary" class="border-b border-base px-4 pb-2 text-sm op-fade" />

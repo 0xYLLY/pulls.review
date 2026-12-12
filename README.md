@@ -21,7 +21,7 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
 
 - Public merge requests open without a token. GitLab only serves discussions to a token, so comments and shared analyses need one even there.
 - For private projects, comments and approvals, add a personal access token under **Settings > GitLab**. Reading needs `read_api`. Commenting and approving need `api`. The browser sends the token only to the configured GitLab instance.
-- Comments post at once: GitLab has no pending review to collect them in, and no way to request changes through its API.
+- **Add single comment** (Ctrl+Enter or ⌘+Enter) posts immediately. **Save draft** keeps an inline comment private. In **Private drafts**, select notes, review the preview and confirm publication or deletion. Approval leaves drafts private. GitLab’s API does not support requesting changes.
 - A merge request can be read one commit at a time from its commit menu. Commit and compare URLs open too: `/gl/{group}/{project}/-/commit/{sha}` and `/gl/{group}/{project}/-/compare/{base}...{head}`.
 - To read only what changed since your last pass, choose **Mark reviewed up to** in the commit menu. After new pushes, **Changes since your review** shows what came after. If the merge request was rebased or force-pushed since, the page says so and offers the full diff.
 - A build talks to one GitLab instance, gitlab.com by default. For a self-managed instance, build the site with `PR_GITLAB_HOST` set to its host and serve the result yourself:
@@ -46,7 +46,7 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
 
 ### Review from the merge request page
 
-A self-managed deployment can serve a userscript that opens the review in a panel on each GitLab merge request page. The deployment configures it with the site's origin and the GitLab host; unconfigured, it serves no script. The site and GitLab must be on different origins.
+A self-managed deployment can serve a userscript that opens the review in a panel on each GitLab merge request page. The Docker image serves it when it starts with both `PR_GITLAB_HOST` and `PR_SITE_ORIGIN`; without them, it serves no script. A static build only emits `pulls-review-gitlab.user.js.template`. To serve the script from one, fill in its `{{PR_SITE_ORIGIN}}`, `{{PR_GITLAB_HOST}}` and `{{PR_GITLAB_HOSTNAME}}` placeholders as `docker/configure.sh` does. The site and GitLab must be on different origins.
 
 1. Install a userscript manager such as Tampermonkey or Violentmonkey.
 2. Open `https://<review site>/pulls-review-gitlab.user.js` and install the script.

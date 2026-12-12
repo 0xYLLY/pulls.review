@@ -5,6 +5,10 @@ export function hostName(auth: DiffSource['auth']): string {
   return auth === 'gitlab-token' ? 'GitLab' : 'GitHub'
 }
 
+export function repositoryAuth(repository: RepositoryRef): DiffSource['auth'] {
+  return repository.kind === 'gitlab-project' ? 'gitlab-token' : 'github-token'
+}
+
 export function requestLabel(repository: RepositoryRef, number: number): string {
   return repository.kind === 'gitlab-project' ? `!${number}` : `#${number}`
 }

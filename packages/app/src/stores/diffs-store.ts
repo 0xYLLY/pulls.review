@@ -63,6 +63,12 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       })
     : undefined
 
+  source.onCredentialsChange?.(() => {
+    access.invalidate()
+    if (diff.value)
+      void reviews?.load()
+  })
+
   // Falls back to the always-instant rule-based grouping while the selected mode
   // (currently only `llm` can be in this state) hasn't been analyzed yet for this
   // diff, so the header/view never lose their data just from switching modes.
@@ -197,6 +203,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
    */
   async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed' | 'reviewBaseline'>) {
     diff.value = entry.diff
+    source.onDisplay?.(entry.diff)
     cacheKey.value = key
     changedSinceReviewed.value = new Set(entry.changedSinceReviewed)
     reviewBaseline.value = entry.reviewBaseline
