@@ -91,7 +91,7 @@ describe('fileTreeDrawer', () => {
     groupButton!.click()
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.emitted('selectGroup')?.[0]).toEqual([firstGroup.key])
+    expect(wrapper.emitted('selectGroup')?.[0]).toEqual([firstGroup.key, undefined])
     expect(wrapper.emitted('update:open')?.[0]).toEqual([false])
   })
 
@@ -108,7 +108,7 @@ describe('fileTreeDrawer', () => {
     fileButton!.click()
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.emitted('selectFile')?.[0]).toEqual([firstFile.sha, firstGroup.key, undefined])
+    expect(wrapper.emitted('selectFile')?.[0]).toEqual([firstFile, firstGroup.key, undefined])
     expect(wrapper.emitted('update:open')?.[0]).toEqual([false])
   })
 

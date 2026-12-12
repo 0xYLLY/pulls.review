@@ -26,9 +26,9 @@ test ! -e "$root/html/$script"
 export PR_SITE_ORIGIN=https://review.example.com:5443/
 configure
 grep -Fq 'https://review.example.com:5443 other.example.com:7443 other.example.com' "$root/html/$script"
-for value in 'http://example.com' 'https://example.com:65536' 'https://example.com/path' 'https://a@b' 'https://example.com?' 'https://pulls.review'; do
+for value in 'http://example.com' 'https://:8443' 'https://example.com:65536' 'https://example.com/path' 'https://a@b' 'https://example.com?' 'https://pulls.review'; do
   if PR_SITE_ORIGIN="$value" configure 2>/dev/null; then exit 1; fi
 done
-for value in 'a.example.com:0' 'https://example.com' 'foo..com' 'a"b' 'a;x' 'a&b' 'a|b' 'a b'; do
+for value in ':443' ':8443' 'a.example.com:0' 'https://example.com' 'foo..com' 'a"b' 'a;x' 'a&b' 'a|b' 'a b'; do
   if PR_GITLAB_HOST="$value" configure 2>/dev/null; then exit 1; fi
 done

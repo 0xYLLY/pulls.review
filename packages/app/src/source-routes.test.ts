@@ -102,12 +102,20 @@ describe('a build for a self-managed GitLab instance', () => {
     expect(refFromRoute(route)).toEqual({ kind: 'gitlab-mr', host: 'gitlab.example.com:8443', project: 'group/sub/project', iid: '5' })
   })
 
-  async function selfManaged() {
-    vi.stubEnv('PR_GITLAB_HOST', 'gitlab.example.com')
+  async function selfManaged(host = 'gitlab.example.com') {
+    vi.stubEnv('PR_GITLAB_HOST', host)
     vi.resetModules()
     const built = await import('./source-routes')
     return { ...built, router: createRouter({ history: createMemoryHistory(), routes: [...built.repositoryRoutes(page), ...built.routes(page)] }) }
   }
+
+  it('accepts equivalent HTTPS authorities but keeps other ports separate', async () => {
+    const { routeFromUrl } = await selfManaged('GitLab.example.com:443')
+    const path = '/Group/Project/-/merge_requests/5'
+    expect(routeFromUrl(`https://gitlab.example.com${path}`)).toBe(`/gl${path}`)
+    expect(routeFromUrl(`https://GITLAB.example.com:443${path}`)).toBe(`/gl${path}`)
+    expect(routeFromUrl(`https://gitlab.example.com:8443${path}`)).toBeUndefined()
+  })
 
   it('opens that instance under /gl/, and reads its URLs', async () => {
     const { refFromRoute, routeFromUrl, router } = await selfManaged()

@@ -32,7 +32,8 @@ typecheck:
   stage: deploy
   image: $DOCKER_IMAGE
   services:
-    - $DOCKER_DIND_IMAGE
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
   variables:
     DOCKER_IMAGE: docker:29
     DOCKER_DIND_IMAGE: docker:29-dind
