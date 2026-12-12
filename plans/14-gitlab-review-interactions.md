@@ -1,4 +1,4 @@
-# Plan 14 — GitLab review interactions
+# Plan 14. GitLab review interactions
 
 This extends [Plan 12](./12-gitlab-merge-requests.md). The diff header opens
 resolved discussions and the viewer's private drafts. The two lists have
@@ -27,15 +27,15 @@ separately from GitHub's pending review. The viewer's draft list stays in
 memory outside the diff cache. Without an authenticated viewer the store
 skips this request. A failed listing leaves immediate comments available.
 
-| Intent | Operation relative to the merge request |
-| --- | --- |
-| Save an inline draft | `POST draft_notes` with `note` and the loaded diff's position |
-| Post immediately | `POST discussions` with `body` and the position |
-| Review private drafts | Paginated `GET draft_notes` |
-| Check a selected preview | `GET draft_notes/:id` before each write |
-| Publish one confirmed draft | `PUT draft_notes/:id/publish` |
-| Discard one confirmed draft | `DELETE draft_notes/:id` |
-| Approve the displayed revision | `POST approve` with the displayed head SHA |
+| Intent                         | Operation relative to the merge request                       |
+| ------------------------------ | ------------------------------------------------------------- |
+| Save an inline draft           | `POST draft_notes` with `note` and the loaded diff's position |
+| Post immediately               | `POST discussions` with `body` and the position               |
+| Review private drafts          | Paginated `GET draft_notes`                                   |
+| Check a selected preview       | `GET draft_notes/:id` before each write                       |
+| Publish one confirmed draft    | `PUT draft_notes/:id/publish`                                 |
+| Discard one confirmed draft    | `DELETE draft_notes/:id`                                      |
+| Approve the displayed revision | `POST approve` with the displayed head SHA                    |
 
 The composer keeps the immediate comment action and its keyboard shortcut.
 Saving a draft requires **Save draft**. Submitting a summary, approving or

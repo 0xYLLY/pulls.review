@@ -52,11 +52,15 @@ async function confirm() {
       <p v-if="drafts.error || failed" role="alert" class="color-error-500">
         {{ drafts.error ?? $t('gitlabReview.unavailable') }}
       </p>
-      <p v-else-if="!canWrite">{{ $t('gitlabReview.readOnly') }}</p>
+      <p v-else-if="!canWrite">
+        {{ $t('gitlabReview.readOnly') }}
+      </p>
       <p v-if="confirming" class="font-semibold">
         {{ $t(confirming === 'publish' ? 'gitlabReview.confirmPublish' : 'gitlabReview.confirmDiscard', { n: selected.length }) }}
       </p>
-      <p v-if="drafts.available && !drafts.notes.length">{{ $t('gitlabReview.drafts') }} (0)</p>
+      <p v-if="drafts.available && !drafts.notes.length">
+        {{ $t('gitlabReview.drafts') }} (0)
+      </p>
       <div v-for="draft in visible" :key="draft.id" class="border border-base rounded p-2">
         <FormCheckbox
           :model-value="selected.includes(draft)"
@@ -68,8 +72,12 @@ async function confirm() {
             <template v-if="draft.target">{{ draft.target.path }} <template v-if="draft.target.startLine">{{ draft.target.startLine }}–</template> {{ draft.target.side === 'deletions' ? '-' : '+' }}{{ draft.target.line }}</template>
           </span>
         </FormCheckbox>
-        <p class="whitespace-pre-wrap break-words">{{ draft.body }}</p>
-        <p v-if="!draft.headSha || draft.headSha !== drafts.headSha" class="text-xs color-muted">{{ $t('gitlabReview.cannotPublish') }}</p>
+        <p class="whitespace-pre-wrap break-words">
+          {{ draft.body }}
+        </p>
+        <p v-if="!draft.headSha || draft.headSha !== drafts.headSha" class="text-xs color-muted">
+          {{ $t('gitlabReview.cannotPublish') }}
+        </p>
       </div>
       <div class="flex flex-wrap justify-end gap-2">
         <ActionButton v-if="!confirming" :disabled="drafts.busy" @click="drafts.load()">
@@ -77,7 +85,9 @@ async function confirm() {
         </ActionButton>
         <template v-if="canWrite && selected.length">
           <template v-if="confirming">
-            <ActionButton :disabled="drafts.busy" @click="confirming = undefined">{{ $t('common.cancel') }}</ActionButton>
+            <ActionButton :disabled="drafts.busy" @click="confirming = undefined">
+              {{ $t('common.cancel') }}
+            </ActionButton>
             <ActionButton variant="primary" :loading="drafts.busy" @click="confirm">
               {{ $t(confirming === 'publish' ? 'gitlabReview.publish' : 'gitlabReview.discard') }}
             </ActionButton>

@@ -57,7 +57,9 @@ const progressModalOpen = ref(false)
         </div>
         <ReviewThreadCard :thread="thread" :reviews="reviews" />
       </div>
-      <p v-if="!resolved.length">{{ $t('file.resolved', { n: 0 }) }}</p>
+      <p v-if="!resolved.length">
+        {{ $t('file.resolved', { n: 0 }) }}
+      </p>
     </AppModal>
     <ReviewDrafts v-if="reviews?.drafts && reviews.viewerLogin" :drafts="reviews.drafts" :can-write="reviews.canWrite" :document="document" />
     <DiffReviewButton

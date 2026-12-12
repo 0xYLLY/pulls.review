@@ -84,7 +84,7 @@ async function select(index: number) {
   await flushPromises()
 }
 
-describe('GitLab reviews from REST to the diff header', () => {
+describe('merge request reviews from GitLab REST to the diff header', () => {
   it('reopens a resolved discussion and reloads the thread', async () => {
     const { reviews, writes } = await setup()
     await click('1 resolved')

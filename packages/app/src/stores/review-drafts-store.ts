@@ -56,8 +56,9 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
     ensureReady()
     const head = getHeadSha()
     if (!selection.length || selection.some(draft => !notes.value.includes(draft))
-      || (action === 'publish' && (!head || selection.some(draft => draft.headSha !== head))))
+      || (action === 'publish' && (!head || selection.some(draft => draft.headSha !== head)))) {
       throw new Error(t('gitlabReview.unavailable'))
+    }
 
     busy.value = true
     let completed = 0
