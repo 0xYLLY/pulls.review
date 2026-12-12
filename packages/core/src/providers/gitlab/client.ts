@@ -47,7 +47,7 @@ export function encodeProject(project: string): string {
 }
 
 /** Without credentials every request is anonymous. The token is read per request, never captured. */
-export function createGitlabClient(host: string, credentials?: Credentials): GitlabClient {
+export function createGitlabClient(host: string, credentials?: Credentials, redirect?: RequestRedirect): GitlabClient {
   const token = async () => credentials?.gitlabToken?.(host)
 
   async function request(path: string, options: GitlabRequestOptions = {}): Promise<Response> {
@@ -58,6 +58,7 @@ export function createGitlabClient(host: string, credentials?: Credentials): Git
     if (options.body !== undefined)
       headers['Content-Type'] = 'application/json'
     const res = await fetch(`https://${host}/api/v4${path}`, {
+      redirect,
       method: options.method ?? 'GET',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),

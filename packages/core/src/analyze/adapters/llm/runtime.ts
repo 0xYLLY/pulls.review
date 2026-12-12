@@ -22,7 +22,7 @@ export function createCorsSafeFetch(provider: string): typeof fetch {
   }
 }
 
-export function createStreamFn(resolved: ResolvedModel): StreamFn {
+export function createStreamFn(resolved: ResolvedModel, request = createCorsSafeFetch(resolved.model.provider)): StreamFn {
   const models = createModels()
   models.setProvider(createProvider({
     id: resolved.model.provider,
@@ -34,6 +34,5 @@ export function createStreamFn(resolved: ResolvedModel): StreamFn {
       'openai-responses': openAIResponsesApi(),
     },
   }))
-  const corsSafeFetch = createCorsSafeFetch(resolved.model.provider)
-  return (model, context, options) => models.streamSimple(model, context, { ...options, fetch: corsSafeFetch })
+  return (model, context, options) => models.streamSimple(model, context, { ...options, fetch: request })
 }

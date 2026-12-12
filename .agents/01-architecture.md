@@ -26,7 +26,9 @@ A pnpm workspace of three packages (`plans/08-core-and-cli.md`):
   structured progress events, and translate nostics diagnostics by code.
 - `packages/actions` (`@pulls.review/actions`) — the GitHub Actions CLI: fetch,
   analyze, upsert the shared-analysis comment; what the root `action.yml`
-  composite action runs.
+  composite action runs. Its separate GitLab CI entry runs only in a trusted
+  protected default-branch job with a pinned project and model endpoint
+  ([Plan 16](../plans/16-gitlab-ci-analysis.md)).
 - `packages/cli` (`pulls.review`, the unscoped name) — the standalone CLI:
   `pulls.review [target]` serves local git reviews through devframe
   (`plans/09-devframe-local-review.md`, on Plan 04's `local` source) at `/`

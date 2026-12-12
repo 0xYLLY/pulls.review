@@ -92,3 +92,35 @@ offline-image:
     paths:
       - pulls-review-$CI_COMMIT_SHA.tar.gz
       - pulls-review-$CI_COMMIT_SHA.tar.gz.sha256
+
+# Opt in only after provisioning the isolated runner and pins in Plan 16.
+gitlab-analysis:
+  image:
+    name: $PULLS_REVIEW_ANALYSIS_IMAGE
+    entrypoint: ['']
+  tags: [pulls-review-analysis]
+  environment:
+    name: pulls-review-analysis
+    action: verify
+  resource_group: pulls-review-analysis
+  variables:
+    GIT_STRATEGY: empty
+  before_script: []
+  dependencies: []
+  rules:
+    - if: >-
+        $PULLS_REVIEW_GITLAB_CI == "true" &&
+        $CI_PIPELINE_SOURCE == "web" &&
+        $CI_COMMIT_REF_PROTECTED == "true" &&
+        $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH &&
+        $CI_DEBUG_TRACE != "true" &&
+        $PULLS_REVIEW_MR_IID =~ /^[1-9][0-9]*$/ &&
+        $PULLS_REVIEW_ANALYSIS_IMAGE =~ /@sha256:[0-9a-f]{64}$/
+  script:
+    # Keep unexpected runtime and dependency output out of the job trace.
+    - |
+      if ! node /opt/review/analyze >/dev/null 2>&1; then
+        echo "GitLab analysis failed. Check the deployment and merge request."
+        exit 1
+      fi
+      echo "GitLab analysis complete."

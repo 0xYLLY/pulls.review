@@ -54,6 +54,10 @@ The review runs on the site, in a frame. Enter the GitLab token in the panel's *
 
 GitLab may refuse to frame another site. A GitLab administrator allows it by adding the review site's origin to the `frame_src` directive of GitLab's content security policy (`gitlab_rails['content_security_policy']` in `gitlab.rb`), keeping the sources already listed. Until then, and on gitlab.com, use **Open in a new tab** in the panel's header.
 
+### Analyze a merge request from GitLab CI
+
+The optional `gitlab-analysis` job reads one merge request in the current project through the GitLab API. It sends the diff to a pinned internal model and saves the grouped result as the bot's note. It runs only in an explicitly enabled web pipeline on the protected default branch. Follow [Plan 16](./plans/16-gitlab-ci-analysis.md) to build the separate analysis image, restrict the runner's network and configure protected variables before enabling it.
+
 ### Download a Docker image for offline use
 
 Each push to the fork's GitLab feature and integration branches builds a generic Linux amd64 image. Open **Actions → GitLab offline image**, select the run for the trusted commit, and download `pulls-review-linux-amd64-<commit>` within 14 days. Extract the ZIP and transfer both files to the offline machine.

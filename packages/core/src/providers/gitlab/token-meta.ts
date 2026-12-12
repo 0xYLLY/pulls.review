@@ -1,3 +1,4 @@
+import type { GitlabClient } from './client'
 import { diagnostics } from '../../diagnostics'
 import { createGitlabClient, GitlabApiError } from './client'
 
@@ -18,6 +19,10 @@ export interface GitlabTokenMeta {
  */
 export async function fetchGitlabTokenMeta(host: string, token: string): Promise<GitlabTokenMeta> {
   const client = createGitlabClient(host, { githubToken: async () => undefined, gitlabToken: async () => token })
+  return fetchGitlabViewer(client)
+}
+
+export async function fetchGitlabViewer(client: GitlabClient): Promise<GitlabTokenMeta> {
   let user: { username: string, avatar_url: string | null, name: string | null }
   try {
     user = await (await client.request('/user')).json()
