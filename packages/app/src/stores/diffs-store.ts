@@ -44,14 +44,17 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
   const llmSession = shallowRef<LlmSession>()
   const llm = shallowRef<DiffsStoreLlm>()
 
-  if (getCurrentScope())
-    onScopeDispose(() => llm.value?.abort())
-
   // SWR seeds for the sub-stores, set when a cached PR entry carries them.
   let cachedReviewData: ReviewData | undefined
   let cachedSharedComment: PrCacheEntry['sharedComment']
 
   const access = createWriteAccess(source.viewer ?? (async () => undefined), source.auth)
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      access.session.value.abort()
+      llm.value?.abort()
+    })
+  }
 
   const reviews = source.reviews
     ? createReviewsStore(source.reviews, {
@@ -62,12 +65,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         cachedData: () => cachedReviewData,
       })
     : undefined
-
-  source.onCredentialsChange?.(() => {
-    access.invalidate()
-    if (diff.value)
-      void reviews?.load()
-  })
 
   // Falls back to the always-instant rule-based grouping while the selected mode
   // (currently only `llm` can be in this state) hasn't been analyzed yet for this
@@ -195,6 +192,14 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         applyResult: applySharedResult,
       })
     : undefined
+
+  source.onCredentialsChange?.(() => {
+    access.invalidate()
+    if (diff.value) {
+      void reviews?.load()
+      void shared?.discover()
+    }
+  })
 
   /**
    * Installs a diff plus whatever was persisted for it. The AI result and chat session

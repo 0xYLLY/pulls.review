@@ -18,24 +18,25 @@ import { asWrite } from './writes'
  * `versionAt` returns the diff version whose head is the given sha, and throws when
  * the merge request has moved past it.
  */
-export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string) => Promise<DiffVersion>): ReviewsApi {
+export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string, signal?: AbortSignal) => Promise<DiffVersion>): ReviewsApi {
   /** The contract replies by root comment id; GitLab replies to the discussion holding it. */
   let discussionIds = new Map<number, string>()
 
-  async function fetch() {
+  async function fetch(signal?: AbortSignal) {
     const [discussions, approvals, { diff_refs, sha }] = await Promise.all([
-      fetchDiscussions(client, mr),
-      fetchApprovals(client, mr),
-      fetchMergeRequest(client, mr),
+      fetchDiscussions(client, mr, signal),
+      fetchApprovals(client, mr, signal),
+      fetchMergeRequest(client, mr, signal),
     ])
+    signal?.throwIfAborted()
     const data = normalizeReviewData({ discussions, approvals, headSha: diff_refs?.head_sha ?? sha ?? '', url: mergeRequestUrl(client.host, mr) })
     discussionIds = new Map(data.threads.map(thread => [thread.rootId, thread.threadId!]))
     return data
   }
 
-  async function discussionOf(rootCommentId: number): Promise<string> {
+  async function discussionOf(rootCommentId: number, signal?: AbortSignal): Promise<string> {
     if (!discussionIds.has(rootCommentId))
-      await fetch()
+      await fetch(signal)
     const id = discussionIds.get(rootCommentId)
     if (!id)
       throw new Error(`No discussion starts with note ${rootCommentId}`)
@@ -46,28 +47,28 @@ export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef
     supports: { pendingReview: false, requestChanges: false },
     drafts: createDraftsApi(client, mr, versionAt),
     fetch,
-    addComment: ({ target, body, headSha }) => asWrite(async () =>
-      createDiffDiscussion(client, mr, body, await toGitlabPosition(await versionAt(headSha), target))),
-    reply: (rootCommentId, body) => asWrite(async () => replyToDiscussion(client, mr, await discussionOf(rootCommentId), body)),
-    editComment: (commentId, body) => asWrite(async () => {
-      await updateNote(client, mr, commentId, body)
+    addComment: ({ target, body, headSha }, signal) => asWrite(async () =>
+      createDiffDiscussion(client, mr, body, await toGitlabPosition(await versionAt(headSha, signal), target), signal)),
+    reply: (rootCommentId, body, signal) => asWrite(async () => replyToDiscussion(client, mr, await discussionOf(rootCommentId, signal), body, signal)),
+    editComment: (commentId, body, signal) => asWrite(async () => {
+      await updateNote(client, mr, commentId, body, signal)
     }),
-    deleteComment: commentId => asWrite(() => deleteNote(client, mr, commentId)),
-    resolveThread: threadId => asWrite(() => setDiscussionResolved(client, mr, threadId, true)),
-    unresolveThread: threadId => asWrite(() => setDiscussionResolved(client, mr, threadId, false)),
-    submitReview: (verdict, body, _pendingReview, headSha) => asWrite(async () => {
+    deleteComment: (commentId, signal) => asWrite(() => deleteNote(client, mr, commentId, signal)),
+    resolveThread: (threadId, signal) => asWrite(() => setDiscussionResolved(client, mr, threadId, true, signal)),
+    unresolveThread: (threadId, signal) => asWrite(() => setDiscussionResolved(client, mr, threadId, false, signal)),
+    submitReview: (verdict, body, _pendingReview, headSha, signal) => asWrite(async () => {
       // Approving first: a refused approval must not leave its summary behind as a stray comment.
       if (verdict === 'APPROVE') {
         // Without a sha GitLab approves whatever its head is now: refuse rather than approve unseen commits.
         if (!headSha)
           throw diagnostics.approvalNeedsHead()
-        await approve(client, mr, headSha)
+        await approve(client, mr, headSha, signal)
       }
       if (body.trim())
-        await createNote(client, mr, body)
+        await createNote(client, mr, body, signal)
     }),
     // There is no pending review object. Drafts are discarded by id.
     discardPendingReview: async () => {},
-    revokeApproval: () => asWrite(() => unapprove(client, mr)),
+    revokeApproval: signal => asWrite(() => unapprove(client, mr, signal)),
   }
 }

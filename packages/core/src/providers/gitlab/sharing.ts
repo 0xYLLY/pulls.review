@@ -34,9 +34,9 @@ export function renderSharedAnalysisNote(host: string, mr: MergeRequestRef, logi
  * Shared analyses among the merge request's 100 most recently updated notes, newest
  * first - discovery is best-effort and must stay one request. Needs a token.
  */
-export async function fetchSharedAnalysisNotes(client: GitlabClient, mr: MergeRequestRef): Promise<SharedAnalysisComment[]> {
+export async function fetchSharedAnalysisNotes(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<SharedAnalysisComment[]> {
   const url = mergeRequestUrl(client.host, mr)
-  return (await fetchRecentNotes(client, mr)).flatMap((note) => {
+  return (await fetchRecentNotes(client, mr, signal)).flatMap((note) => {
     const analysis = parseSharedAnalysisBody(note.body)
     return analysis && note.author
       ? [{ id: note.id, login: note.author.username, url: `${url}#note_${note.id}`, updatedAt: note.updated_at, analysis }]
@@ -47,12 +47,12 @@ export async function fetchSharedAnalysisNotes(client: GitlabClient, mr: MergeRe
 export function createGitlabSharingApi(client: GitlabClient, mr: MergeRequestRef, siteOrigin?: string): SharingApi {
   const saved = (note: { id: number }) => ({ id: note.id, url: `${mergeRequestUrl(client.host, mr)}#note_${note.id}` })
   return {
-    list: () => fetchSharedAnalysisNotes(client, mr),
-    upsert: (login, analysis, remembered) => asWrite(async () => {
+    list: signal => fetchSharedAnalysisNotes(client, mr, signal),
+    upsert: (login, analysis, remembered, signal) => asWrite(async () => {
       const body = renderSharedAnalysisNote(client.host, mr, login, analysis, siteOrigin)
       if (remembered) {
         try {
-          return saved(await updateNote(client, mr, remembered.id, body))
+          return saved(await updateNote(client, mr, remembered.id, body, signal))
         }
         catch (err) {
           // The remembered note was deleted on GitLab - fall through to the scan.
@@ -60,10 +60,10 @@ export function createGitlabSharingApi(client: GitlabClient, mr: MergeRequestRef
             throw err
         }
       }
-      const existing = (await fetchSharedAnalysisNotes(client, mr)).find(entry => entry.login === login)
+      const existing = (await fetchSharedAnalysisNotes(client, mr, signal)).find(entry => entry.login === login)
       return saved(existing
-        ? await updateNote(client, mr, existing.id, body)
-        : await createNote(client, mr, body))
+        ? await updateNote(client, mr, existing.id, body, signal)
+        : await createNote(client, mr, body, signal))
     }),
   }
 }

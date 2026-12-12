@@ -50,7 +50,7 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
    * the merge request may have moved since. A comment is only placed on the version
    * the reviewer is looking at.
    */
-  async function versionAt(headSha: string): Promise<DiffVersion> {
+  async function versionAt(headSha: string, signal?: AbortSignal): Promise<DiffVersion> {
     // Standalone API callers can fetch on demand. Never reconstruct a displayed
     // diff from the current MR, even when an older cache lacks the start SHA.
     const diff = displayed ?? latest ?? await fetch()
@@ -58,7 +58,7 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
     const { startSha, files } = diff
     if (!baseSha || !startSha || !headSha || diff.head?.sha !== headSha)
       throw diagnostics.diffOutdated()
-    const { diff_refs, sha } = await fetchMergeRequest(client, mr)
+    const { diff_refs, sha } = await fetchMergeRequest(client, mr, signal)
     if (!diff_refs || (sha && sha !== headSha) || diff_refs.head_sha !== headSha
       || diff_refs.base_sha !== baseSha || diff_refs.start_sha !== startSha) {
       throw diagnostics.diffOutdated()

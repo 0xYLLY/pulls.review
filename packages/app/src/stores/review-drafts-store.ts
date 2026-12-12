@@ -27,17 +27,18 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
     reset()
     const request = generation
     const viewer = access.viewerLogin.value
-    if (!viewer)
+    const { signal } = access.session.value
+    if (!viewer || signal.aborted)
       return
     try {
-      const fresh = await api.list(access.session.value.signal)
-      if (request === generation && viewer === access.viewerLogin.value) {
+      const fresh = await api.list(signal)
+      if (!signal.aborted && request === generation && viewer === access.viewerLogin.value) {
         notes.value = fresh
         available.value = true
       }
     }
     catch {
-      if (request === generation)
+      if (!signal.aborted && request === generation)
         error.value = t('gitlabReview.loadDraftsFailed')
     }
   }

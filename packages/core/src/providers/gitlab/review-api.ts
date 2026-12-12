@@ -30,43 +30,43 @@ export interface GitlabApprovalsJson {
 }
 
 /** Needs a token even on a public project. */
-export function fetchDiscussions(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabDiscussionJson[]> {
-  return client.paginate(`${mergeRequestPath(mr)}/discussions`)
+export function fetchDiscussions(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<GitlabDiscussionJson[]> {
+  return client.paginate(`${mergeRequestPath(mr)}/discussions`, signal)
 }
 
-export async function fetchApprovals(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabApprovalsJson> {
-  return (await client.request(`${mergeRequestPath(mr)}/approvals`)).json()
+export async function fetchApprovals(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<GitlabApprovalsJson> {
+  return (await client.request(`${mergeRequestPath(mr)}/approvals`, { signal })).json()
 }
 
 /** Starts a thread on a diff line. */
-export async function createDiffDiscussion(client: GitlabClient, mr: MergeRequestRef, body: string, position: GitlabPositionJson): Promise<void> {
-  await client.request(`${mergeRequestPath(mr)}/discussions`, { method: 'POST', body: { body, position } })
+export async function createDiffDiscussion(client: GitlabClient, mr: MergeRequestRef, body: string, position: GitlabPositionJson, signal?: AbortSignal): Promise<void> {
+  await client.request(`${mergeRequestPath(mr)}/discussions`, { signal, method: 'POST', body: { body, position } })
 }
 
-export async function replyToDiscussion(client: GitlabClient, mr: MergeRequestRef, discussionId: string, body: string): Promise<void> {
-  await client.request(`${mergeRequestPath(mr)}/discussions/${discussionId}/notes`, { method: 'POST', body: { body } })
+export async function replyToDiscussion(client: GitlabClient, mr: MergeRequestRef, discussionId: string, body: string, signal?: AbortSignal): Promise<void> {
+  await client.request(`${mergeRequestPath(mr)}/discussions/${discussionId}/notes`, { signal, method: 'POST', body: { body } })
 }
 
-export async function setDiscussionResolved(client: GitlabClient, mr: MergeRequestRef, discussionId: string, resolved: boolean): Promise<void> {
-  await client.request(`${mergeRequestPath(mr)}/discussions/${discussionId}`, { method: 'PUT', body: { resolved } })
+export async function setDiscussionResolved(client: GitlabClient, mr: MergeRequestRef, discussionId: string, resolved: boolean, signal?: AbortSignal): Promise<void> {
+  await client.request(`${mergeRequestPath(mr)}/discussions/${discussionId}`, { signal, method: 'PUT', body: { resolved } })
 }
 
 /** Newest activity first, one page: enough to find a note without walking a long history. */
-export async function fetchRecentNotes(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabNoteJson[]> {
-  return (await client.request(`${mergeRequestPath(mr)}/notes?order_by=updated_at&sort=desc&per_page=100`)).json()
+export async function fetchRecentNotes(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<GitlabNoteJson[]> {
+  return (await client.request(`${mergeRequestPath(mr)}/notes?order_by=updated_at&sort=desc&per_page=100`, { signal })).json()
 }
 
 /** A comment on the merge request as a whole. */
-export async function createNote(client: GitlabClient, mr: MergeRequestRef, body: string): Promise<GitlabNoteJson> {
-  return (await client.request(`${mergeRequestPath(mr)}/notes`, { method: 'POST', body: { body } })).json()
+export async function createNote(client: GitlabClient, mr: MergeRequestRef, body: string, signal?: AbortSignal): Promise<GitlabNoteJson> {
+  return (await client.request(`${mergeRequestPath(mr)}/notes`, { signal, method: 'POST', body: { body } })).json()
 }
 
-export async function updateNote(client: GitlabClient, mr: MergeRequestRef, noteId: number, body: string): Promise<GitlabNoteJson> {
-  return (await client.request(`${mergeRequestPath(mr)}/notes/${noteId}`, { method: 'PUT', body: { body } })).json()
+export async function updateNote(client: GitlabClient, mr: MergeRequestRef, noteId: number, body: string, signal?: AbortSignal): Promise<GitlabNoteJson> {
+  return (await client.request(`${mergeRequestPath(mr)}/notes/${noteId}`, { signal, method: 'PUT', body: { body } })).json()
 }
 
-export async function deleteNote(client: GitlabClient, mr: MergeRequestRef, noteId: number): Promise<void> {
-  await client.request(`${mergeRequestPath(mr)}/notes/${noteId}`, { method: 'DELETE' })
+export async function deleteNote(client: GitlabClient, mr: MergeRequestRef, noteId: number, signal?: AbortSignal): Promise<void> {
+  await client.request(`${mergeRequestPath(mr)}/notes/${noteId}`, { signal, method: 'DELETE' })
 }
 
 /**
@@ -74,9 +74,9 @@ export async function deleteNote(client: GitlabClient, mr: MergeRequestRef, note
  * so commits pushed after the reviewer loaded the diff are never approved unseen.
  * GitLab answers 401 to a valid token whose user may not approve this merge request.
  */
-export async function approve(client: GitlabClient, mr: MergeRequestRef, sha: string): Promise<void> {
+export async function approve(client: GitlabClient, mr: MergeRequestRef, sha: string, signal?: AbortSignal): Promise<void> {
   try {
-    await client.request(`${mergeRequestPath(mr)}/approve`, { method: 'POST', body: { sha } })
+    await client.request(`${mergeRequestPath(mr)}/approve`, { signal, method: 'POST', body: { sha } })
   }
   catch (err) {
     if (err instanceof GitlabApiError && err.status === 409)
@@ -85,6 +85,6 @@ export async function approve(client: GitlabClient, mr: MergeRequestRef, sha: st
   }
 }
 
-export async function unapprove(client: GitlabClient, mr: MergeRequestRef): Promise<void> {
-  await client.request(`${mergeRequestPath(mr)}/unapprove`, { method: 'POST' })
+export async function unapprove(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<void> {
+  await client.request(`${mergeRequestPath(mr)}/unapprove`, { signal, method: 'POST' })
 }

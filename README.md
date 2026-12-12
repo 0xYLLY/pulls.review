@@ -21,7 +21,7 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
 
 - Public merge requests open without a token. GitLab only serves discussions to a token, so comments and shared analyses need one even there.
 - For private projects, comments and approvals, add a personal access token under **Settings > GitLab**. Reading needs `read_api`. Commenting and approving need `api`. The browser sends the token only to the configured GitLab instance.
-- **Add single comment** (Ctrl+Enter or ⌘+Enter) posts immediately. **Save draft** keeps an inline comment private. In **Private drafts**, select notes, review the preview and confirm publication or deletion. Approval leaves drafts private. GitLab’s API does not support requesting changes.
+- **Add single comment** (Ctrl+Enter or ⌘+Enter) posts immediately. **Save draft** keeps an inline comment private. In **Private drafts**, select notes, review the preview and confirm publication or deletion. Approval leaves drafts private. The app doesn’t offer **Request changes** for GitLab.
 - A merge request can be read one commit at a time from its commit menu. Commit and compare URLs open too: `/gl/{group}/{project}/-/commit/{sha}` and `/gl/{group}/{project}/-/compare/{base}...{head}`.
 - To read only what changed since your last pass, choose **Mark reviewed up to** in the commit menu. After new pushes, **Changes since your review** shows what came after. If the merge request was rebased or force-pushed since, the page says so and offers the full diff.
 - A build talks to one GitLab instance, gitlab.com by default. For a self-managed instance, build the site with `PR_GITLAB_HOST` set to its host and serve the result yourself:
