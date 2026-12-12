@@ -45,8 +45,8 @@ export const PrCacheMetaSchema = v.object({
   fileShas: v.array(v.string()),
   lastViewedAt: v.number(), // for LRU
   sizeBytes: v.number(), // approx, for budget accounting
-  /** The viewer's own shared-analysis PR comment, reused (PATCHed) on later shares. */
-  sharedComment: v.optional(v.object({ id: v.number(), url: v.string() })),
+  /** Older entries without a login must be rediscovered before updating a note. */
+  sharedComment: v.optional(v.object({ id: v.number(), url: v.string(), login: v.optional(v.string()) })),
   /**
    * Paths whose reviewed `sha` was replaced by a refetch (see `putDiff`): the file was
    * reviewed, then changed in later commits. Cleared per path when it's marked again.

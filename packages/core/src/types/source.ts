@@ -127,9 +127,9 @@ export interface ReviewsApi {
 /** Shared AI analyses posted alongside a diff, one per user (see plans/07). */
 export interface SharingApi {
   /** Newest first; best-effort, one request. */
-  list: () => Promise<SharedAnalysisComment[]>
+  list: (signal?: AbortSignal) => Promise<SharedAnalysisComment[]>
   /** Posts or updates `login`'s comment; `remembered` is the comment a previous share returned. */
-  upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }) => Promise<{ id: number, url: string }>
+  upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }, signal?: AbortSignal) => Promise<{ id: number, url: string }>
 }
 
 /** A private note as last seen by the reviewer. The revision identifies that exact preview. */

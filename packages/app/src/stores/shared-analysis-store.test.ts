@@ -261,8 +261,23 @@ describe('share', () => {
     expect((await cache.diffs.get(CACHE_KEY))!.sharedComment?.id).toBe(42)
   })
 
-  it('falls back to scanning for its own comment when the remembered one is gone', async () => {
+  it('rediscovers the viewer’s note when the cached ID has no owner', async () => {
     await seedCache({ llm: aiResult() }, { sharedComment: { id: 7, url: '' } })
+    const fetchMock = stubFetch([
+      userRoute,
+      commentsRoute([issueComment(9, 'octocat', aiResult())]),
+      { match: (url, init) => url.endsWith('/issues/comments/9') && init?.method === 'PATCH', respond: () => json({ id: 9, html_url: 'u9' }) },
+    ])
+    const store = storeFor({ token: 't' })
+    await store.load()
+    await settle()
+    expect(store.shared!.ownComment).toBeUndefined()
+    await store.shared!.share()
+    expect(writes(fetchMock)).toEqual(['PATCH /issues/comments/9'])
+  })
+
+  it('falls back to scanning for its own comment when the remembered one is gone', async () => {
+    await seedCache({ llm: aiResult() }, { sharedComment: { id: 7, url: '', login: 'octocat' } })
     const fetchMock = stubFetch([
       userRoute,
       { match: (url, init) => url.endsWith('/issues/comments/7') && init?.method === 'PATCH', respond: () => json({ message: 'Not Found' }, 404) },

@@ -64,7 +64,7 @@ async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy'
         note.resolved = body.resolved
     }
     if (method !== 'GET')
-      return Response.json({})
+      return Response.json({ id: writes.length })
     if (!(url in responses))
       throw new Error(`Unexpected request ${path}`)
     return Response.json(responses[url])
@@ -95,7 +95,23 @@ async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy'
   const reviews = store.reviews!
   expect(reviews.threads).toHaveLength(1)
   wrapper = mount(DiffPrMeta, { props: { store }, global: { plugins: [i18n] }, attachTo: document.body })
-  return { reviews, drafts, writes, failed, responses, snapshot }
+  return { reviews, drafts, writes, failed, responses, snapshot, cache, store, key: await source.key() }
+}
+
+const recentNotes = '/notes?order_by=updated_at&sort=desc&per_page=100'
+
+async function setupSharing() {
+  const state = await setup()
+  await state.cache.diffs.setAnalyzedResult(state.key, 'llm', {
+    source: 'llm',
+    model: 'fixture',
+    generatedAt: '2026-10-02T08:00:00.000Z',
+    schemaVersion: 1,
+    groups: [],
+  }, position.head_sha)
+  await state.store.load()
+  await flushPromises()
+  return { ...state, shared: state.store.shared! }
 }
 
 /** Hold the first response even if the session aborts, as a late transport can. */
@@ -220,6 +236,60 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     release()
     await expect(pending).rejects.toThrow()
     expect(writes).toEqual([])
+  })
+
+  it('shares as a new viewer without updating the previous viewer’s note', async () => {
+    const { shared, cache, key, store, writes, reviews } = await setupSharing()
+    await shared.share()
+    expect(shared.ownComment?.id).toBe(1)
+    expect((await cache.diffs.get(key))?.sharedComment).toMatchObject({ login: 'bob', id: 1 })
+    setToken('writable')
+    expect(shared.ownComment).toBeUndefined()
+    await flushPromises()
+    expect(shared.viewerLogin).toBe('ada')
+    expect(shared.ownComment).toBeUndefined()
+    await store.load()
+    await flushPromises()
+    expect(shared.ownComment).toBeUndefined()
+    await shared.share()
+    expect(writes.map(write => [write.method, write.path])).toEqual([['POST', '/notes'], ['POST', '/notes']])
+    expect((await cache.diffs.get(key))?.sharedComment).toMatchObject({ login: 'ada', id: 2 })
+    expect(reviews.canWrite).toBe(true)
+  })
+
+  it('ignores discovery results from the previous viewer', async () => {
+    const { shared, responses, writes } = await setupSharing()
+    await shared.share()
+    responses[api + recentNotes] = [{
+      id: 1,
+      author: { username: 'bob' },
+      body: (writes[0]!.body as { body: string }).body,
+      updated_at: '2026-10-02T08:00:00.000Z',
+    }]
+    const waitForNotes = pauseResponse(recentNotes)
+    const pending = shared.load('bob')
+    const release = await waitForNotes()
+    setToken('writable')
+    release()
+    await pending
+    await flushPromises()
+    expect(shared.ownComment).toBeUndefined()
+    expect(shared.candidates).toEqual([])
+    expect(shared.notice).toBeUndefined()
+  })
+
+  it('cancels a pending share before writing as a different viewer', async () => {
+    const { shared, writes } = await setupSharing()
+    const waitForNotes = pauseResponse(recentNotes)
+    const pending = shared.share()
+    const release = await waitForNotes()
+    setToken('writable')
+    release()
+    await pending
+    await flushPromises()
+    expect(writes).toEqual([])
+    expect(shared.error).toBeUndefined()
+    expect(shared.canShare).toBe(true)
   })
 
   it('uses initials for GitLab authors without avatars in history and summaries', async () => {

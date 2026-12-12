@@ -52,8 +52,8 @@ export async function setDiscussionResolved(client: GitlabClient, mr: MergeReque
 }
 
 /** Newest activity first, one page: enough to find a note without walking a long history. */
-export async function fetchRecentNotes(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabNoteJson[]> {
-  return (await client.request(`${mergeRequestPath(mr)}/notes?order_by=updated_at&sort=desc&per_page=100`)).json()
+export async function fetchRecentNotes(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<GitlabNoteJson[]> {
+  return (await client.request(`${mergeRequestPath(mr)}/notes?order_by=updated_at&sort=desc&per_page=100`, { signal })).json()
 }
 
 /** A comment on the merge request as a whole. */
