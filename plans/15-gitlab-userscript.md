@@ -44,8 +44,10 @@ gitlab.com, and a self-managed instance with its content security policy on,
 list the origins a page may frame in `frame_src`. A review site missing from
 that list is blocked.
 
-- A blocked frame raises `securitypolicyviolation` on the GitLab page. The
-  script then removes the frame and shows a notice.
+- A blocked frame raises `securitypolicyviolation` on the GitLab page. When
+  the event is enforced and names exactly the site's origin, the script
+  removes the frame and shows a notice. A report-only policy lets the frame
+  load, so its reports leave the frame alone.
 - A frame the site itself refuses (`frame-ancestors`) fails without any event.
   The drawer header therefore always shows an "Open in a new tab" link.
 - gitlab.com does not list the site, so there the new tab is the way in.
@@ -57,7 +59,9 @@ that list is blocked.
   the opener.
 - The drawer is an `<aside>` with a label. Its left edge is a
   `role="separator"` that resizes by pointer, and by the arrow keys in 40px
-  steps. The width is kept in the GitLab origin's `localStorage`.
+  steps. The width is kept in the GitLab origin's `localStorage`. A drag
+  ends on release, on `pointercancel`, on lost capture or when the drawer
+  closes; each gives the frame its pointer input back.
 - The frame has a `title` and `referrerpolicy="no-referrer"`.
 - Strings are `embed.gitlab.*` in every locale. Only each locale's `embed`
   subtree is bundled. The language is GitLab's `<html lang>`, then the
@@ -68,7 +72,10 @@ plain DOM elements and ships no Vue, so it uses none of them. It does use the
 design's UnoCSS tokens (`bg-base`, `color-base`, `border-base`, `op-fade`)
 and Phosphor icons. The build generates their CSS with the site's UnoCSS
 config and puts it in the panel's shadow root, so GitLab's styles and the
-panel's never meet.
+panel's never meet. The design preset refuses ad hoc z-index classes, so the
+opener and drawer use the named `z-page-embed` layer from `uno.config.ts`.
+The closed drawer keeps `display: none` through `[&[hidden]]:hidden`, since
+`flex` would otherwise override the `hidden` attribute.
 
 ## Build and deployment
 

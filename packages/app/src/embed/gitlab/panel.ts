@@ -60,20 +60,20 @@ export function mountGitlabPanel(options: GitlabPanelOptions): GitlabPanel {
   style.textContent = options.css
   const root = element('div', `font-sans text-sm${options.dark ? ' dark' : ''}`)
 
-  const opener = element('button', 'z-[2147483000] [writing-mode:vertical-rl] fixed right-0 top-1/2 cursor-pointer border border-r-0 border-base rounded-l-lg bg-base px-2 py-2.5 text-xs color-base font-semibold shadow-lg -translate-y-1/2', {
+  const opener = element('button', 'z-page-embed [writing-mode:vertical-rl] fixed right-0 top-1/2 cursor-pointer border border-r-0 border-base rounded-l-lg bg-base px-2 py-2.5 text-xs color-base font-semibold shadow-lg -translate-y-1/2', {
     'type': 'button',
     'aria-expanded': 'false',
     'aria-controls': 'drawer',
   })
   opener.textContent = t.open
 
-  const drawer = element('aside', 'z-[2147483001] fixed right-0 top-0 h-full max-w-[92vw] flex flex-col border-l border-base bg-base color-base shadow-2xl', {
+  const drawer = element('aside', 'z-page-embed fixed right-0 top-0 h-full max-w-[92vw] flex flex-col [&[hidden]]:hidden border-l border-base bg-base color-base shadow-2xl', {
     'id': 'drawer',
     'aria-label': t.panelLabel,
   })
   drawer.hidden = true
 
-  const resizer = element('div', 'z-1 absolute left-0 top-0 h-full w-2 cursor-ew-resize -translate-x-1/2 focus-visible:bg-active', {
+  const resizer = element('div', 'absolute left-0 top-0 h-full w-2 cursor-ew-resize -translate-x-1/2 focus-visible:bg-active', {
     'role': 'separator',
     'aria-orientation': 'vertical',
     'aria-label': t.resize,
@@ -155,6 +155,7 @@ export function mountGitlabPanel(options: GitlabPanelOptions): GitlabPanel {
       close.focus()
     }
     else {
+      endDrag()
       // Closed, the review holds no connection open and fetches nothing.
       removeFrame()
       opener.focus()
@@ -177,34 +178,55 @@ export function mountGitlabPanel(options: GitlabPanelOptions): GitlabPanel {
     saveWidth(width)
   }
 
+  let dragging = false
   let dragStartX = 0
   let dragStartWidth = 0
   function onPointerMove(event: PointerEvent): void {
     setWidth(dragStartWidth + (dragStartX - event.clientX))
   }
-  function onPointerUp(): void {
+  /** Ends a drag however it ends: released, cancelled by the browser, capture lost, or the drawer closed. */
+  function endDrag(): void {
+    if (!dragging)
+      return
+    dragging = false
     resizer.removeEventListener('pointermove', onPointerMove)
-    resizer.removeEventListener('pointerup', onPointerUp)
+    resizer.removeEventListener('pointerup', endDrag)
+    resizer.removeEventListener('pointercancel', endDrag)
+    resizer.removeEventListener('lostpointercapture', endDrag)
     // The frame swallows pointer events it passes over; give them back once the drag ends.
     frameSlot.style.pointerEvents = ''
     saveWidth(width)
   }
   function onPointerDown(event: PointerEvent): void {
     event.preventDefault()
+    endDrag()
+    dragging = true
     dragStartX = event.clientX
     dragStartWidth = width
     frameSlot.style.pointerEvents = 'none'
     resizer.setPointerCapture?.(event.pointerId)
     resizer.addEventListener('pointermove', onPointerMove)
-    resizer.addEventListener('pointerup', onPointerUp)
+    resizer.addEventListener('pointerup', endDrag)
+    resizer.addEventListener('pointercancel', endDrag)
+    resizer.addEventListener('lostpointercapture', endDrag)
+  }
+
+  function isSiteUrl(uri: string): boolean {
+    try {
+      return new URL(uri).origin === options.siteOrigin
+    }
+    catch {
+      return false
+    }
   }
 
   // GitLab's CSP names the frames it allows; a review it refuses is reported here.
+  // A report-only policy lets the frame load, so only an enforced block counts.
   function onViolation(event: SecurityPolicyViolationEvent): void {
-    const directive = event.effectiveDirective || event.violatedDirective
-    if (!/^(?:frame|child|default)-src/.test(directive))
+    if (event.disposition === 'report')
       return
-    if (!event.blockedURI.startsWith(options.siteOrigin))
+    const directive = event.effectiveDirective || event.violatedDirective
+    if (!/^(?:frame|child|default)-src/.test(directive) || !isSiteUrl(event.blockedURI))
       return
     frame?.remove()
     frame = undefined
