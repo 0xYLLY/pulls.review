@@ -44,6 +44,16 @@ export const diagnostics = defineDiagnostics({
     gitlabSiteRequired: {
       why: 'Configure PR_SITE_ORIGIN to share analyses on this GitLab instance.',
     },
+    reviewBaselineRewritten: {
+      why: (p: { sha: string }) => `The commit last marked as reviewed (${p.sha.slice(0, 8)}) is no longer in this merge request's history; it was rebased or force-pushed.`,
+      fix: 'Review all changes; files you reviewed that did not change keep their marks.',
+      data: (p: { sha: string }) => ({ sha: p.sha }),
+    },
+    reviewBaselineUnavailable: {
+      why: (p: { sha: string }) => `The commit last marked as reviewed (${p.sha.slice(0, 8)}) is no longer available.`,
+      fix: 'Review all changes; files you reviewed that did not change keep their marks.',
+      data: (p: { sha: string }) => ({ sha: p.sha }),
+    },
     commentTooLarge: {
       why: (p: { n: number }) => `The analysis is too large to post as a comment (${p.n} characters).`,
       data: (p: { n: number }) => ({ n: p.n }),

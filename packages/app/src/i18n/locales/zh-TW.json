@@ -129,6 +129,20 @@
     "newer": "下一個提交",
     "back": "返回所有變更"
   },
+  "gitlabHistory": {
+    "menu": "審查紀錄",
+    "since": "自上次審查以來的變更 ({sha})",
+    "sinceLabel": "自 {sha} 起",
+    "reviewedUpTo": "已審查至 {sha}",
+    "noBaseline": "尚未標記為已審查",
+    "mark": "標記為已審查至 {sha}",
+    "upToDate": "已審查至最新提交",
+    "clear": "清除審查標記",
+    "unavailable": "無法顯示自上次審查以來的變更",
+    "showAll": "顯示所有變更",
+    "rewritten": "你審查到的提交 ({sha}) 因重定基底或強制推送，已不在此合併請求的歷史中。請審查所有變更；未變更的檔案會保留已審查標記。",
+    "missing": "你審查到的提交 ({sha}) 已無法取得。請審查所有變更；未變更的檔案會保留已審查標記。"
+  },
   "embed": {
     "reviewChanges": "審查變更",
     "updateUserscript": "更新使用者腳本",

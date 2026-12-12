@@ -129,6 +129,20 @@
     "newer": "Neuerer Commit",
     "back": "Zurück zu allen Änderungen"
   },
+  "gitlabHistory": {
+    "menu": "Review-Verlauf",
+    "since": "Änderungen seit deinem Review ({sha})",
+    "sinceLabel": "Seit {sha}",
+    "reviewedUpTo": "Reviewt bis {sha}",
+    "noBaseline": "Noch nicht als reviewt markiert",
+    "mark": "Bis {sha} als reviewt markieren",
+    "upToDate": "Bis zum neuesten Commit reviewt",
+    "clear": "Review-Markierung entfernen",
+    "unavailable": "Die Änderungen seit deinem Review können nicht angezeigt werden",
+    "showAll": "Alle Änderungen anzeigen",
+    "rewritten": "Der Commit, bis zu dem du reviewt hast ({sha}), ist nicht mehr im Verlauf dieses Merge Requests: Er wurde per Rebase oder Force-Push ersetzt. Prüfe alle Änderungen; unveränderte Dateien behalten ihre Review-Markierung.",
+    "missing": "Der Commit, bis zu dem du reviewt hast ({sha}), ist nicht mehr verfügbar. Prüfe alle Änderungen; unveränderte Dateien behalten ihre Review-Markierung."
+  },
   "embed": {
     "reviewChanges": "Änderungen reviewen",
     "updateUserscript": "Userscript aktualisieren",

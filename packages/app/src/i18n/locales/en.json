@@ -129,6 +129,20 @@
     "newer": "Newer commit",
     "back": "Back to all changes"
   },
+  "gitlabHistory": {
+    "menu": "Review history",
+    "since": "Changes since your review ({sha})",
+    "sinceLabel": "Since {sha}",
+    "reviewedUpTo": "Reviewed up to {sha}",
+    "noBaseline": "Not marked as reviewed yet",
+    "mark": "Mark reviewed up to {sha}",
+    "upToDate": "Reviewed up to the latest commit",
+    "clear": "Clear review mark",
+    "unavailable": "Can't show the changes since your review",
+    "showAll": "Show all changes",
+    "rewritten": "The commit you reviewed up to ({sha}) is no longer in this merge request's history: it was rebased or force-pushed. Review all changes; files that did not change keep their reviewed marks.",
+    "missing": "The commit you reviewed up to ({sha}) is no longer available. Review all changes; files that did not change keep their reviewed marks."
+  },
   "embed": {
     "reviewChanges": "Review Changes",
     "updateUserscript": "Update userscript",

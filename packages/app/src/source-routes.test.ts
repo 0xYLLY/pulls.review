@@ -48,6 +48,45 @@ describe('source routes', () => {
     expect(parentForRef(ref)).toEqual({ route: `/gl/${ref.project}`, label: ref.project })
   })
 
+  it.each<Extract<RoutableRef, { kind: 'gitlab-compare' | 'gitlab-commit' }>>([
+    { kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: 'main', head: 'feature/x' },
+    { kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/sub/deeper/my.project', base: 'release/1.0', head: 'fix/#12?a=b' },
+    { kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: 'v1.0+build', head: '50%/feature x/ünï' },
+    { kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: '-/odd', head: 'with@at!bang' },
+    { kind: 'gitlab-commit', host: 'gitlab.com', project: 'group/sub/project', sha: 'a'.repeat(40) },
+    { kind: 'gitlab-commit', host: 'gitlab.com', project: 'group/project', sha: 'feature/x#1' },
+  ])('round-trips a $kind ref of $project through its route', (ref) => {
+    const route = routeForRef(ref)
+    const resolved = router.resolve(route)
+    expect(resolved.name).toBe(ref.kind)
+    expect(refFromRoute(resolved)).toEqual(ref)
+    expect(parentForRef(ref)).toEqual({ route: `/gl/${ref.project}`, label: ref.project })
+  })
+
+  it('spells a GitLab compare with its slashes, and escapes what a path cannot hold', () => {
+    expect(routeForRef({ kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: 'main', head: 'feature/x' }))
+      .toBe('/gl/group/project/-/compare/main...feature/x')
+    expect(routeForRef({ kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: 'main', head: 'fix#1' }))
+      .toBe('/gl/group/project/-/compare/main...fix%231')
+    expect(routeForRef({ kind: 'gitlab-commit', host: 'gitlab.com', project: 'group/project', sha: 'feature/x' }))
+      .toBe('/gl/group/project/-/commit/feature%2Fx')
+  })
+
+  it('reads commit and compare URLs from gitlab.com, and a merge request at one of its commits', () => {
+    const sha = 'c'.repeat(40)
+    expect(routeFromUrl(`https://gitlab.com/group/sub/project/-/commit/${sha}`)).toBe(`/gl/group/sub/project/-/commit/${sha}`)
+    expect(routeFromUrl('https://gitlab.com/group/sub/project/-/compare/main...feature%2Fx')).toBe('/gl/group/sub/project/-/compare/main...feature/x')
+    expect(routeFromUrl('https://gitlab.com/group/project/-/compare?from=main&to=feat')).toBe('/gl/group/project/-/compare/main...feat')
+    expect(routeFromUrl('https://gitlab.com/group/project/-/compare/main...feat?straight=true')).toBe('/gl/group/project')
+    expect(routeFromUrl(`https://gitlab.com/group/project/-/merge_requests/4/diffs?commit_id=${sha}`)).toBe(`/gl/group/project/-/merge_requests/4?commit=${sha}`)
+  })
+
+  it('keeps another instance\'s commits and compares out of the gitlab.com routes', () => {
+    const route = routeForRef({ kind: 'gitlab-commit', host: 'gitlab.example.com', project: 'group/project', sha: 'abc' })
+    expect(route).toBe('/gl/@gitlab.example.com/group/project/-/commit/abc')
+    expect(router.resolve(route).name).toBeUndefined()
+  })
+
   it('routes a repository and a project of the same path to different lists', () => {
     const github = router.resolve(repositoryRoute({ kind: 'github-repo', owner: 'group', repo: 'project' }))
     const gitlab = router.resolve(repositoryRoute({ kind: 'gitlab-project', host: 'gitlab.com', project: 'group/sub/project' }))

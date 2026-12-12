@@ -36,7 +36,7 @@ const props = defineProps<{
   groupsVisable: string[]
   scrollY: number
   descriptionVisible?: boolean
-  /** Present when the diff has several commits; `selected` means one of them is being read on its own. */
+  /** Present when the diff has several commits or a review baseline; `selected` (or `baseline.viewing`) means part of it is being read on its own. */
   commitNav?: CommitNav
 }>()
 
@@ -115,7 +115,7 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
       <div class="flex flex-col gap-1.5 sm:flex-row sm:items-start lg:items-center sm:justify-between sm:gap-2">
         <div class="min-w-0 flex flex-1 items-start gap-2">
           <ActionIconButton
-            v-if="commitNav?.selected"
+            v-if="commitNav?.selected || commitNav?.baseline?.viewing"
             icon="i-ph:arrow-left"
             :label="$t('commits.back')" :tooltip="$t('commits.back')"
             class="mt-0.5 shrink-0 text-sm"

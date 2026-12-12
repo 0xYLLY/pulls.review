@@ -59,6 +59,11 @@ export const PrCacheMetaSchema = v.object({
    * before it existed, which read as "unknown" rather than "current".
    */
   analyzedHeadSha: v.optional(v.string()),
+  /**
+   * The head commit the viewer marked as reviewed, so the view can show only what came
+   * after it. Set and cleared only by the viewer; `putDiff` keeps it across a refetch.
+   */
+  reviewBaseline: v.optional(v.string()),
 })
 export type PrCacheMeta = v.InferOutput<typeof PrCacheMetaSchema>
 
@@ -72,7 +77,7 @@ export const PrCacheBodySchema = v.object({
 export type PrCacheBody = v.InferOutput<typeof PrCacheBodySchema>
 
 /** One cached diff as callers see it; stored as a `PrCacheMeta` plus a `PrCacheBody`. */
-export type PrCacheEntry = Pick<PrCacheMeta, 'key' | 'headSha' | 'lastViewedAt' | 'sizeBytes' | 'sharedComment' | 'changedSinceReviewed' | 'analyzedHeadSha'> & PrCacheBody
+export type PrCacheEntry = Pick<PrCacheMeta, 'key' | 'headSha' | 'lastViewedAt' | 'sizeBytes' | 'sharedComment' | 'changedSinceReviewed' | 'analyzedHeadSha' | 'reviewBaseline'> & PrCacheBody
 
 /**
  * Per-file "reviewed" mark, keyed by the file's `sha` (see FileChangeSchema) rather

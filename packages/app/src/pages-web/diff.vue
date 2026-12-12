@@ -10,8 +10,9 @@ import DiffsPage from '../components/diff/DiffsPage.vue'
 import { useCommitView } from '../composables/useCommitView'
 import { useDocumentTitle } from '../composables/useDocumentTitle'
 import { reviewKey } from '../host-name'
+import { localizeError } from '../i18n/core-messages'
 import { parentForRef } from '../source-routes'
-import { commitSourceForRef, createSourceForRef } from '../sources'
+import { commitSourceForRef, createSourceForRef, reviewDeltaSourceForRef } from '../sources'
 import { createDiffsStore } from '../stores/diffs-store'
 
 const props = defineProps<{ sourceRef: RoutableRef }>()
@@ -26,7 +27,7 @@ const ref = props.sourceRef
 const from = typeof route.query.from === 'string' ? route.query.from : undefined
 
 const parent = createDiffsStore(createSourceForRef(ref, credentials), { cache, llm, from })
-const { store, commitNav, selected } = useCommitView(parent, commitSourceForRef(ref, credentials), { cache, llm })
+const { store, commitNav, viewKey } = useCommitView(parent, commitSourceForRef(ref, credentials), { cache, llm }, reviewDeltaSourceForRef(ref, credentials))
 
 // Matches the header's title and label; before the diff loads, the repo still
 // identifies what is opening.
@@ -42,9 +43,9 @@ onMounted(() => parent.load())
 
 <template>
   <main>
-    <!-- Keyed by commit: another diff starts with fresh collapse state and virtualizer. -->
+    <!-- Keyed by view: another diff starts with fresh collapse state and virtualizer. -->
     <DiffsPage
-      :key="selected ?? ''"
+      :key="viewKey"
       :store="store"
       :commit-nav="commitNav"
     >
@@ -52,7 +53,26 @@ onMounted(() => parent.load())
         <FeedbackLoading :text="$t(reviewKey(store.auth, 'pr.loading'))" />
       </template>
       <template #error="{ error: err, retry }">
+        <!-- What came since a reviewed head may be impossible to show: the full diff still is. -->
         <FeedbackEmptyState
+          v-if="commitNav?.baseline?.viewing"
+          icon="i-ph:git-diff-duotone"
+          :title="$t('gitlabHistory.unavailable')"
+        >
+          <template #hint>
+            {{ localizeError(err).message }}
+          </template>
+          <template #actions>
+            <ActionButton variant="primary" @click="commitNav?.select()">
+              {{ $t('gitlabHistory.showAll') }}
+            </ActionButton>
+            <ActionButton @click="retry">
+              {{ $t('common.retry') }}
+            </ActionButton>
+          </template>
+        </FeedbackEmptyState>
+        <FeedbackEmptyState
+          v-else
           icon="i-ph:warning-duotone"
           :title="$t(reviewKey(store.auth, 'pr.loadFailed'))"
         >

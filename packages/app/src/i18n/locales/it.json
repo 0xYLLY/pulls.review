@@ -129,6 +129,20 @@
     "newer": "Commit successivo",
     "back": "Torna a tutte le modifiche"
   },
+  "gitlabHistory": {
+    "menu": "Cronologia della revisione",
+    "since": "Modifiche dalla tua revisione ({sha})",
+    "sinceLabel": "Da {sha}",
+    "reviewedUpTo": "Revisionato fino a {sha}",
+    "noBaseline": "Non ancora segnato come revisionato",
+    "mark": "Segna come revisionato fino a {sha}",
+    "upToDate": "Revisionato fino all'ultimo commit",
+    "clear": "Rimuovi il segno di revisione",
+    "unavailable": "Impossibile mostrare le modifiche dalla tua revisione",
+    "showAll": "Mostra tutte le modifiche",
+    "rewritten": "Il commit fino a cui hai revisionato ({sha}) non è più nella cronologia di questa merge request: è stato ribasato o inviato con force push. Rivedi tutte le modifiche; i file non modificati mantengono il segno di revisione.",
+    "missing": "Il commit fino a cui hai revisionato ({sha}) non è più disponibile. Rivedi tutte le modifiche; i file non modificati mantengono il segno di revisione."
+  },
   "embed": {
     "reviewChanges": "Revisiona le modifiche",
     "updateUserscript": "Aggiorna lo userscript",

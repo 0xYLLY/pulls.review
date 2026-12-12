@@ -12,6 +12,10 @@ export const SourceRefSchema = v.variant('kind', [
   v.object({ kind: v.literal('github-commit'), owner: v.string(), repo: v.string(), sha: v.string() }),
   /** `host` is the instance (`gitlab.com`), `project` its full path with every namespace (`group/subgroup/project`). */
   v.object({ kind: v.literal('gitlab-mr'), host: v.string(), project: v.string(), iid: v.string() }),
+  /** What `head` adds since it forked from `base` on a GitLab project; either may be a branch, tag or sha. */
+  v.object({ kind: v.literal('gitlab-compare'), host: v.string(), project: v.string(), base: v.string(), head: v.string() }),
+  /** One commit of a GitLab project; `sha` is as given, so it may also be a short sha, branch or tag. */
+  v.object({ kind: v.literal('gitlab-commit'), host: v.string(), project: v.string(), sha: v.string() }),
   v.object({ kind: v.literal('paste'), hash: v.string() }),
   /** A local repository (its root path) at a target in git revision syntax; `''` is the working tree. */
   v.object({ kind: v.literal('local'), repo: v.string(), target: v.string() }),
@@ -30,6 +34,11 @@ export function serializeRef(ref: SourceRef): string {
     case 'gitlab-mr':
       // A host has no `/` and a project path no `!`, so the three parts can't run into each other.
       return `gitlab:${ref.host}/${ref.project}!${ref.iid}`
+    case 'gitlab-compare':
+      // A project path has no `@` and a ref no `..`, so a compare never reads as a commit.
+      return `gitlab:${ref.host}/${ref.project}@${ref.base}...${ref.head}`
+    case 'gitlab-commit':
+      return `gitlab:${ref.host}/${ref.project}@${ref.sha}`
     case 'paste':
       return `paste:${ref.hash}`
     case 'local':
@@ -42,12 +51,21 @@ export function serializeRef(ref: SourceRef): string {
 export function isListed(ref: SourceRef): boolean {
   switch (ref.kind) {
     case 'github-commit':
+    case 'gitlab-commit':
       return false
+    case 'gitlab-compare':
+      // Two full shas are the changes since a reviewed head, opened from the merge request itself.
+      return !(isFullSha(ref.base) && isFullSha(ref.head))
     case 'local':
       return parseTarget(ref.target).kind !== 'commit'
     default:
       return true
   }
+}
+
+/** A full commit id (SHA-1 or SHA-256) names one commit for good; a branch, tag or short sha can move. */
+export function isFullSha(name: string): boolean {
+  return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(name)
 }
 
 /** Secrets a source may need, read on every use so a token saved later applies at once. */

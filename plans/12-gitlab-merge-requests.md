@@ -22,9 +22,10 @@ diff.
   the merge request, approve and revoke approval.
 - Sharing an AI analysis as a note, in the comment format of Plan 07.
 
-Not built: CI status, compare and commit routes, OAuth,
-merging, and more than one GitLab instance in a single build. The GitLab
-userscript is Plan 15.
+Not built: CI status, OAuth, merging, and more than one GitLab instance in a
+single build. Commit and compare routes, reading a merge request commit by
+commit, and the changes since a review are Plan 13. The GitLab userscript is
+Plan 15.
 
 ## The ref and its keys
 
@@ -160,9 +161,6 @@ need an origin to write a shared analysis. Reads still work without one.
 - The list has no approval state, pipeline status or diff size: GitLab's
   listing does not carry them.
 - A namespace has no avatar to fetch by name; lists show its initial.
-- A merge request cannot be read one commit at a time: there is no GitLab
-  commit source, so `commitSourceForRef` returns nothing and the commit list
-  is not shown.
 
 ## Verification
 

@@ -129,6 +129,20 @@
     "newer": "下一个提交",
     "back": "返回所有更改"
   },
+  "gitlabHistory": {
+    "menu": "审查记录",
+    "since": "自上次审查以来的更改 ({sha})",
+    "sinceLabel": "自 {sha} 起",
+    "reviewedUpTo": "已审查至 {sha}",
+    "noBaseline": "尚未标记为已审查",
+    "mark": "标记为已审查至 {sha}",
+    "upToDate": "已审查至最新提交",
+    "clear": "清除审查标记",
+    "unavailable": "无法显示自上次审查以来的更改",
+    "showAll": "显示所有更改",
+    "rewritten": "你审查到的提交 ({sha}) 因变基或强制推送，已不在此合并请求的历史中。请审查所有更改；未变化的文件会保留已审查标记。",
+    "missing": "你审查到的提交 ({sha}) 已不可用。请审查所有更改；未变化的文件会保留已审查标记。"
+  },
   "embed": {
     "reviewChanges": "审查变更",
     "updateUserscript": "更新用户脚本",

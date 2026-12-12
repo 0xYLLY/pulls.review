@@ -32,6 +32,8 @@ export interface DiffCache {
   putDiff: (key: string, diff: DiffsPayload, headSha: string) => Promise<PrCacheEntry>
   touch: (key: string) => Promise<void>
   setChangedSinceReviewed: (key: string, paths: string[]) => Promise<void>
+  /** Records the head the viewer reviewed up to; `undefined` forgets it. */
+  setReviewBaseline: (key: string, sha: string | undefined) => Promise<void>
   setAnalyzedResult: (key: string, source: PersistedGroupSource, result: GroupedResult, analyzedHeadSha?: string) => Promise<void>
   setLlmSession: (key: string, session: LlmSession | undefined) => Promise<void>
   setSharedComment: (key: string, sharedComment: PrCacheEntry['sharedComment']) => Promise<void>
@@ -65,8 +67,8 @@ function split(entry: PrCacheEntry): { meta: PrCacheMeta, body: PrCacheBody } {
 }
 
 function join(meta: PrCacheMeta, body: PrCacheBody): PrCacheEntry {
-  const { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha } = meta
-  return { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha, ...body }
+  const { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha, reviewBaseline } = meta
+  return { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha, reviewBaseline, ...body }
 }
 
 /**
@@ -212,6 +214,7 @@ export function createDiffCache(storage: Storage, reviewMarks: ReviewMarks, budg
     },
     touch: key => updateMeta(key, meta => ({ ...meta, lastViewedAt: Date.now() })),
     setChangedSinceReviewed: (key, paths) => updateMeta(key, meta => ({ ...meta, changedSinceReviewed: paths })),
+    setReviewBaseline: (key, sha) => updateMeta(key, meta => ({ ...meta, reviewBaseline: sha })),
     setSharedComment: (key, sharedComment) => updateMeta(key, meta => ({ ...meta, sharedComment })),
     /**
      * Records the result and the head commit it analyzed. `putDiff` keeps both across a
