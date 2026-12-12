@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ResolvedNote } from './group-utils'
-import { Markdown } from '@comark/vue'
+import Markdown from '../SafeMarkdown'
 import CriticalMark from './CriticalMark.vue'
 
 defineProps<{

@@ -32,6 +32,8 @@ export interface DiffCache {
   putDiff: (key: string, diff: DiffsPayload, headSha: string) => Promise<PrCacheEntry>
   touch: (key: string) => Promise<void>
   setChangedSinceReviewed: (key: string, paths: string[]) => Promise<void>
+  /** Records the head the viewer reviewed up to; `undefined` forgets it. */
+  setReviewBaseline: (key: string, sha: string | undefined) => Promise<void>
   setAnalyzedResult: (key: string, source: PersistedGroupSource, result: GroupedResult, analyzedHeadSha?: string) => Promise<void>
   setLlmSession: (key: string, session: LlmSession | undefined) => Promise<void>
   setSharedComment: (key: string, sharedComment: PrCacheEntry['sharedComment']) => Promise<void>
@@ -64,9 +66,29 @@ function split(entry: PrCacheEntry): { meta: PrCacheMeta, body: PrCacheBody } {
   return { meta, body: { diff, analyzedBy, reviews, llmSession } }
 }
 
+function matchesRevision(reviews: ReviewData, diff: DiffsPayload): boolean {
+  if (diff.ref.kind !== 'gitlab-mr')
+    return true
+  const revision = reviews.anchorRevision
+  return !!revision && !!revision.headSha && !!revision.baseSha && !!revision.startSha
+    && revision.headSha === diff.head?.sha
+    && revision.baseSha === diff.base?.sha && revision.startSha === diff.startSha
+}
+
+/** Keep discussion history across revisions, including snapshots predating revision tracking. */
+function reviewsForDiff(reviews: ReviewData | undefined, diff: DiffsPayload): ReviewData | undefined {
+  if (!reviews || matchesRevision(reviews, diff))
+    return reviews
+  return {
+    ...reviews,
+    anchorRevision: undefined,
+    threads: reviews.threads.map(({ line: _line, startLine: _startLine, startSide: _startSide, ...thread }) => ({ ...thread, outdated: true })),
+  }
+}
+
 function join(meta: PrCacheMeta, body: PrCacheBody): PrCacheEntry {
-  const { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha } = meta
-  return { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha, ...body }
+  const { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha, reviewBaseline } = meta
+  return { key, headSha, lastViewedAt, sizeBytes, sharedComment, changedSinceReviewed, analyzedHeadSha, reviewBaseline, ...body, reviews: reviewsForDiff(body.reviews, body.diff) }
 }
 
 /**
@@ -199,6 +221,7 @@ export function createDiffCache(storage: Storage, reviewMarks: ReviewMarks, budg
           key,
           diff,
           headSha,
+          reviews: reviewsForDiff(existing?.reviews, diff),
           analyzedBy,
           lastViewedAt: Date.now(),
           sizeBytes: computeEntrySizeBytes(diff, analyzedBy, existing?.llmSession),
@@ -212,6 +235,7 @@ export function createDiffCache(storage: Storage, reviewMarks: ReviewMarks, budg
     },
     touch: key => updateMeta(key, meta => ({ ...meta, lastViewedAt: Date.now() })),
     setChangedSinceReviewed: (key, paths) => updateMeta(key, meta => ({ ...meta, changedSinceReviewed: paths })),
+    setReviewBaseline: (key, sha) => updateMeta(key, meta => ({ ...meta, reviewBaseline: sha })),
     setSharedComment: (key, sharedComment) => updateMeta(key, meta => ({ ...meta, sharedComment })),
     /**
      * Records the result and the head commit it analyzed. `putDiff` keeps both across a
@@ -227,7 +251,8 @@ export function createDiffCache(storage: Storage, reviewMarks: ReviewMarks, budg
       })
       await enforceBudget()
     },
-    setReviewData: (key, reviews) => updateBody(key, body => ({ ...body, reviews })),
+    // A refresh can replace the body while a discussion request for the old diff is in flight.
+    setReviewData: (key, reviews) => updateBody(key, body => matchesRevision(reviews, body.diff) ? { ...body, reviews } : body),
     async setLlmSession(key, session) {
       await exclusive(key, async () => {
         const entry = await get(key)

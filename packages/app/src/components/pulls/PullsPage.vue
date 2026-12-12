@@ -6,7 +6,9 @@ import FeedbackEmptyState from '@antfu/design/components/Feedback/FeedbackEmptyS
 import FeedbackLoading from '@antfu/design/components/Feedback/FeedbackLoading.vue'
 import { useEventListener } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
+import { reviewKey } from '../../host-name'
 import GithubTokenRecovery from '../settings/GithubTokenRecovery.vue'
+import GitlabTokenRecovery from '../settings/GitlabTokenRecovery.vue'
 import { filterPullRequests } from './pull-request-list-query'
 import PullRequestList from './PullRequestList.vue'
 import PullsHeader from './PullsHeader.vue'
@@ -43,13 +45,13 @@ const isSearching = computed(() => query.value.trim() !== '' && props.store.hasM
     <main class="mxa max-w-6xl w-full flex flex-1 flex-col">
       <template v-if="store.isLoading">
         <div class="px-4 py-12">
-          <FeedbackLoading :text="$t('pulls.loading')" />
+          <FeedbackLoading :text="$t(reviewKey(store.source.auth, 'pulls.loading'))" />
         </div>
       </template>
 
       <template v-else-if="store.error && !hasItems">
         <div class="flex flex-col gap-8 px-4 py-12">
-          <FeedbackEmptyState icon="i-ph:warning-duotone" :title="$t('pulls.loadFailed')">
+          <FeedbackEmptyState icon="i-ph:warning-duotone" :title="$t(reviewKey(store.source.auth, 'pulls.loadFailed'))">
             <template #hint>
               {{ store.error.message }}
             </template>
@@ -59,7 +61,8 @@ const isSearching = computed(() => query.value.trim() !== '' && props.store.hasM
               </ActionButton>
             </template>
           </FeedbackEmptyState>
-          <GithubTokenRecovery class="mxa max-w-200 border border-base border-rounded p4" @saved="store.load()" />
+          <GitlabTokenRecovery v-if="store.source.auth === 'gitlab-token'" class="mxa max-w-200 border border-base border-rounded p4" @saved="store.load()" />
+          <GithubTokenRecovery v-else class="mxa max-w-200 border border-base border-rounded p4" @saved="store.load()" />
         </div>
       </template>
 
@@ -68,15 +71,15 @@ const isSearching = computed(() => query.value.trim() !== '' && props.store.hasM
           <!-- The last row's bottom border hides under the container's own. -->
           <PullRequestList :store="store" :query="query" :sort="sort" class="-mb-px" />
           <div v-if="matchCount === 0 && !isSearching" class="px-4 py-12">
-            <FeedbackEmptyState icon="i-ph:magnifying-glass-duotone" :title="$t('pulls.noMatches')" />
+            <FeedbackEmptyState icon="i-ph:magnifying-glass-duotone" :title="$t(reviewKey(store.source.auth, 'pulls.noMatches'))" />
           </div>
         </div>
         <div v-else class="px-4 py-12">
-          <FeedbackEmptyState icon="i-ph:git-pull-request-duotone" :title="$t('pulls.empty')" />
+          <FeedbackEmptyState icon="i-ph:git-pull-request-duotone" :title="$t(reviewKey(store.source.auth, 'pulls.empty'))" />
         </div>
 
         <div class="flex flex-col items-center gap-2 px-4 py-4 text-sm op-fade">
-          <FeedbackLoading v-if="isSearching" :text="$t('pulls.searchingAll', { n: store.totalCount ?? 0 })" />
+          <FeedbackLoading v-if="isSearching" :text="$t(reviewKey(store.source.auth, 'pulls.searchingAll'), { n: store.totalCount ?? 0 })" />
           <FeedbackLoading v-else-if="store.isLoadingMore" :text="$t('pulls.loadingMore')" />
           <template v-else-if="store.error">
             <span class="color-error-500">{{ store.error.message }}</span>

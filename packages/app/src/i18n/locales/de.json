@@ -27,7 +27,7 @@
     "tagline": "Gruppiert geänderte Dateien, fasst das Wesentliche zusammen und lässt dich Bereich für Bereich reviewen. Alles läuft lokal in deinem Browser.",
     "documentTitle": "Pull-Request-Reviews klar und übersichtlich",
     "open": "Öffnen",
-    "pasteHint": "Füge eine beliebige GitHub-Pull-Request-URL ein oder wähle unten eine Demo.",
+    "pasteHint": "Füge eine beliebige GitHub-Pull-Request- oder GitLab-Merge-Request-URL ein oder wähle unten eine Demo.",
     "recentlyViewed": "// zuletzt angesehen",
     "recentRepositories": "// zuletzt angesehene Repositories",
     "tryDemos": "// Demos ausprobieren",
@@ -110,6 +110,7 @@
     "loadFailed": "Dieser Pull Request konnte nicht geladen werden",
     "somethingWrong": "Etwas ist schiefgelaufen",
     "newCommits": "Dieser Pull Request hat seit dem Zwischenspeichern neue Commits.",
+    "incomplete": "Nur ein Teil dieser Änderung wird angezeigt: Der Host hat die Dateiliste an seinem Limit abgebrochen.",
     "autoRefreshNextTime": "Nächstes Mal automatisch aktualisieren",
     "endOfDiff": "Du hast das Ende des Diffs erreicht.",
     "rules": "Regeln",
@@ -128,9 +129,33 @@
     "newer": "Neuerer Commit",
     "back": "Zurück zu allen Änderungen"
   },
+  "gitlabHistory": {
+    "menu": "Review-Verlauf",
+    "since": "Änderungen seit deinem Review ({sha})",
+    "sinceLabel": "Seit {sha}",
+    "reviewedUpTo": "Reviewt bis {sha}",
+    "noBaseline": "Noch nicht als reviewt markiert",
+    "mark": "Bis {sha} als reviewt markieren",
+    "upToDate": "Bis zum neuesten Commit reviewt",
+    "clear": "Review-Markierung entfernen",
+    "unavailable": "Die Änderungen seit deinem Review können nicht angezeigt werden",
+    "showAll": "Alle Änderungen anzeigen",
+    "rewritten": "Der Commit, bis zu dem du reviewt hast ({sha}), ist nicht mehr im Verlauf dieses Merge Requests: Er wurde per Rebase oder Force-Push ersetzt. Prüfe alle Änderungen; unveränderte Dateien behalten ihre Review-Markierung.",
+    "preparing": "GitLab bereitet den Diff dieses Merge Requests noch vor. Versuche es gleich noch einmal.",
+    "missing": "Der Commit, bis zu dem du reviewt hast ({sha}), ist nicht mehr verfügbar. Prüfe alle Änderungen; unveränderte Dateien behalten ihre Review-Markierung."
+  },
   "embed": {
     "reviewChanges": "Änderungen reviewen",
-    "updateUserscript": "Userscript aktualisieren"
+    "updateUserscript": "Userscript aktualisieren",
+    "gitlab": {
+      "open": "Änderungen reviewen",
+      "panelLabel": "Review-Bereich",
+      "frameTitle": "Review dieses Merge Requests",
+      "openInNewTab": "In neuem Tab öffnen",
+      "close": "Review schließen",
+      "resize": "Breite des Review-Bereichs ändern",
+      "frameBlocked": "Diese GitLab-Instanz lässt das Review nicht innerhalb dieser Seite laden. Öffne es stattdessen in einem neuen Tab."
+    }
   },
   "pulls": {
     "loading": "Pull Requests werden geladen…",
@@ -190,12 +215,12 @@
     "updateButton": "Geteilten Kommentar aktualisieren",
     "sharing": "Wird geteilt…",
     "tooltip": "Diese Analyse als Kommentar im Pull Request veröffentlichen, damit andere sie laden können",
-    "needsToken": "Zum Teilen ist ein GitHub-Token mit Schreibzugriff erforderlich",
+    "needsToken": "Zum Teilen ist ein {provider}-Token mit Schreibzugriff erforderlich",
     "failed": "Teilen fehlgeschlagen: {message}",
     "titleUpdate": "Deine geteilte Analyse aktualisieren",
-    "titleShare": "Diese Analyse auf GitHub teilen",
-    "willUpdate": "Dein bestehender {comment} zu diesem Pull Request wird als {user} mit deinem GitHub-Token aktualisiert.",
-    "willPost": "Ein öffentlicher Kommentar wird als {user} mit deinem GitHub-Token zu diesem Pull Request veröffentlicht.",
+    "titleShare": "Diese Analyse auf {provider} teilen",
+    "willUpdate": "Dein bestehender {comment} zu diesem Pull Request wird als {user} mit deinem {provider}-Token aktualisiert.",
+    "willPost": "Ein öffentlicher Kommentar wird als {user} mit deinem {provider}-Token zu diesem Pull Request veröffentlicht.",
     "commentLink": "Kommentar",
     "contains": "Der Kommentar enthält:",
     "containsLink": "einen Link, um dieses Review auf {site} zu öffnen",
@@ -313,6 +338,7 @@
     "approve": "Genehmigen",
     "requestChanges": "Änderungen anfordern",
     "discard": "Review verwerfen",
+    "revokeApproval": "Genehmigung zurückziehen",
     "leaveComment": "Kommentar hinterlassen",
     "addSingle": "Einzelnen Kommentar hinzufügen",
     "addToReview": "Review-Kommentar hinzufügen",
@@ -370,10 +396,18 @@
       "checking": "Token wird geprüft…",
       "couldNotVerify": "Dieses Token konnte nicht überprüft werden."
     },
+    "gitlabToken": {
+      "label": "GitLab Personal Access Token",
+      "optional": "Optional für öffentliche Projekte; erforderlich für private Projekte, Kommentare oder Reviews.",
+      "scopes": "Lesen benötigt den Scope {readApi}; Kommentieren und Genehmigen benötigen {api}.",
+      "generate": "Eines auf GitLab erstellen →",
+      "noScopes": "Scopes unbekannt"
+    },
     "tabs": {
       "appearance": "Darstellung",
       "behavior": "Verhalten",
       "github": "GitHub",
+      "gitlab": "GitLab",
       "ai": "KI-Analyse",
       "notSetUp": "Noch nicht eingerichtet"
     },
@@ -382,7 +416,8 @@
       "description": "Konfiguriere einen Modellanbieter, um KI-generierte Zusammenfassungen zu aktivieren. Nur in diesem Browser gespeichert und nur an den gewählten Anbieter gesendet.",
       "provider": "Anbieter",
       "baseUrl": "Basis-URL",
-      "baseUrlDescription": "Ein beliebiger OpenAI-kompatibler Chat-Completions-Endpoint (OpenAI selbst, ein lokaler Server usw.).",
+      "baseUrlDescription": "Die Basis-URL der API, zum Beispiel https://api.openai.com/v1.",
+      "openaiProtocol": "API-Protokoll",
       "apiKey": "API-Key",
       "gatewayHint": "Ein {link}-Token, das mit einem einzigen Token alle unterstützten Anbieter erreicht.",
       "anthropicHint": "Ein {link}, direkt aus diesem Browser aufgerufen (ohne Gateway).",
@@ -425,10 +460,11 @@
     "generated": { "label": "Generiert", "summary": "Änderungen an generierten oder Build-Dateien." }
   },
   "errors": {
-    "tokenRequired": "Zum Schreiben in diesen Pull Request ist ein GitHub-Token erforderlich.",
+    "tokenRequired": "Zum Schreiben in diesen Pull Request ist ein {provider}-Token erforderlich.",
     "diffNotLoaded": "Das Diff ist noch nicht fertig geladen.",
-    "noViewer": "Der GitHub-Benutzer dieses Tokens konnte nicht ermittelt werden.",
-    "tokenRejected": "GitHub hat dieses Token abgelehnt (401). Prüfe, ob es vollständig eingefügt wurde und nicht widerrufen ist.",
+    "noViewer": "Der {provider}-Benutzer dieses Tokens konnte nicht ermittelt werden.",
+    "gitlabSiteRequired": "Zum Teilen von Analysen auf dieser GitLab-Instanz muss PR_SITE_ORIGIN konfiguriert sein.",
+    "tokenRejected": "{provider} hat dieses Token abgelehnt (401). Prüfe, ob es vollständig eingefügt wurde und nicht widerrufen ist.",
     "tooLarge": "Die Analyse ist zu groß, um als Kommentar geteilt zu werden ({n} Zeichen)."
   },
   "local": {
@@ -453,6 +489,53 @@
       "against": "gegen {base}",
       "current": "Ausgecheckt",
       "github": "Oder ein GitHub-Pull-Request, -Vergleich oder -Commit"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Erledigte Diskussionen",
+    "reopen": "Wieder öffnen",
+    "readOnly": "Du hast nur Lesezugriff.",
+    "unavailable": "Diese Aktion ist nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut.",
+    "drafts": "Private Entwürfe",
+    "saveDraft": "Entwurf speichern",
+    "publish": "Auswahl veröffentlichen",
+    "discard": "Auswahl verwerfen",
+    "confirmPublish": "Diese Entwürfe im Merge Request veröffentlichen? ({n})",
+    "confirmDiscard": "Diese Entwürfe endgültig löschen? ({n})",
+    "cannotPublish": "Prüfe diesen Entwurf in GitLab. Er kann für diesen Diff nicht veröffentlicht werden.",
+    "loadDraftsFailed": "Entwürfe konnten nicht geladen werden. Prüfe Zugriff und Serverunterstützung.",
+    "refreshFailed": "Aktualisiere die Seite für die neuesten Diskussionen.",
+    "partial": "Nach {done} von {total} gestoppt. Prüfe die Entwürfe und aktualisiere den Diff vor dem nächsten Versuch.",
+    "pr": {
+      "loading": "Merge Request wird geladen…",
+      "loadFailed": "Dieser Merge Request konnte nicht geladen werden",
+      "newCommits": "Dieser Merge Request hat seit dem Zwischenspeichern neue Commits."
+    },
+    "pulls": {
+      "search": "Merge Requests filtern",
+      "loading": "Merge Requests werden geladen…",
+      "loadFailed": "Merge Requests konnten nicht geladen werden",
+      "noMatches": "Keine Merge Requests passen zu deiner Suche",
+      "empty": "Es gibt keine offenen Merge Requests",
+      "searchingAll": "Alle {n} offenen Merge Requests werden durchsucht…"
+    },
+    "share": {
+      "tooltip": "Diese Analyse als Kommentar im Merge Request veröffentlichen, damit andere sie laden können",
+      "willUpdate": "Dein bestehender {comment} zu diesem Merge Request wird als {user} mit deinem {provider}-Token aktualisiert.",
+      "willPost": "Ein Kommentar wird als {user} mit deinem {provider}-Token zu diesem Merge Request veröffentlicht.",
+      "anyoneCanLoad": "Jeder, der den Merge Request ansieht, kann die geteilte Analyse laden.",
+      "available": "Geteilte KI-Analysen zu diesem Merge Request verfügbar:",
+      "notShared": "{login} hat keine Analyse dieses Merge Requests geteilt."
+    },
+    "chat": {
+      "title": "Fragen zu diesem MR",
+      "placeholder": "Frage zu diesem MR…"
+    },
+    "errors": {
+      "tokenRequired": "Zum Schreiben in diesen Merge Request ist ein {provider}-Token erforderlich."
+    },
+    "review": {
+      "ownPrCommentOnly": "Du kannst deinen eigenen Merge Request hier nicht genehmigen."
     }
   }
 }

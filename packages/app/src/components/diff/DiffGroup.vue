@@ -4,15 +4,14 @@ import type { DiffsStore } from '../../stores/types'
 import type { ResolvedGroupWithChildren } from './group-utils'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
-import { Markdown } from '@comark/vue'
 import { computed, inject, nextTick, reactive, ref } from 'vue'
-import { scrollToFile } from '../../composables/scrollToFile'
+import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
 import { useFitText } from '../../composables/useFitText'
 import { fileListLayout } from '../../state/file-list'
 import { GROUP_ASIDE_MAX_RATIO, GROUP_ASIDE_MIN_WIDTH, groupAsideWidth } from '../../state/group-aside'
 import { showGroupSidebar } from '../../state/group-nav'
-import { scrollBehavior } from '../../state/smooth-scroll'
+import Markdown from '../SafeMarkdown'
 import CriticalMark from './CriticalMark.vue'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupNav from './DiffGroupNav.vue'
@@ -74,12 +73,12 @@ function setChildEl(key: string, instance: ComponentPublicInstance | null) {
     childEls.delete(key)
 }
 function scrollToChild(key: string) {
-  childEls.get(key)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+  scrollToElement(childEls.get(key))
 }
 
 function navigateToParent() {
   if (props.parentKey)
-    (props.document ?? document).getElementById(`group-${props.parentKey}`)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+    scrollToElement((props.document ?? document).getElementById(`group-${props.parentKey}`))
 }
 
 const progress = computed(() => totalFiles.value === 0 ? 1 : reviewedCount.value / totalFiles.value)
@@ -273,9 +272,9 @@ function navigateToFile(sha: string) {
           />
         </div>
         <template v-if="!collapsed">
-          <template v-for="file of group.files" :key="file.sha">
+          <template v-for="file of group.files" :key="`${file.sha}:${file.path}`">
             <!-- Non-sticky anchor for scroll-spy (DiffsPage) and jump-to-file: the file header is sticky, so its own rect stays put once stuck. -->
-            <div :data-file-start="file.sha" class="scroll-mt-[var(--diffs-header-height)]" />
+            <div :data-file-start="file.sha" :data-file-path="file.path" class="scroll-mt-[var(--diffs-header-height)]" />
             <FileDiff
               :ref="el => setFileDiffRef(file.sha, el as InstanceType<typeof FileDiff> | null)"
               :store="store"
