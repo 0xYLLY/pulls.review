@@ -126,3 +126,9 @@ and current MR head privately. Inspect the note before retrying in case a
 write succeeded but its response was lost. Keep tracing off. The regression
 suite in `packages/actions/src/gitlab.test.ts` uses a mocked transport and
 needs no live services or credentials.
+
+The fork's [analysis image check](../.github/workflows/gitlab-analysis.yml)
+builds a generic image with public Node and npm inputs. It starts the CLI
+with networking disabled and no credentials, then checks for the exact
+configuration refusal and exit code. It never publishes the analysis image
+or includes it in the offline site archive.
