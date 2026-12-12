@@ -470,6 +470,16 @@
     "resolved": "已解决的讨论",
     "reopen": "重新打开",
     "readOnly": "你只有只读权限。",
-    "unavailable": "此操作已不可用。请刷新后重试。"
+    "unavailable": "此操作已不可用。请刷新后重试。",
+    "drafts": "私密草稿",
+    "saveDraft": "保存草稿",
+    "publish": "发布所选草稿",
+    "discard": "丢弃所选草稿",
+    "confirmPublish": "将以下 {n} 份草稿发布到合并请求吗？",
+    "confirmDiscard": "永久删除这 {n} 份草稿吗？",
+    "cannotPublish": "此草稿无法发布到当前差异。请在 GitLab 中查看。",
+    "loadDraftsFailed": "无法加载草稿。请检查访问权限及服务器支持情况。",
+    "refreshFailed": "刷新以查看最新讨论。",
+    "partial": "完成 {done}/{total} 后停止。请检查草稿并刷新差异后重试。"
   }
 }

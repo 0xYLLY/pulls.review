@@ -6,6 +6,7 @@ import { computed, ref } from 'vue'
 import AppModal from '../AppModal.vue'
 import DiffReviewButton from './DiffReviewButton.vue'
 import DiffStats from './DiffStats.vue'
+import ReviewDrafts from './ReviewDrafts.vue'
 import ReviewProgressModal from './ReviewProgressModal.vue'
 import ReviewSubmitModal from './ReviewSubmitModal.vue'
 import ReviewThreadCard from './ReviewThreadCard.vue'
@@ -32,7 +33,7 @@ const progressModalOpen = ref(false)
 </script>
 
 <template>
-  <div class="flex items-center gap-2 text-sm">
+  <div class="flex flex-wrap items-center gap-2 text-sm">
     <DiffStats v-if="!compact" :additions="additions" :deletions="deletions" />
     <button
       type="button"
@@ -58,6 +59,7 @@ const progressModalOpen = ref(false)
       </div>
       <p v-if="!resolved.length">{{ $t('file.resolved', { n: 0 }) }}</p>
     </AppModal>
+    <ReviewDrafts v-if="reviews?.drafts && reviews.viewerLogin" :drafts="reviews.drafts" :can-write="reviews.canWrite" :document="document" />
     <DiffReviewButton
       v-if="reviews?.canWrite"
       :pending-comment-count="reviews.pendingCommentCount"

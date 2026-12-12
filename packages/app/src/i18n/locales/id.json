@@ -470,6 +470,16 @@
     "resolved": "Diskusi terselesaikan",
     "reopen": "Buka kembali",
     "readOnly": "Akses Anda hanya untuk membaca.",
-    "unavailable": "Tindakan ini tidak tersedia lagi. Muat ulang dan coba lagi."
+    "unavailable": "Tindakan ini tidak tersedia lagi. Muat ulang dan coba lagi.",
+    "drafts": "Draf pribadi",
+    "saveDraft": "Simpan draf",
+    "publish": "Terbitkan pilihan",
+    "discard": "Buang pilihan",
+    "confirmPublish": "Terbitkan draf ini pada permintaan penggabungan? ({n})",
+    "confirmDiscard": "Hapus draf ini secara permanen? ({n})",
+    "cannotPublish": "Periksa draf di GitLab. Draf tidak dapat diterbitkan pada diff ini.",
+    "loadDraftsFailed": "Draf gagal dimuat. Periksa akses dan dukungan server.",
+    "refreshFailed": "Muat ulang untuk melihat diskusi terbaru.",
+    "partial": "Berhenti setelah {done} dari {total}. Periksa draf dan muat ulang diff sebelum mencoba lagi."
   }
 }

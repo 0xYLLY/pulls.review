@@ -470,6 +470,16 @@
     "resolved": "Discusiones resueltas",
     "reopen": "Reabrir",
     "readOnly": "Solo tienes acceso de lectura.",
-    "unavailable": "Esta acción ya no está disponible. Actualiza la página e inténtalo de nuevo."
+    "unavailable": "Esta acción ya no está disponible. Actualiza la página e inténtalo de nuevo.",
+    "drafts": "Borradores privados",
+    "saveDraft": "Guardar borrador",
+    "publish": "Publicar selección",
+    "discard": "Descartar selección",
+    "confirmPublish": "¿Publicar estos borradores en la solicitud de fusión? ({n})",
+    "confirmDiscard": "¿Eliminar estos borradores de forma permanente? ({n})",
+    "cannotPublish": "Revisa el borrador en GitLab. No se puede publicar en estas diferencias.",
+    "loadDraftsFailed": "No se pudieron cargar los borradores. Comprueba el acceso y la compatibilidad del servidor.",
+    "refreshFailed": "Actualiza para ver las últimas discusiones.",
+    "partial": "Se detuvo tras {done} de {total}. Revisa los borradores y actualiza las diferencias antes de reintentar."
   }
 }

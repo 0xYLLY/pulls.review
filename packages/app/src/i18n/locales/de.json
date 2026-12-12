@@ -470,6 +470,16 @@
     "resolved": "Erledigte Diskussionen",
     "reopen": "Wieder öffnen",
     "readOnly": "Du hast nur Lesezugriff.",
-    "unavailable": "Diese Aktion ist nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut."
+    "unavailable": "Diese Aktion ist nicht mehr verfügbar. Aktualisiere die Seite und versuche es erneut.",
+    "drafts": "Private Entwürfe",
+    "saveDraft": "Entwurf speichern",
+    "publish": "Auswahl veröffentlichen",
+    "discard": "Auswahl verwerfen",
+    "confirmPublish": "Diese Entwürfe im Merge Request veröffentlichen? ({n})",
+    "confirmDiscard": "Diese Entwürfe endgültig löschen? ({n})",
+    "cannotPublish": "Prüfe diesen Entwurf in GitLab. Er kann für diesen Diff nicht veröffentlicht werden.",
+    "loadDraftsFailed": "Entwürfe konnten nicht geladen werden. Prüfe Zugriff und Serverunterstützung.",
+    "refreshFailed": "Aktualisiere die Seite für die neuesten Diskussionen.",
+    "partial": "Nach {done} von {total} gestoppt. Prüfe die Entwürfe und aktualisiere den Diff vor dem nächsten Versuch."
   }
 }

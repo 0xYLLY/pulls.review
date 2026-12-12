@@ -470,6 +470,16 @@
     "resolved": "Discussões resolvidas",
     "reopen": "Reabrir",
     "readOnly": "Você tem acesso somente para leitura.",
-    "unavailable": "Esta ação não está mais disponível. Atualize e tente novamente."
+    "unavailable": "Esta ação não está mais disponível. Atualize e tente novamente.",
+    "drafts": "Rascunhos privados",
+    "saveDraft": "Salvar rascunho",
+    "publish": "Publicar seleção",
+    "discard": "Descartar seleção",
+    "confirmPublish": "Publicar estes rascunhos na solicitação de mesclagem? ({n})",
+    "confirmDiscard": "Excluir estes rascunhos permanentemente? ({n})",
+    "cannotPublish": "Confira o rascunho no GitLab. Ele não pode ser publicado neste diff.",
+    "loadDraftsFailed": "Não foi possível carregar os rascunhos. Verifique o acesso e o suporte do servidor.",
+    "refreshFailed": "Atualize para ver as discussões mais recentes.",
+    "partial": "Interrompido após {done} de {total}. Confira os rascunhos e atualize o diff antes de tentar novamente."
   }
 }

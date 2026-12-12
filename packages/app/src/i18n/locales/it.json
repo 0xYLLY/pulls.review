@@ -470,6 +470,16 @@
     "resolved": "Discussioni risolte",
     "reopen": "Riapri",
     "readOnly": "Hai accesso in sola lettura.",
-    "unavailable": "Questa azione non è più disponibile. Aggiorna e riprova."
+    "unavailable": "Questa azione non è più disponibile. Aggiorna e riprova.",
+    "drafts": "Bozze private",
+    "saveDraft": "Salva bozza",
+    "publish": "Pubblica selezione",
+    "discard": "Elimina selezione",
+    "confirmPublish": "Pubblicare queste bozze nella richiesta di merge? ({n})",
+    "confirmDiscard": "Eliminare definitivamente queste bozze? ({n})",
+    "cannotPublish": "Controlla la bozza in GitLab. Non può essere pubblicata su questo diff.",
+    "loadDraftsFailed": "Impossibile caricare le bozze. Verifica l’accesso e il supporto del server.",
+    "refreshFailed": "Aggiorna per vedere le ultime discussioni.",
+    "partial": "Operazione interrotta dopo {done} di {total}. Controlla le bozze e aggiorna il diff prima di riprovare."
   }
 }

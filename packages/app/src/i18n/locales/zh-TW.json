@@ -470,6 +470,16 @@
     "resolved": "已解決的討論",
     "reopen": "重新開啟",
     "readOnly": "你只有唯讀權限。",
-    "unavailable": "此操作已無法使用。請重新整理後再試一次。"
+    "unavailable": "此操作已無法使用。請重新整理後再試一次。",
+    "drafts": "私人草稿",
+    "saveDraft": "儲存草稿",
+    "publish": "發布所選草稿",
+    "discard": "捨棄所選草稿",
+    "confirmPublish": "要將以下 {n} 份草稿發布到合併請求嗎？",
+    "confirmDiscard": "要永久刪除這 {n} 份草稿嗎？",
+    "cannotPublish": "此草稿無法發布至目前的差異。請在 GitLab 中查看。",
+    "loadDraftsFailed": "無法載入草稿。請檢查存取權限與伺服器支援情況。",
+    "refreshFailed": "重新整理以查看最新討論。",
+    "partial": "完成 {done}/{total} 後停止。請檢查草稿並重新整理差異後再試一次。"
   }
 }

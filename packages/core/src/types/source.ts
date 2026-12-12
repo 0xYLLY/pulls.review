@@ -92,6 +92,8 @@ export interface Viewer {
  * Writes throw the `writeForbidden` diagnostic when the credentials may not write here.
  */
 export interface ReviewsApi {
+  /** Private, independently publishable comments. Never included in the shared review cache. */
+  drafts?: ReviewDraftsApi
   /** What the source's review model has; the view offers only what is `true`. */
   supports: {
     /** Draft comments held back until the review is submitted. */
@@ -123,4 +125,21 @@ export interface SharingApi {
   list: () => Promise<SharedAnalysisComment[]>
   /** Posts or updates `login`'s comment; `remembered` is the comment a previous share returned. */
   upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }) => Promise<{ id: number, url: string }>
+}
+
+/** A private note as last seen by the reviewer. The revision identifies that exact preview. */
+export interface ReviewDraft {
+  id: number
+  body: string
+  revision: string
+  target?: ReviewDraftTarget
+  /** Only set when the provider can publish this note on the specified diff. */
+  headSha?: string
+}
+
+export interface ReviewDraftsApi {
+  list: () => Promise<ReviewDraft[]>
+  create: (target: ReviewDraftTarget, body: string, headSha: string) => Promise<void>
+  publish: (draft: ReviewDraft, headSha: string) => Promise<void>
+  discard: (draft: ReviewDraft) => Promise<void>
 }

@@ -470,6 +470,16 @@
     "resolved": "Discussions résolues",
     "reopen": "Rouvrir",
     "readOnly": "Vous avez un accès en lecture seule.",
-    "unavailable": "Cette action n’est plus disponible. Actualisez la page et réessayez."
+    "unavailable": "Cette action n’est plus disponible. Actualisez la page et réessayez.",
+    "drafts": "Brouillons privés",
+    "saveDraft": "Enregistrer le brouillon",
+    "publish": "Publier la sélection",
+    "discard": "Supprimer la sélection",
+    "confirmPublish": "Publier ces brouillons dans la demande de fusion ? ({n})",
+    "confirmDiscard": "Supprimer définitivement ces brouillons ? ({n})",
+    "cannotPublish": "Vérifiez ce brouillon dans GitLab. Il ne peut pas être publié sur ce diff.",
+    "loadDraftsFailed": "Chargement des brouillons impossible. Vérifiez vos droits et la compatibilité du serveur.",
+    "refreshFailed": "Actualisez pour voir les dernières discussions.",
+    "partial": "Arrêt après {done} sur {total}. Vérifiez les brouillons et actualisez le diff avant de réessayer."
   }
 }

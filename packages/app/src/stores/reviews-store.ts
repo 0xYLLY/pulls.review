@@ -5,6 +5,7 @@ import type { WriteAccess } from './write-access'
 import { computed, reactive, ref } from 'vue'
 import { t } from '../i18n'
 import { showReviewComments } from '../state/review-comments'
+import { createReviewDraftsStore } from './review-drafts-store'
 
 export interface ReviewsStoreOptions {
   cache: CacheRepositories
@@ -38,6 +39,8 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
       await opts.cache.diffs.setReviewData(key, fresh)
   }
 
+  const drafts = api.drafts && createReviewDraftsStore(api.drafts, opts, refetch)
+
   async function load() {
     const cached = opts.cachedData?.()
     if (cached)
@@ -45,7 +48,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
     isLoading.value = !cached
     try {
       await opts.access.resolve()
-      await refetch()
+      await Promise.all([refetch(), drafts?.load()])
     }
     catch {
       // Non-fatal: the diff view renders fine without threads (e.g. rate-limited
@@ -86,6 +89,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
   }
 
   return reactive({
+    drafts,
     supports: api.supports,
     threads: computed(() => data.value.threads),
     summaries: computed(() => data.value.summaries),

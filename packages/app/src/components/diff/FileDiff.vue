@@ -236,7 +236,7 @@ function openDraft(range: SelectedLineRange) {
   draftError.value = undefined
 }
 
-async function submitDraft(body: string, mode: 'single' | 'review') {
+async function submitDraft(body: string, mode: 'single' | 'review' | 'draft') {
   const target = draftTarget.value
   const r = reviews.value
   if (!target || !r)
@@ -244,7 +244,14 @@ async function submitDraft(body: string, mode: 'single' | 'review') {
   draftBusy.value = true
   draftError.value = undefined
   try {
-    await r.addComment(target, body, mode)
+    if (mode === 'draft') {
+      if (!r.drafts)
+        return
+      await r.drafts.create(target, body)
+    }
+    else {
+      await r.addComment(target, body, mode)
+    }
     draftTarget.value = undefined
   }
   catch (err) {
@@ -513,7 +520,8 @@ defineExpose({
           <CommentComposer
             :has-pending-review="!!store.reviews!.pendingReview"
             :review-mode="store.reviews!.supports.pendingReview"
-            :busy="draftBusy"
+            :can-draft="store.reviews!.drafts?.available"
+            :busy="draftBusy || store.reviews!.drafts?.busy || !store.reviews!.canWrite"
             :error="draftError"
             @submit="submitDraft"
             @cancel="draftTarget = undefined"

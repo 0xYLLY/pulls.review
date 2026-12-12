@@ -56,7 +56,12 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
       await fetch()
     if (latest?.headSha !== headSha)
       throw diagnostics.diffOutdated()
-    return latest
+    const version = latest
+    const { diff_refs, sha } = await fetchMergeRequest(client, mr)
+    if (!diff_refs || (sha && sha !== headSha) || diff_refs.head_sha !== headSha
+      || diff_refs.base_sha !== version.baseSha || diff_refs.start_sha !== version.startSha)
+      throw diagnostics.diffOutdated()
+    return version
   }
 
   return {

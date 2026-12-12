@@ -1,0 +1,191 @@
+import { createCacheRepositories } from '@pulls.review/core/cache'
+import { createGitlabMergeRequestSource } from '@pulls.review/core/gitlab'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createStorage } from 'unstorage'
+import memoryDriver from 'unstorage/drivers/memory'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { MERGE_REQUEST_API as api, MERGE_REQUEST_REF, MERGE_REQUEST_RESPONSES, MERGE_REQUEST_SHAS } from '../../../test/fixtures/gitlab/merge-request'
+import { i18n } from '../../i18n'
+import { createDiffsStore } from '../../stores/diffs-store'
+import DiffPrMeta from './DiffPrMeta.vue'
+
+const target = { path: 'src/upload.ts', side: 'additions', line: 2 } as const
+const position = { position_type: 'text', ...MERGE_REQUEST_SHAS, new_path: target.path, old_path: target.path, new_line: 2 }
+let wrapper: ReturnType<typeof mount> | undefined
+
+afterEach(() => {
+  wrapper?.unmount()
+  vi.unstubAllGlobals()
+})
+
+async function setup(scope = 'api') {
+  const responses = structuredClone(MERGE_REQUEST_RESPONSES)
+  const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean }[] }[])[1]!
+  for (const note of discussion.notes)
+    note.resolved = true
+  const drafts = [1, 2, 3].map(id => ({ id, note: `private note ${id}`, position: { ...position }, resolve_discussion: false }))
+  drafts[2]!.position.head_sha = 'old'
+  const writes: { path: string, method: string, body: unknown }[] = []
+  const failed = new Map<string, number>()
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+    const path = url.slice(api.length)
+    const method = init.method ?? 'GET'
+    const body = init.body ? JSON.parse(String(init.body)) : undefined
+    if (method !== 'GET')
+      writes.push({ path, method, body })
+    if (failed.has(path))
+      return Response.json({ message: 'denied' }, { status: failed.get(path) })
+    if (path === '/draft_notes?per_page=100&page=1')
+      return Response.json(drafts)
+    if (path.startsWith('/draft_notes/')) {
+      const index = drafts.findIndex(note => note.id === Number(path.split('/')[2]))
+      if (method === 'GET')
+        return Response.json(drafts[index])
+      drafts.splice(index, 1)
+      return new Response(null, { status: 204 })
+    }
+    if (method === 'PUT' && path === '/discussions/f00d') {
+      for (const note of discussion.notes)
+        note.resolved = body.resolved
+    }
+    if (method !== 'GET')
+      return Response.json({})
+    if (!(url in responses))
+      throw new Error(`Unexpected request ${path}`)
+    return Response.json(responses[url])
+  })
+  const source = createGitlabMergeRequestSource(MERGE_REQUEST_REF, {
+    githubToken: async () => undefined,
+    gitlabToken: async () => 'fixture',
+  }, { tokenMeta: async () => ({ login: 'bob', scopes: [scope] }) })
+  const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
+  const snapshot = vi.spyOn(cache.diffs, 'setReviewData')
+  const store = createDiffsStore(source, { cache })
+  await store.load()
+  await flushPromises()
+  const reviews = store.reviews!
+  expect(reviews.threads).toHaveLength(1)
+  wrapper = mount(DiffPrMeta, { props: { store }, global: { plugins: [i18n] }, attachTo: document.body })
+  return { reviews, drafts, writes, failed, responses, snapshot }
+}
+
+function button(label: string) {
+  return Array.from(document.body.querySelectorAll('button')).find(item => item.textContent?.trim() === label)
+}
+
+async function click(label: string) {
+  expect(button(label), label).toBeDefined()
+  button(label)!.click()
+  await flushPromises()
+}
+
+async function select(index: number) {
+  document.body.querySelectorAll<HTMLElement>('[role="checkbox"]')[index]!.click()
+  await flushPromises()
+}
+
+describe('GitLab reviews from REST to the diff header', () => {
+  it('reopens a resolved discussion and reloads the thread', async () => {
+    const { reviews, writes } = await setup()
+    await click('1 resolved')
+    await click('Reopen')
+    expect(writes).toEqual([{ path: '/discussions/f00d', method: 'PUT', body: { resolved: false } }])
+    expect(reviews.threads[0]!.resolved).toBe(false)
+    expect(button('Reopen')).toBeUndefined()
+  })
+
+  it('allows reading history but blocks writes even if called directly', async () => {
+    const { reviews, writes } = await setup('read_api')
+    await click('1 resolved')
+    expect(button('Reopen')).toBeUndefined()
+    expect(document.body.querySelector('[aria-label="Edit comment"]')).toBeNull()
+    await expect(reviews.unresolveThread!('f00d')).rejects.toThrow()
+    await expect(reviews.drafts!.create(target, 'private')).rejects.toThrow()
+    expect(writes).toEqual([])
+  })
+
+  it('keeps drafts out of the diff cache and publishes only confirmed current notes', async () => {
+    const { writes, snapshot } = await setup()
+    expect(snapshot).toHaveBeenCalled()
+    expect(JSON.stringify(snapshot.mock.calls)).not.toContain('private note')
+    await click('Private drafts (3)')
+    await select(2)
+    expect(button('Publish selected')!.disabled).toBe(true)
+    await select(2)
+    await select(0)
+    await click('Publish selected')
+    expect(writes).toEqual([])
+    expect(document.body.textContent).not.toContain('private note 2')
+    await click('Publish selected')
+    expect(writes).toEqual([{ path: '/draft_notes/1/publish', method: 'PUT', body: undefined }])
+    expect(document.body.textContent).toContain('private note 2')
+  })
+
+  it('cancels discard and refuses to delete a draft edited elsewhere', async () => {
+    const { drafts, writes } = await setup()
+    await click('Private drafts (3)')
+    await select(0)
+    await click('Discard selected')
+    await click('Cancel')
+    expect(writes).toEqual([])
+    await click('Discard selected')
+    drafts[0]!.note = 'revised'
+    await click('Discard selected')
+    expect(writes).toEqual([])
+    expect(document.body.textContent).toContain('revised')
+    await select(0)
+    await click('Discard selected')
+    await click('Discard selected')
+    expect(writes).toEqual([{ path: '/draft_notes/1', method: 'DELETE', body: undefined }])
+  })
+
+  it('stops after a refused write and reloads what remains', async () => {
+    const { reviews, writes, failed } = await setup()
+    failed.set('/draft_notes/2/publish', 403)
+    await click('Private drafts (3)')
+    await select(0)
+    await select(1)
+    await click('Publish selected')
+    await click('Publish selected')
+    expect(writes.map(write => write.path)).toEqual(['/draft_notes/1/publish', '/draft_notes/2/publish'])
+    expect(document.body.textContent).toContain('Stopped after 1 of 2')
+    expect(reviews.drafts!.notes.map(note => note.id)).toEqual([2, 3])
+    expect(reviews.canWrite).toBe(false)
+  })
+
+  it('separates saving a draft, posting immediately and approving the loaded SHA', async () => {
+    const { reviews, writes } = await setup()
+    await reviews.drafts!.create(target, 'later')
+    await reviews.addComment(target, 'now', 'single')
+    await reviews.submitReview('APPROVE', '')
+    expect(writes).toEqual([
+      { method: 'POST', path: '/draft_notes', body: { note: 'later', position } },
+      { method: 'POST', path: '/discussions', body: { body: 'now', position } },
+      { method: 'POST', path: '/approve', body: { sha: MERGE_REQUEST_SHAS.head_sha } },
+    ])
+  })
+
+  it('rechecks the live revision even when the provider has the loaded version', async () => {
+    const { reviews, writes, responses } = await setup()
+    Object.assign(responses[api] as object, { sha: 'pushed' })
+    await expect(reviews.drafts!.create(target, 'later')).rejects.toMatchObject({ name: 'diffOutdated' })
+    await expect(reviews.addComment(target, 'now', 'single')).rejects.toMatchObject({ name: 'diffOutdated' })
+    await expect(reviews.drafts!.finish('publish', [reviews.drafts!.notes[0]!])).rejects.toMatchObject({ name: 'diffOutdated' })
+    expect(writes).toEqual([])
+  })
+
+  it('blocks publishing an old draft even when the displayed head is current', async () => {
+    const { reviews, writes } = await setup()
+    await expect(reviews.drafts!.finish('publish', [reviews.drafts!.notes[2]!])).rejects.toThrow()
+    expect(writes).toEqual([])
+  })
+
+  it('keeps immediate comments available if drafts are unsupported', async () => {
+    const { reviews, writes, failed } = await setup()
+    failed.set('/draft_notes?per_page=100&page=1', 404)
+    await reviews.drafts!.load()
+    expect(reviews.drafts!.available).toBe(false)
+    await reviews.addComment(target, 'now', 'single')
+    expect(writes.map(write => write.path)).toEqual(['/discussions'])
+  })
+})

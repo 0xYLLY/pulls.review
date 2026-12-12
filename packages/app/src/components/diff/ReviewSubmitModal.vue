@@ -42,6 +42,8 @@ const hasApproved = computed(() => props.reviews.summaries.some(summary =>
   summary.state === 'approved' && !!summary.author && summary.author.login === props.reviews.viewerLogin))
 
 async function run(action: () => Promise<void>) {
+  if (busy.value || !props.reviews.canWrite)
+    return
   busy.value = true
   error.value = undefined
   try {
@@ -74,7 +76,7 @@ async function run(action: () => Promise<void>) {
         v-model="body"
         :rows="4"
         :placeholder="$t('review.summaryPlaceholder')"
-        :disabled="busy"
+        :disabled="busy || !reviews.canWrite"
         :invalid="!!error"
       />
 
@@ -92,7 +94,7 @@ async function run(action: () => Promise<void>) {
           v-if="reviews.pendingReview"
           variant="text"
           class="text-red-600 dark:text-red-400"
-          :disabled="busy"
+          :disabled="busy || !reviews.canWrite"
           @click="run(() => props.reviews.discardPendingReview())"
         >
           {{ $t('review.discard') }}
@@ -100,7 +102,7 @@ async function run(action: () => Promise<void>) {
         <ActionButton
           v-if="reviews.revokeApproval && hasApproved"
           variant="text"
-          :disabled="busy"
+          :disabled="busy || !reviews.canWrite"
           @click="run(() => props.reviews.revokeApproval!())"
         >
           {{ $t('review.revokeApproval') }}
@@ -110,7 +112,7 @@ async function run(action: () => Promise<void>) {
           variant="primary"
           class="px3"
           :loading="busy"
-          :disabled="verdict !== 'APPROVE' && !body.trim() && reviews.pendingCommentCount === 0"
+          :disabled="!reviews.canWrite || (verdict !== 'APPROVE' && !body.trim() && reviews.pendingCommentCount === 0)"
           @click="run(() => props.reviews.submitReview(verdict, body))"
         >
           {{ $t('common.submit') }}

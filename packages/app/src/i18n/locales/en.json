@@ -479,6 +479,16 @@
     "resolved": "Resolved discussions",
     "reopen": "Reopen",
     "readOnly": "You have read-only access.",
-    "unavailable": "This action is no longer available. Refresh and try again."
+    "unavailable": "This action is no longer available. Refresh and try again.",
+    "drafts": "Private drafts",
+    "saveDraft": "Save draft",
+    "publish": "Publish selected",
+    "discard": "Discard selected",
+    "confirmPublish": "Publish the drafts below to the merge request? ({n})",
+    "confirmDiscard": "Permanently delete these drafts? ({n})",
+    "cannotPublish": "Check this draft in GitLab. It cannot be published on this diff.",
+    "loadDraftsFailed": "Could not load drafts. Check access and server support.",
+    "refreshFailed": "Refresh to see the latest discussions.",
+    "partial": "Stopped after {done} of {total}. Check drafts and refresh the diff before retrying."
   }
 }
