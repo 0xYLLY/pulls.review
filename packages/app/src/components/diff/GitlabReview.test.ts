@@ -134,7 +134,9 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     const { reviews, drafts } = await setup()
     const oldList = Response.json(drafts)
     let release!: (response: Response) => void
-    const request = new Promise<Response>((resolve) => { release = resolve })
+    const request = new Promise<Response>((resolve) => {
+      release = resolve
+    })
     const original = globalThis.fetch
     vi.stubGlobal('fetch', vi.fn(original).mockReturnValueOnce(request))
     const pending = reviews.drafts!.load()

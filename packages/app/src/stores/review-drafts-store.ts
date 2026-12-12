@@ -65,6 +65,16 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
     }
   }
 
+  async function refreshAfterPublish(signal: AbortSignal) {
+    try {
+      await refreshReviews()
+    }
+    catch {
+      if (!signal.aborted)
+        error.value = t('gitlabReview.refreshFailed')
+    }
+  }
+
   async function finish(action: 'publish' | 'discard', selection: ReviewDraft[]) {
     ensureReady()
     const head = getHeadSha()
@@ -89,15 +99,8 @@ export function createReviewDraftsStore(api: ReviewDraftsApi, { access, getHeadS
       // The server may already have applied part of the selection. Never replay on failure.
       if (!signal.aborted)
         await load()
-      if (!signal.aborted && action === 'publish') {
-        try {
-          await refreshReviews()
-        }
-        catch {
-          if (!signal.aborted)
-            error.value = t('gitlabReview.refreshFailed')
-        }
-      }
+      if (!signal.aborted && action === 'publish')
+        await refreshAfterPublish(signal)
       if (!signal.aborted) {
         busy.value = false
         if (completed < selection.length)
