@@ -44,7 +44,7 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
 
 ### Review from the merge request page
 
-A self-managed deployment can serve a userscript that opens the review in a panel on each GitLab merge request page. The deployment configures it with the site's origin and the GitLab host; unconfigured, it serves no script. The site and GitLab must be on different origins.
+A self-managed deployment can serve a userscript that opens the review in a panel on each GitLab merge request page. The Docker image serves it when it starts with both `PR_GITLAB_HOST` and `PR_SITE_ORIGIN`; without them, it serves no script. A static build only emits `pulls-review-gitlab.user.js.template`. To serve the script from one, fill in its `{{PR_SITE_ORIGIN}}`, `{{PR_GITLAB_HOST}}` and `{{PR_GITLAB_HOSTNAME}}` placeholders as `docker/configure.sh` does. The site and GitLab must be on different origins.
 
 1. Install a userscript manager such as Tampermonkey or Violentmonkey.
 2. Open `https://<review site>/pulls-review-gitlab.user.js` and install the script.

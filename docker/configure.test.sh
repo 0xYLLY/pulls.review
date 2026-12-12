@@ -19,6 +19,15 @@ configure
 grep -Fq "frame-ancestors 'self' https://gitlab.example.com:8443\"" "$root/frame-policy.conf"
 grep -Fq 'https://review.example.com:9443 gitlab.example.com:8443 gitlab.example.com' "$root/html/$script"
 
+BUILD_GITLAB_HOST=GitLab.example.com:443 PR_GITLAB_HOST=gitlab.example.com configure
+grep -Fq 'content="gitlab.example.com" data-site-origin="https://review.example.com:9443"' "$root/html/index.html"
+grep -Fq 'https://review.example.com:9443 gitlab.example.com gitlab.example.com' "$root/html/$script"
+PR_GITLAB_HOST=GITLAB.example.com:8443 configure
+grep -Fq 'content="gitlab.example.com:8443" data-site-origin="https://review.example.com:9443"' "$root/html/index.html"
+PR_GITLAB_HOST=gitlab.example.com:7443 configure
+grep -Fq 'content="gitlab.example.com:7443" data-site-origin=""' "$root/html/index.html"
+test ! -e "$root/html/$script"
+
 export PR_GITLAB_HOST=other.example.com:7443
 configure
 grep -Fq 'content="other.example.com:7443" data-site-origin=""' "$root/html/index.html"
