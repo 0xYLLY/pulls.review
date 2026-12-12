@@ -114,6 +114,13 @@ analysis strategy later never touches the view layer:
     only what `supports` allows. The ref carries its `host`. A build serves
     one instance under `/gl/...`: gitlab.com, or the host `PR_GITLAB_HOST`
     named at build time (`app/gitlab-host.ts`).
+  - `gitlab-compare` / `gitlab-commit` (`createGitlabCompareSource`,
+    `createGitlabCommitSource`, `plans/13-gitlab-diff-history.md`) - the same
+    two diffs as GitHub's, at `/gl/{project...}/-/compare/{base}...{head}` and
+    `/gl/{project...}/-/commit/{sha}`. Both resolve every name to a commit
+    before reading files; a name that is not a full sha is fingerprinted, a
+    full sha is not. Neither has reviews or sharing. `createGitlabSource(ref)`
+    picks the right one for any GitLab ref.
   - Every payload with history carries `commits` (oldest first, with author
     and date). A diff with more than one commit can be read commit by commit:
     `?commit=<sha>` on the diff's own route (PR, compare, local range) opens
@@ -121,9 +128,13 @@ analysis strategy later never touches the view layer:
     (`app/composables/useCommitView.ts`), so the parent diff and its commit
     list stay mounted while `DiffsPage` swaps what it renders. Selecting a
     commit pushes a history entry; "back" is the same route without the query.
-    This is the only view state kept in the URL. A ref whose host has no
-    commit source (`commitSourceForRef` in `app/sources.ts` returns nothing,
-    as for `gitlab-mr`) gets no commit list.
+    A ref whose host has no commit source (`commitSourceForRef` in
+    `app/sources.ts` returns nothing) gets no commit list. A merge request also
+    has a reviewed baseline, the head sha the viewer marked as reviewed up to
+    (`PrCacheMeta.reviewBaseline`), and `?since=<sha>` opens what its head
+    added after it the same way (`reviewDeltaSourceForRef`, plans/13); a
+    commit wins when both are in the query. These two queries are the only
+    view state kept in the URL.
   - `paste` (`createPasteSource`) — accepts raw unified-diff/patch text (pasted, or an uploaded
     `.diff`/`.patch` file, e.g. GitHub's `.diff` endpoint or `git diff >
     diff.patch` output) via the shared `app/patch-parser/`. Fed to the

@@ -22,8 +22,9 @@ diff.
   the merge request, approve and revoke approval.
 - Sharing an AI analysis as a note, in the comment format of Plan 07.
 
-Not built: CI status, a GitLab userscript, compare and commit routes, OAuth,
-merging, and more than one GitLab instance in a single build.
+Not built: CI status, a GitLab userscript, OAuth, merging, and more than one
+GitLab instance in a single build. Commit and compare routes, reading a merge
+request commit by commit, and the changes since a review are Plan 13.
 
 ## The ref and its keys
 
@@ -158,9 +159,6 @@ at `https://pulls.review/gl/@{host}/...`, which such a deployment cannot open.
   listing does not carry them.
 - Interface text says "pull request" for a merge request.
 - A namespace has no avatar to fetch by name; lists show its initial.
-- A merge request cannot be read one commit at a time: there is no GitLab
-  commit source, so `commitSourceForRef` returns nothing and the commit list
-  is not shown.
 
 ## Verification
 
