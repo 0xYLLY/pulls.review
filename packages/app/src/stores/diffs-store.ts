@@ -40,6 +40,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
   const cacheKey = ref<string>()
   const reviewed = ref(new Set<string>())
   const changedSinceReviewed = ref(new Set<string>())
+  const reviewBaseline = ref<string>()
   const llmSession = shallowRef<LlmSession>()
   const llm = shallowRef<DiffsStoreLlm>()
 
@@ -128,6 +129,12 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       await cache.diffs.setChangedSinceReviewed(cacheKey.value, [...remaining])
   }
 
+  async function setReviewBaseline(sha: string | undefined) {
+    reviewBaseline.value = sha
+    if (cacheKey.value)
+      await cache.diffs.setReviewBaseline(cacheKey.value, sha)
+  }
+
   /** The free, instant modes; `llm` runs only through `llm.reanalyze` (see `llm-store.ts`). */
   async function runAnalysis(mode: Exclude<GroupSource, 'llm'>) {
     if (!diff.value)
@@ -188,10 +195,11 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
    * are kept on purpose: `resolveGroups` reconciles them against the newer diff, so a
    * refresh never throws away a paid analysis.
    */
-  async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed'>) {
+  async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed' | 'reviewBaseline'>) {
     diff.value = entry.diff
     cacheKey.value = key
     changedSinceReviewed.value = new Set(entry.changedSinceReviewed)
+    reviewBaseline.value = entry.reviewBaseline
     analyzedBy.value = { ...entry.analyzedBy, 'rule-based': await ruleBasedAdapter.analyze(entry.diff) }
     analyzedHeadSha.value = entry.analyzedHeadSha
     llmSession.value = entry.llmSession as LlmSession | undefined
@@ -334,5 +342,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     load,
     refresh,
     setReviewed,
+    reviewBaseline,
+    setReviewBaseline,
   }) as DiffsStore
 }

@@ -51,6 +51,24 @@ describe('createDiffsStore review marks', () => {
   })
 })
 
+describe('createDiffsStore reviewed baseline', () => {
+  it('persists the baseline with the cached diff, reads it back on the next load, and forgets it', async () => {
+    const seed = createDiffsStore(createPasteSource(PATCH_TEXT), { cache, llm })
+    await seed.load()
+    expect(seed.reviewBaseline).toBeUndefined()
+    await seed.setReviewBaseline('head-sha')
+    expect(seed.reviewBaseline).toBe('head-sha')
+
+    const store = createDiffsStore(createPasteSource(PATCH_TEXT), { cache, llm })
+    await store.load()
+    expect(store.reviewBaseline).toBe('head-sha')
+
+    await store.setReviewBaseline(undefined)
+    expect(store.reviewBaseline).toBeUndefined()
+    expect((await cache.diffs.get(serializeRef(store.diff!.ref)))!.reviewBaseline).toBeUndefined()
+  })
+})
+
 describe('createDiffsStore llm session/progress/error', () => {
   it('stores the result and session on a successful analysis, with chatStartIndex at the transcript end', async () => {
     const store = createDiffsStore(createPasteSource(PATCH_TEXT), { cache, llm })

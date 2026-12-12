@@ -211,7 +211,7 @@ describe('gitlab review delta source', () => {
     const diff = await source.fetch()
 
     expect(diff.ref).toEqual({ kind: 'gitlab-compare', ...project, base: BASELINE, head: HEAD })
-    expect(diff.base?.sha).toBe(BASELINE)
+    expect(diff).toMatchObject({ title: '55555555...22222222', base: { sha: BASELINE, ref: '55555555' }, head: { sha: HEAD, ref: '22222222' } })
     expect(diff.files).toHaveLength(1)
     expect(source.fingerprint).toBeUndefined()
     expect(source.reviews).toBeUndefined()

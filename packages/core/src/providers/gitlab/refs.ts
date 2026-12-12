@@ -106,7 +106,9 @@ export function createGitlabReviewDeltaSource({ host, project, baseline, head }:
       }
       if (payload.base?.sha !== baseline)
         throw diagnostics.reviewBaselineRewritten({ sha: baseline })
-      return payload
+      // Both ends are commits, not branches: named by short sha, as GitLab writes them.
+      const [from, to] = [baseline, head].map(sha => sha.slice(0, 8))
+      return { ...payload, title: `${from}...${to}`, base: { sha: baseline, ref: from }, head: { sha: head, ref: to } }
     },
   }
 }

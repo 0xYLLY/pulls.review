@@ -176,6 +176,21 @@ describe('diff cache', () => {
     expect(back!.headSha).toBe('sha-b')
   })
 
+  it('keeps a reviewed baseline across a refetch until it is cleared', async () => {
+    const { cache } = cacheWith()
+    await cache.put(makeEntry('a', 'sha-a', 1000))
+
+    await cache.setReviewBaseline('a', 'sha-a')
+    await cache.putDiff('a', { ...makeEntry('a', 'sha-b', 2000).diff }, 'sha-b')
+    expect((await cache.get('a'))!.reviewBaseline).toBe('sha-a')
+
+    await cache.setReviewBaseline('a', undefined)
+    expect((await cache.get('a'))!.reviewBaseline).toBeUndefined()
+    // Nothing to record a baseline on: no entry is made up for it.
+    await cache.setReviewBaseline('missing', 'sha-a')
+    expect(await cache.get('missing')).toBeUndefined()
+  })
+
   it('evicts the least-recently-viewed entries once the entry-count budget is exceeded', async () => {
     const { cache } = cacheWith({ maxEntries: 2 })
     await cache.put(makeEntry('old', 'sha-old', 1000))

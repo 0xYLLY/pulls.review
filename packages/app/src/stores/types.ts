@@ -188,4 +188,8 @@ export interface DiffsStore {
   refresh: () => Promise<void>
   /** Marks (or unmarks) files by `sha`; either way clears their `changedSinceReviewed` flag. */
   setReviewed: (shas: string[], reviewed: boolean) => Promise<void>
+  /** The head commit the viewer marked as reviewed up to, kept with the cached diff. */
+  readonly reviewBaseline: string | undefined
+  /** Marks `sha` (a head of this diff) as reviewed up to; `undefined` forgets the baseline. */
+  setReviewBaseline: (sha: string | undefined) => Promise<void>
 }

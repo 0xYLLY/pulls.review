@@ -129,6 +129,20 @@
     "newer": "Commit más reciente",
     "back": "Volver a todos los cambios"
   },
+  "gitlabHistory": {
+    "menu": "Historial de revisión",
+    "since": "Cambios desde tu revisión ({sha})",
+    "sinceLabel": "Desde {sha}",
+    "reviewedUpTo": "Revisado hasta {sha}",
+    "noBaseline": "Aún no marcado como revisado",
+    "mark": "Marcar como revisado hasta {sha}",
+    "upToDate": "Revisado hasta el último commit",
+    "clear": "Quitar marca de revisión",
+    "unavailable": "No se pueden mostrar los cambios desde tu revisión",
+    "showAll": "Mostrar todos los cambios",
+    "rewritten": "El commit hasta el que revisaste ({sha}) ya no está en el historial de esta merge request: se hizo rebase o force-push. Revisa todos los cambios; los archivos que no cambiaron conservan su marca de revisado.",
+    "missing": "El commit hasta el que revisaste ({sha}) ya no está disponible. Revisa todos los cambios; los archivos que no cambiaron conservan su marca de revisado."
+  },
   "embed": {
     "reviewChanges": "Revisar cambios",
     "updateUserscript": "Actualizar userscript"
