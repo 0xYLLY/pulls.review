@@ -98,7 +98,7 @@ export function createGitlabReviewDeltaSource({ host, project, baseline, head }:
   const compare = createGitlabCompareSource({ host, project, base: baseline, head }, credentials)
   return {
     ...compare,
-    key: async () => `${await compare.key()}#since-review`,
+    key: async () => `since-review:${await compare.key()}`,
     async fetch() {
       let payload: DiffsPayload
       try {

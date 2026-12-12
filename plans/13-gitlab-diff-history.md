@@ -58,7 +58,8 @@ as for a merge request.
 
 `GET repository/commits/:sha`, then `GET repository/commits/:id/diff` for the id
 it resolved to, so both halves describe one commit. The base is the first
-parent; a root commit has none.
+parent. A root commit has none. The page renders the commit message as plain
+text so that opening a commit never loads images from its message.
 
 `:sha` is the name as given. A full sha (40 or 64 hex digits) never changes, so
 the source has no fingerprint. Any other name (a short sha, a branch, a tag) may
@@ -117,14 +118,15 @@ second store on the same page, like `?commit=`. A commit wins when both are in
 the query, and choosing either clears the other. The view opens once the merge
 request has loaded, because it needs the head. It is the compare of two full
 shas (`createGitlabReviewDeltaSource`), titled by their short forms. It is cached
-under its own key, `{compare key}#since-review`: a cache hit skips the check
-below, so a plain compare of the same two shas must never stand in for it.
+under its own key, `since-review:{compare key}`. The prefix keeps a branch name
+from producing the same key. A cache hit skips the ancestry check below.
 
 The view follows the merge request. A newer head (or a force push) shows as the
 merge request's stale banner here, and Refresh refetches the merge request, which
-rebuilds the view against the new head. While GitLab is still preparing the
-merge request's diff it has no head; the page then says so, with a retry and the
-full diff, rather than showing the whole merge request under the `?since=` URL.
+rebuilds the view against the new head. If that refresh fails, the view shows
+the error and Retry fetches the merge request again. While GitLab is preparing
+the diff, the merge request may have no head. The page then offers a retry and
+a link to the full diff.
 
 That compare is only the changes since the review while the baseline is still in
 the head's history. The source checks it: the merge base of the two shas must be

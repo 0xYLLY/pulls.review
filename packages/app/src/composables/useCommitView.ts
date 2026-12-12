@@ -79,6 +79,9 @@ export function useCommitView(parent: DiffsStore, sourceFor: ((sha: string) => D
     return overlay(child, {
       get isStale() { return parent.isStale },
       get isLoading() { return child.isLoading || parent.isLoading },
+      get error() { return parent.error ?? child.error },
+      // Retry the failed request. Reloading the cached delta cannot recover a newer head.
+      load: () => parent.error ? parent.refresh() : child.load(),
       canRefresh: parent.canRefresh,
       refresh: () => parent.refresh(),
     })

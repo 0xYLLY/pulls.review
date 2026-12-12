@@ -234,8 +234,8 @@ describe('gitlab review delta source', () => {
     expect(urls.some(url => url.includes('/commits/'))).toBe(false)
   })
 
-  it('is cached apart from the plain compare of the same two shas, which it has not checked', async () => {
-    const plain = createGitlabCompareSource({ ...project, base: BASELINE, head: HEAD })
+  it.each([HEAD, `${HEAD}#since-review`])('is cached apart from an unchecked comparison to %s', async (head) => {
+    const plain = createGitlabCompareSource({ ...project, base: BASELINE, head })
     const delta = createGitlabReviewDeltaSource({ ...project, baseline: BASELINE, head: HEAD })
     expect(await delta.key()).not.toBe(await plain.key())
   })

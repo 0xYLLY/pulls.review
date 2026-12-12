@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { t } from '../i18n'
+import { autoRefresh } from '../state/auto-refresh'
 import { createDiffsStore } from '../stores/diffs-store'
 import { useCommitView } from './useCommitView'
 
@@ -21,6 +22,7 @@ const parentPayload: Omit<DiffsPayload, 'files'> = { ref: { kind: 'paste', hash:
 const scrollTo = vi.fn()
 beforeEach(() => vi.stubGlobal('scrollTo', scrollTo))
 afterEach(() => {
+  autoRefresh.value = false
   vi.unstubAllGlobals()
   scrollTo.mockReset()
 })
@@ -34,14 +36,16 @@ interface SetupOptions {
   baseline?: string
   /** The head the parent's host answers with now; `''` while GitLab is still preparing the diff. */
   remoteHead?: string
+  /** Fails the full parent fetch without affecting its fingerprint. */
+  fetchError?: Error
   /** Lets the parent check that head for staleness. */
   fingerprint?: boolean
 }
 
-async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true, auth, delta = false, baseline, remoteHead = 'head', fingerprint = false }: SetupOptions = {}) {
+async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true, auth, delta = false, baseline, remoteHead = 'head', fetchError, fingerprint = false }: SetupOptions = {}) {
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
   const fetched: string[] = []
-  const remote = { head: remoteHead }
+  const remote = { head: remoteHead, fetchError }
   if (baseline) {
     await cache.diffs.putDiff(JSON.stringify(parentPayload.ref), { ...parentPayload, commits, files: [] }, 'head')
     await cache.diffs.setReviewBaseline(JSON.stringify(parentPayload.ref), baseline)
@@ -51,7 +55,11 @@ async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, {
     setup() {
       const parentSource: DiffSource = {
         key: async () => JSON.stringify(parentPayload.ref),
-        fetch: async () => ({ ...parentPayload, commits, head: { sha: remote.head, ref: 'feature' }, files: [] }),
+        fetch: async () => {
+          if (remote.fetchError)
+            throw remote.fetchError
+          return { ...parentPayload, commits, head: { sha: remote.head, ref: 'feature' }, files: [] }
+        },
         ...(fingerprint ? { fingerprint: async () => remote.head } : {}),
         auth,
       }
@@ -187,6 +195,30 @@ describe('useCommitView review baseline', () => {
     await vi.waitFor(() => expect(view.viewKey.value).toBe('since:reviewed..newer'))
     await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('since reviewed'))
     expect(view.store.value.isStale).toBe(false)
+    expect(fetched).toEqual(['reviewed..head', 'reviewed..newer'])
+  })
+
+  it.each([true, false])('shows a failed parent refresh and retries against the newer head (auto-refresh: %s)', async (automatic) => {
+    autoRefresh.value = automatic
+    const fetchError = new Error('Refresh failed')
+    const { view, fetched, remote } = await setup('/diff?since=reviewed', COMMITS, {
+      delta: true,
+      baseline: 'reviewed',
+      fingerprint: true,
+      remoteHead: 'newer',
+      fetchError,
+    })
+    if (!automatic)
+      await view.store.value.refresh()
+
+    await vi.waitFor(() => expect(view.store.value.error).toBe(fetchError))
+    expect(view.viewKey.value).toBe('since:reviewed..head')
+
+    remote.fetchError = undefined
+    await view.store.value.load()
+    await vi.waitFor(() => expect(view.viewKey.value).toBe('since:reviewed..newer'))
+    await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('since reviewed'))
+    expect(view.store.value.error).toBeUndefined()
     expect(fetched).toEqual(['reviewed..head', 'reviewed..newer'])
   })
 
