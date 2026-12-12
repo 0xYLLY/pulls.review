@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FileChange } from '@pulls.review/core/types'
 import type { CommitNav } from '../../composables/useCommitView'
 import type { DiffsStore } from '../../stores/types'
 import type { ChatDraft } from '../chat/chat-quotes'
@@ -6,18 +7,20 @@ import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import FeedbackEmptyState from '@antfu/design/components/Feedback/FeedbackEmptyState.vue'
 import FeedbackLoading from '@antfu/design/components/Feedback/FeedbackLoading.vue'
 import FormCheckbox from '@antfu/design/components/Form/FormCheckbox.vue'
-import { Markdown } from '@comark/vue'
 import mermaid from '@comark/vue/plugins/mermaid'
 import { Virtualizer } from '@pierre/diffs'
 import { useElementBounding, useElementSize, useEventListener } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useId, useTemplateRef, watch } from 'vue'
-import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
+import { scrollToElement } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
+import { reviewKey } from '../../host-name'
 import { autoRefresh } from '../../state/auto-refresh'
 import { CHAT_PANEL_DOCK_MIN_WIDTH } from '../../state/chat-panel'
 import { GROUP_SIDEBAR_MAX_RATIO, GROUP_SIDEBAR_MIN_WIDTH, groupSidebarWidth, isWide, showGroupSidebar } from '../../state/group-nav'
 import { chatDraftKey } from '../chat/chat-quotes'
+import Markdown from '../SafeMarkdown'
 import GithubTokenRecovery from '../settings/GithubTokenRecovery.vue'
+import GitlabTokenRecovery from '../settings/GitlabTokenRecovery.vue'
 import { diffVirtualizerKey } from './diff-virtualizer'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupSidebar from './DiffGroupSidebar.vue'
@@ -169,20 +172,29 @@ watch([groups, headerHeight], () => nextTick(() => {
   updateVisibleFiles()
 }), { immediate: true })
 
-function scrollToGroup(key: string) {
+function expandGroup(key: string, parentKey?: string) {
+  if (parentKey)
+    collapsedGroups.delete(parentKey)
   collapsedGroups.delete(key)
+}
+
+function scrollToGroup(key: string, parentKey?: string) {
+  expandGroup(key, parentKey)
   nextTick(() => {
     scrollToElement((props.document ?? document).getElementById(`group-${key}`))
   })
 }
 
-function selectFileFromDrawer(sha: string, groupKey: string, parentKey?: string) {
-  if (parentKey)
-    collapsedGroups.delete(parentKey)
-  collapsedGroups.delete(groupKey)
-  fileCollapse.set(sha, false)
+function selectFileFromDrawer(file: FileChange, groupKey: string, parentKey?: string) {
+  expandGroup(groupKey, parentKey)
+  fileCollapse.set(file.sha, false)
   nextTick(() => {
-    scrollToFile(props.document ?? document, sha)
+    // Identical files share a blob SHA. Match the path literally within the selected group.
+    const group = (props.document ?? document).getElementById(`group-${groupKey}`)
+    if (group) {
+      const markers = group.querySelectorAll<HTMLElement>('[data-file-start]')
+      scrollToElement([...markers].find(marker => marker.dataset.filePath === file.path))
+    }
   })
 }
 
@@ -255,6 +267,11 @@ function refreshFromBanner() {
           </slot>
           <GithubTokenRecovery
             v-if="store?.auth === 'github-token'"
+            class="mxa max-w-200 border border-base border-rounded p4"
+            @saved="store?.load()"
+          />
+          <GitlabTokenRecovery
+            v-else-if="store?.auth === 'gitlab-token'"
             class="mxa max-w-200 border border-base border-rounded p4"
             @saved="store?.load()"
           />
@@ -349,7 +366,10 @@ function refreshFromBanner() {
                 :style="descriptionClamped ? { maxHeight: `${DESCRIPTION_COLLAPSED_HEIGHT}px` } : undefined"
               >
                 <div ref="descriptionBody">
-                  <Suspense>
+                  <p v-if="diff.ref.kind === 'gitlab-commit'" class="whitespace-pre-wrap break-words">
+                    {{ diff.description }}
+                  </p>
+                  <Suspense v-else>
                     <Markdown :value="diff.description" v-bind="descriptionMarkdown" class="description-markdown min-w-0" />
                   </Suspense>
                 </div>
@@ -367,7 +387,7 @@ function refreshFromBanner() {
             </section>
             <slot name="stale" :refresh="() => store?.refresh()">
               <div v-if="isStale" class="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber:20 rounded-lg bg-amber:10 bg-raised px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-                <span>{{ $t('pr.newCommits') }}</span>
+                <span>{{ $t(reviewKey(store?.auth, 'pr.newCommits')) }}</span>
                 <div class="flex items-center gap-3">
                   <FormCheckbox v-model="autoRefreshNextTime" :label="$t('pr.autoRefreshNextTime')" />
                   <ActionButton size="sm" @click="refreshFromBanner">
@@ -377,9 +397,13 @@ function refreshFromBanner() {
               </div>
             </slot>
 
+            <div v-if="diff.incomplete" class="mb-4 border border-amber:20 rounded-lg bg-amber:10 bg-raised px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+              {{ $t('pr.incomplete') }}
+            </div>
+
             <SharedAnalysisBanner v-if="store?.shared" :store="store" />
 
-            <ReviewSummaries v-if="store?.reviews" :summaries="store.reviews.summaries" />
+            <ReviewSummaries v-if="store?.reviews" :summaries="store.reviews.summaries" :auth="store.auth" />
 
             <Suspense v-if="grouped?.overallSummary">
               <Markdown :value="grouped?.overallSummary" class="border-b border-base px-4 pb-2 text-sm op-fade" />

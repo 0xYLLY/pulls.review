@@ -1,0 +1,129 @@
+# The same checks as `.github/workflows/ci.yml`, then the site's image. Every image and
+# the npm registry are variables, so an instance without internet access can name its
+# own mirrors.
+variables:
+  NODE_IMAGE: node:24
+  NPM_REGISTRY: https://registry.npmjs.org/
+  npm_config_registry: $NPM_REGISTRY
+  pnpm_config_registry: $NPM_REGISTRY
+
+default:
+  image: $NODE_IMAGE
+  before_script:
+    - npm install --global "$(node -p "require('./package.json').packageManager")"
+    # Install scripts stay off: the root `prepare` sets up agent skills, which the checks don't need.
+    - pnpm install --frozen-lockfile --ignore-scripts
+
+lint:
+  script:
+    - pnpm run lint
+
+test:
+  script:
+    - sh docker/configure.test.sh
+    - sh docker/registry-login.test.sh
+    - pnpm run test
+
+typecheck:
+  script:
+    - pnpm --filter @pulls.review/app run build:embed
+    - pnpm run typecheck
+
+.docker:
+  stage: deploy
+  image: $DOCKER_IMAGE
+  services:
+    - name: $DOCKER_DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_IMAGE: docker:29
+    DOCKER_DIND_IMAGE: docker:29-dind
+    DOCKER_TLS_CERTDIR: /certs
+    # What the `Dockerfile` builds from and serves with.
+    SITE_NODE_IMAGE: node:24-slim
+    SITE_NGINX_IMAGE: nginx:alpine
+
+# Only the registry image carries this installation's settings.
+site-image:
+  extends: .docker
+  variables:
+    SITE_GITLAB_HOST: $CI_SERVER_FQDN
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  before_script:
+    - sh docker/registry-login.sh push
+  script:
+    - test -n "$SITE_GITLAB_HOST"
+    - >-
+      docker build
+      --build-arg NODE_IMAGE="$SITE_NODE_IMAGE"
+      --build-arg NGINX_IMAGE="$SITE_NGINX_IMAGE"
+      --build-arg NPM_REGISTRY="$NPM_REGISTRY"
+      --build-arg PR_GITLAB_HOST="$SITE_GITLAB_HOST"
+      --build-arg PR_SITE_ORIGIN="$PR_SITE_ORIGIN"
+      --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+      .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE:latest"
+        docker push "$CI_REGISTRY_IMAGE:latest"
+      fi
+
+# Optional generic archive for a protected, trusted runner with Docker support.
+offline-image:
+  extends: .docker
+  rules:
+    - if: '$SITE_OFFLINE_ARCHIVE == "true" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  before_script:
+    - sh docker/registry-login.sh pull
+  script:
+    - >-
+      docker build --platform linux/amd64 --provenance=false --sbom=false
+      --build-arg NODE_IMAGE="$SITE_NODE_IMAGE"
+      --build-arg NGINX_IMAGE="$SITE_NGINX_IMAGE"
+      --build-arg NPM_REGISTRY="$NPM_REGISTRY"
+      --tag "pulls-review:$CI_COMMIT_SHA" . >/dev/null 2>&1
+    - docker save -o image.tar "pulls-review:$CI_COMMIT_SHA"
+    - gzip -n -c image.tar > "pulls-review-$CI_COMMIT_SHA.tar.gz"
+    - sha256sum "pulls-review-$CI_COMMIT_SHA.tar.gz" > "pulls-review-$CI_COMMIT_SHA.tar.gz.sha256"
+  artifacts:
+    name: pulls-review-linux-amd64-$CI_COMMIT_SHA
+    expire_in: 14 days
+    paths:
+      - pulls-review-$CI_COMMIT_SHA.tar.gz
+      - pulls-review-$CI_COMMIT_SHA.tar.gz.sha256
+
+# Opt in only after provisioning the isolated runner and pins in Plan 16.
+gitlab-analysis:
+  stage: deploy
+  image:
+    name: $PULLS_REVIEW_ANALYSIS_IMAGE
+    entrypoint: ['']
+  tags: [pulls-review-analysis]
+  environment:
+    name: pulls-review-analysis
+    action: verify
+  resource_group: pulls-review-analysis
+  variables:
+    GIT_STRATEGY: empty
+  before_script: []
+  dependencies: []
+  rules:
+    - if: >-
+        $PULLS_REVIEW_GITLAB_CI == "true" &&
+        $CI_PIPELINE_SOURCE == "web" &&
+        $CI_COMMIT_REF_PROTECTED == "true" &&
+        $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH &&
+        $CI_DEBUG_TRACE != "true" &&
+        $PULLS_REVIEW_MR_IID =~ /^[1-9][0-9]*$/ &&
+        $PULLS_REVIEW_ANALYSIS_IMAGE =~ /@sha256:[0-9a-f]{64}$/
+  script:
+    # Keep unexpected runtime and dependency output out of the job trace.
+    - |
+      if ! node /opt/review/analyze >/dev/null 2>&1; then
+        echo "GitLab analysis failed. Check the deployment and merge request."
+        exit 1
+      fi
+      echo "GitLab analysis complete."

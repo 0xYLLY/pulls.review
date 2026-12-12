@@ -10,6 +10,12 @@ export const SourceRefSchema = v.variant('kind', [
   /** What `head` adds since it forked from `base` (`base...head`); either may be a branch, tag or sha. */
   v.object({ kind: v.literal('github-compare'), owner: v.string(), repo: v.string(), base: v.string(), head: v.string() }),
   v.object({ kind: v.literal('github-commit'), owner: v.string(), repo: v.string(), sha: v.string() }),
+  /** `host` is the instance (`gitlab.com`), `project` its full path with every namespace (`group/subgroup/project`). */
+  v.object({ kind: v.literal('gitlab-mr'), host: v.string(), project: v.string(), iid: v.string() }),
+  /** What `head` adds since it forked from `base` on a GitLab project; either may be a branch, tag or sha. */
+  v.object({ kind: v.literal('gitlab-compare'), host: v.string(), project: v.string(), base: v.string(), head: v.string() }),
+  /** One commit of a GitLab project; `sha` is as given, so it may also be a short sha, branch or tag. */
+  v.object({ kind: v.literal('gitlab-commit'), host: v.string(), project: v.string(), sha: v.string() }),
   v.object({ kind: v.literal('paste'), hash: v.string() }),
   /** A local repository (its root path) at a target in git revision syntax; `''` is the working tree. */
   v.object({ kind: v.literal('local'), repo: v.string(), target: v.string() }),
@@ -25,6 +31,14 @@ export function serializeRef(ref: SourceRef): string {
       return `github:${ref.owner}/${ref.repo}@${ref.base}...${ref.head}`
     case 'github-commit':
       return `github:${ref.owner}/${ref.repo}@${ref.sha}`
+    case 'gitlab-mr':
+      // A host has no `/` and a project path no `!`, so the three parts can't run into each other.
+      return `gitlab:${ref.host}/${ref.project}!${ref.iid}`
+    case 'gitlab-compare':
+      // A project path has no `@` and a ref no `..`, so a compare never reads as a commit.
+      return `gitlab:${ref.host}/${ref.project}@${ref.base}...${ref.head}`
+    case 'gitlab-commit':
+      return `gitlab:${ref.host}/${ref.project}@${ref.sha}`
     case 'paste':
       return `paste:${ref.hash}`
     case 'local':
@@ -37,7 +51,11 @@ export function serializeRef(ref: SourceRef): string {
 export function isListed(ref: SourceRef): boolean {
   switch (ref.kind) {
     case 'github-commit':
+    case 'gitlab-commit':
       return false
+    case 'gitlab-compare':
+      // Two full shas are the changes since a reviewed head, opened from the merge request itself.
+      return !(isFullSha(ref.base) && isFullSha(ref.head))
     case 'local':
       return parseTarget(ref.target).kind !== 'commit'
     default:
@@ -45,9 +63,18 @@ export function isListed(ref: SourceRef): boolean {
   }
 }
 
+/** A full commit id (SHA-1 or SHA-256) names one commit for good; a branch, tag or short sha can move. */
+export function isFullSha(name: string): boolean {
+  return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(name)
+}
+
 /** Secrets a source may need, read on every use so a token saved later applies at once. */
 export interface Credentials {
   githubToken: () => Promise<string | undefined>
+  /** The token for one GitLab instance; a token is never offered to a host it wasn't saved for. */
+  gitlabToken?: (host: string) => Promise<string | undefined>
+  /** Notify the active view synchronously without exposing the replacement token. */
+  onGitlabTokenChange?: (host: string, invalidate: () => void) => void
 }
 
 export function staticCredentials(githubToken?: string): Credentials {
@@ -62,16 +89,19 @@ export interface DiffSource {
   /** Cache key, known before fetching (a paste hashes its text). */
   key: () => Promise<string>
   fetch: () => Promise<DiffsPayload>
+  /** Bind review positions to the diff on screen, including cache hits. */
+  onDisplay?: (diff: DiffsPayload) => void
   /** Cheap probe compared against the cached diff's head sha to detect new commits. */
   fingerprint?: () => Promise<string>
   /** A file's full content at one of the diff's `base`/`head` shas; `undefined` when the file doesn't exist there. */
   loadFile?: (path: string, sha: string) => Promise<string | undefined>
   /** Who the credentials act as, and whether they may write back; `undefined` when anonymous. */
   viewer?: () => Promise<Viewer | undefined>
+  onCredentialsChange?: (invalidate: () => void) => void
   reviews?: ReviewsApi
   sharing?: SharingApi
   /** The credential a failed load can be retried with, so the view can offer to enter it. */
-  auth?: 'github-token'
+  auth?: 'github-token' | 'gitlab-token'
 }
 
 export interface Viewer {
@@ -85,22 +115,54 @@ export interface Viewer {
  * Writes throw the `writeForbidden` diagnostic when the credentials may not write here.
  */
 export interface ReviewsApi {
-  fetch: () => Promise<ReviewData>
+  /** Private, independently publishable comments. Never included in the shared review cache. */
+  drafts?: ReviewDraftsApi
+  /** What the source's review model has; the view offers only what is `true`. */
+  supports: {
+    /** Draft comments held back until the review is submitted. */
+    pendingReview: boolean
+    requestChanges: boolean
+  }
+  fetch: (signal?: AbortSignal) => Promise<ReviewData>
   /** `single` posts at once; `review` starts the viewer's pending review, or adds to `pendingReview` when given. */
-  addComment: (input: { target: ReviewDraftTarget, body: string, mode: 'single' | 'review', headSha: string, pendingReview?: { nodeId: string } }) => Promise<void>
-  reply: (rootCommentId: number, body: string) => Promise<void>
-  editComment: (commentId: number, body: string) => Promise<void>
-  deleteComment: (commentId: number) => Promise<void>
-  resolveThread: (threadId: string) => Promise<void>
-  /** Submits `pendingReview` when given, else a review with no draft comments. */
-  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }) => Promise<void>
+  addComment: (input: { target: ReviewDraftTarget, body: string, mode: 'single' | 'review', headSha: string, pendingReview?: { nodeId: string } }, signal?: AbortSignal) => Promise<void>
+  reply: (rootCommentId: number, body: string, signal?: AbortSignal) => Promise<void>
+  editComment: (commentId: number, body: string, signal?: AbortSignal) => Promise<void>
+  deleteComment: (commentId: number, signal?: AbortSignal) => Promise<void>
+  resolveThread: (threadId: string, signal?: AbortSignal) => Promise<void>
+  /** Reopens a resolved thread, where the source can. */
+  unresolveThread?: (threadId: string, signal?: AbortSignal) => Promise<void>
+  /**
+   * Submits `pendingReview` when given, else a review with no draft comments.
+   * `headSha` is the head of the diff on screen; a source that can pins an approval to it.
+   */
+  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }, headSha?: string, signal?: AbortSignal) => Promise<void>
   discardPendingReview: (pendingReview: { id: number }) => Promise<void>
+  /** Withdraws the viewer's approval, where the source can. */
+  revokeApproval?: (signal?: AbortSignal) => Promise<void>
 }
 
 /** Shared AI analyses posted alongside a diff, one per user (see plans/07). */
 export interface SharingApi {
   /** Newest first; best-effort, one request. */
-  list: () => Promise<SharedAnalysisComment[]>
+  list: (signal?: AbortSignal) => Promise<SharedAnalysisComment[]>
   /** Posts or updates `login`'s comment; `remembered` is the comment a previous share returned. */
-  upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }) => Promise<{ id: number, url: string }>
+  upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }, signal?: AbortSignal) => Promise<{ id: number, url: string }>
+}
+
+/** A private note as last seen by the reviewer. The revision identifies that exact preview. */
+export interface ReviewDraft {
+  id: number
+  body: string
+  revision: string
+  target?: ReviewDraftTarget
+  /** Only set when the provider can publish this note on the specified diff. */
+  headSha?: string
+}
+
+export interface ReviewDraftsApi {
+  list: (signal?: AbortSignal) => Promise<ReviewDraft[]>
+  create: (target: ReviewDraftTarget, body: string, headSha: string, signal?: AbortSignal) => Promise<void>
+  publish: (draft: ReviewDraft, headSha: string, signal?: AbortSignal) => Promise<void>
+  discard: (draft: ReviewDraft, signal?: AbortSignal) => Promise<void>
 }

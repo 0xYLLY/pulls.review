@@ -27,7 +27,7 @@
     "tagline": "Regroupe les fichiers modifiés, résume l'essentiel, et vous les fait relire un périmètre à la fois. Tout fonctionne localement dans votre navigateur.",
     "documentTitle": "Des revues de pull requests claires et organisées",
     "open": "Ouvrir",
-    "pasteHint": "Collez l'URL d'une pull request GitHub, ou choisissez une démo ci-dessous.",
+    "pasteHint": "Collez l'URL d'une pull request GitHub ou d'une merge request GitLab, ou choisissez une démo ci-dessous.",
     "recentlyViewed": "// vus récemment",
     "recentRepositories": "// dépôts consultés récemment",
     "tryDemos": "// essayez des démos",
@@ -110,6 +110,7 @@
     "loadFailed": "Impossible de charger cette pull request",
     "somethingWrong": "Une erreur est survenue",
     "newCommits": "Cette pull request a de nouveaux commits depuis sa mise en cache.",
+    "incomplete": "Seule une partie de ce changement est affichée : l'hôte a cessé de lister les fichiers à sa limite.",
     "autoRefreshNextTime": "Actualiser automatiquement la prochaine fois",
     "endOfDiff": "Vous avez atteint la fin du diff.",
     "rules": "Règles",
@@ -128,9 +129,33 @@
     "newer": "Commit suivant",
     "back": "Retour à toutes les modifications"
   },
+  "gitlabHistory": {
+    "menu": "Historique de revue",
+    "since": "Modifications depuis votre revue ({sha})",
+    "sinceLabel": "Depuis {sha}",
+    "reviewedUpTo": "Revu jusqu'à {sha}",
+    "noBaseline": "Pas encore marqué comme revu",
+    "mark": "Marquer comme revu jusqu'à {sha}",
+    "upToDate": "Revu jusqu'au dernier commit",
+    "clear": "Effacer la marque de revue",
+    "unavailable": "Impossible d'afficher les modifications depuis votre revue",
+    "showAll": "Afficher toutes les modifications",
+    "rewritten": "Le commit jusqu'auquel vous avez fait la revue ({sha}) n'est plus dans l'historique de cette merge request : il a été rebasé ou poussé en force. Revoyez toutes les modifications ; les fichiers inchangés gardent leur marque de revue.",
+    "preparing": "GitLab prépare encore le diff de cette merge request. Réessayez dans un instant.",
+    "missing": "Le commit jusqu'auquel vous avez fait la revue ({sha}) n'est plus disponible. Revoyez toutes les modifications ; les fichiers inchangés gardent leur marque de revue."
+  },
   "embed": {
     "reviewChanges": "Relire les modifications",
-    "updateUserscript": "Mettre à jour le userscript"
+    "updateUserscript": "Mettre à jour le userscript",
+    "gitlab": {
+      "open": "Relire les modifications",
+      "panelLabel": "Panneau de relecture",
+      "frameTitle": "Relecture de cette merge request",
+      "openInNewTab": "Ouvrir dans un nouvel onglet",
+      "close": "Fermer la relecture",
+      "resize": "Redimensionner le panneau de relecture",
+      "frameBlocked": "Cette instance GitLab ne permet pas de charger la relecture dans cette page. Ouvrez-la plutôt dans un nouvel onglet."
+    }
   },
   "pulls": {
     "loading": "Chargement des pull requests…",
@@ -190,12 +215,12 @@
     "updateButton": "Mettre à jour le commentaire partagé",
     "sharing": "Partage…",
     "tooltip": "Publie cette analyse en commentaire de la pull request pour que d'autres puissent la charger",
-    "needsToken": "Un token GitHub avec accès en écriture est requis pour partager",
+    "needsToken": "Un token {provider} avec accès en écriture est requis pour partager",
     "failed": "Échec du partage : {message}",
     "titleUpdate": "Mettre à jour votre analyse partagée",
-    "titleShare": "Partager cette analyse sur GitHub",
-    "willUpdate": "Votre {comment} existant sur cette pull request sera mis à jour en tant que {user} avec votre token GitHub.",
-    "willPost": "Un commentaire public sera publié sur cette pull request en tant que {user} avec votre token GitHub.",
+    "titleShare": "Partager cette analyse sur {provider}",
+    "willUpdate": "Votre {comment} existant sur cette pull request sera mis à jour en tant que {user} avec votre token {provider}.",
+    "willPost": "Un commentaire public sera publié sur cette pull request en tant que {user} avec votre token {provider}.",
     "commentLink": "commentaire",
     "contains": "Le commentaire contient :",
     "containsLink": "un lien pour ouvrir cette revue sur {site}",
@@ -313,6 +338,7 @@
     "approve": "Approuver",
     "requestChanges": "Demander des modifications",
     "discard": "Abandonner la revue",
+    "revokeApproval": "Retirer l'approbation",
     "leaveComment": "Laissez un commentaire",
     "addSingle": "Ajouter un commentaire seul",
     "addToReview": "Ajouter un commentaire de revue",
@@ -370,10 +396,18 @@
       "checking": "Vérification du token…",
       "couldNotVerify": "Impossible de vérifier ce token."
     },
+    "gitlabToken": {
+      "label": "Personal Access Token GitLab",
+      "optional": "Facultatif pour les projets publics ; requis pour les projets privés, les commentaires ou les reviews.",
+      "scopes": "La lecture nécessite le scope {readApi} ; commenter et approuver nécessitent {api}.",
+      "generate": "En générer un sur GitLab →",
+      "noScopes": "Scopes inconnus"
+    },
     "tabs": {
       "appearance": "Apparence",
       "behavior": "Comportement",
       "github": "GitHub",
+      "gitlab": "GitLab",
       "ai": "Analyse IA",
       "notSetUp": "Pas encore configuré"
     },
@@ -426,10 +460,11 @@
     "generated": { "label": "Générés", "summary": "Modifications de fichiers générés ou de build." }
   },
   "errors": {
-    "tokenRequired": "Un token GitHub est requis pour écrire sur cette pull request.",
+    "tokenRequired": "Un token {provider} est requis pour écrire sur cette pull request.",
     "diffNotLoaded": "Le diff n'a pas fini de se charger.",
-    "noViewer": "Impossible de déterminer l'utilisateur GitHub de ce token.",
-    "tokenRejected": "GitHub a refusé ce token (401). Vérifiez qu'il a été collé en entier et qu'il n'a pas été révoqué.",
+    "noViewer": "Impossible de déterminer l'utilisateur {provider} de ce token.",
+    "gitlabSiteRequired": "Configurez PR_SITE_ORIGIN pour partager des analyses sur cette instance GitLab.",
+    "tokenRejected": "{provider} a refusé ce token (401). Vérifiez qu'il a été collé en entier et qu'il n'a pas été révoqué.",
     "tooLarge": "L'analyse est trop volumineuse pour être partagée en commentaire ({n} caractères)."
   },
   "local": {
@@ -454,6 +489,53 @@
       "against": "par rapport à {base}",
       "current": "Branche actuelle",
       "github": "Ou une pull request, une comparaison ou un commit GitHub"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Discussions résolues",
+    "reopen": "Rouvrir",
+    "readOnly": "Vous avez un accès en lecture seule.",
+    "unavailable": "Cette action n’est plus disponible. Actualisez la page et réessayez.",
+    "drafts": "Brouillons privés",
+    "saveDraft": "Enregistrer le brouillon",
+    "publish": "Publier la sélection",
+    "discard": "Supprimer la sélection",
+    "confirmPublish": "Publier ces brouillons dans la demande de fusion ? ({n})",
+    "confirmDiscard": "Supprimer définitivement ces brouillons ? ({n})",
+    "cannotPublish": "Vérifiez ce brouillon dans GitLab. Il ne peut pas être publié sur ce diff.",
+    "loadDraftsFailed": "Chargement des brouillons impossible. Vérifiez vos droits et la compatibilité du serveur.",
+    "refreshFailed": "Actualisez pour voir les dernières discussions.",
+    "partial": "Arrêt après {done} sur {total}. Vérifiez les brouillons et actualisez le diff avant de réessayer.",
+    "pr": {
+      "loading": "Chargement de la demande de fusion…",
+      "loadFailed": "Impossible de charger cette demande de fusion",
+      "newCommits": "Cette demande de fusion a de nouveaux commits depuis sa mise en cache."
+    },
+    "pulls": {
+      "search": "Filtrer les demandes de fusion",
+      "loading": "Chargement des demandes de fusion…",
+      "loadFailed": "Impossible de charger les demandes de fusion",
+      "noMatches": "Aucune demande de fusion ne correspond à votre recherche",
+      "empty": "Aucune demande de fusion ouverte",
+      "searchingAll": "Recherche parmi les {n} demandes de fusion ouvertes…"
+    },
+    "share": {
+      "tooltip": "Publie cette analyse en commentaire de la demande de fusion pour que d'autres puissent la charger",
+      "willUpdate": "Votre {comment} existant sur cette demande de fusion sera mis à jour en tant que {user} avec votre token {provider}.",
+      "willPost": "Un commentaire sera publié sur cette demande de fusion en tant que {user} avec votre token {provider}.",
+      "anyoneCanLoad": "Toute personne consultant la demande de fusion peut charger l'analyse partagée.",
+      "available": "Analyses IA partagées disponibles pour cette demande de fusion :",
+      "notShared": "{login} n'a pas partagé d'analyse de cette demande de fusion."
+    },
+    "chat": {
+      "title": "Poser une question sur cette MR",
+      "placeholder": "Posez une question sur cette MR…"
+    },
+    "errors": {
+      "tokenRequired": "Un token {provider} est requis pour écrire sur cette demande de fusion."
+    },
+    "review": {
+      "ownPrCommentOnly": "Vous ne pouvez pas approuver votre propre demande de fusion ici."
     }
   }
 }

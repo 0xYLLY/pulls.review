@@ -36,7 +36,7 @@ const props = defineProps<{
   groupsVisable: string[]
   scrollY: number
   descriptionVisible?: boolean
-  /** Present when the diff has several commits; `selected` means one of them is being read on its own. */
+  /** Present when the diff has several commits or a review baseline; `selected` (or `baseline.viewing`) means part of it is being read on its own. */
   commitNav?: CommitNav
 }>()
 
@@ -65,10 +65,10 @@ const canShareResult = computed(() => props.store.shared && props.store.llm && a
 
 const parent = computed(() => parentForRef(meta.value.ref))
 
-// Only a GitHub account comes with an avatar - a commit author unlinked to one is a bare git name with no profile.
+// A GitHub commit author without an avatar is a bare git name with no profile.
 const authorUrl = computed(() => {
   const author = meta.value.author
-  if (!author?.avatarUrl)
+  if (props.store.auth !== 'github-token' || !author?.avatarUrl)
     return undefined
   const bot = author.name.match(/^(.+)\[bot\]$/)?.[1]
   return bot ? `https://github.com/apps/${bot}` : `https://github.com/${author.name}`
@@ -115,7 +115,7 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
       <div class="flex flex-col gap-1.5 sm:flex-row sm:items-start lg:items-center sm:justify-between sm:gap-2">
         <div class="min-w-0 flex flex-1 items-start gap-2">
           <ActionIconButton
-            v-if="commitNav?.selected"
+            v-if="commitNav?.selected || commitNav?.baseline?.viewing"
             icon="i-ph:arrow-left"
             :label="$t('commits.back')" :tooltip="$t('commits.back')"
             class="mt-0.5 shrink-0 text-sm"
@@ -176,7 +176,7 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
         </RouterLink>
         <span v-if="meta.author" class="flex items-center gap-1.5">
           <span class="op-fade">{{ $t('pr.by') }}</span>
-          <GithubAvatar :login="meta.author.name" :avatar-url="meta.author.avatarUrl" :size="16" />
+          <GithubAvatar :login="meta.author.name" :avatar-url="meta.author.avatarUrl" :auth="store.auth" :size="16" />
           <a v-if="authorUrl" :href="authorUrl" target="_blank" rel="noopener" class="op-fade hover:underline">{{ meta.author.name }}</a>
           <span v-else class="op-fade">{{ meta.author.name }}</span>
         </span>
@@ -193,7 +193,7 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
           </template>
           <template v-else>
             {{ $t('pr.sharedBy') }}
-            <GithubAvatar :login="aiResult.sharedBy" :size="16" />
+            <GithubAvatar :login="aiResult.sharedBy" :auth="store.auth" :size="16" />
             {{ aiResult.sharedBy }}
           </template>
         </span>

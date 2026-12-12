@@ -1,9 +1,10 @@
-import type { CacheRepositories } from '@pulls.review/core/cache'
+import type { CacheRepositories, PrCacheEntry } from '@pulls.review/core/cache'
 import type { DiffsPayload, GroupedResult, SharingApi } from '@pulls.review/core/types'
 import type { DiffsStoreShared, SharedAnalysisCandidate } from './types'
 import type { WriteAccess } from './write-access'
 import { ACTIONS_BOT_LOGIN } from '@pulls.review/core/github'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { reviewKey } from '../host-name'
 import { t } from '../i18n'
 import { localizeError } from '../i18n/core-messages'
 
@@ -14,7 +15,7 @@ export interface SharedAnalysisStoreOptions {
   getCacheKey: () => string | undefined
   getAiResult: () => GroupedResult | undefined
   /** The viewer's own comment remembered on the PR cache entry, if any. */
-  cachedComment: () => { id: number, url: string } | undefined
+  cachedComment: () => PrCacheEntry['sharedComment']
   /** Installs a loaded shared result (with `sharedBy` set) into the diff store and cache. */
   applyResult: (result: GroupedResult) => Promise<void>
 }
@@ -31,38 +32,68 @@ export function createSharedAnalysisStore(api: SharingApi, opts: SharedAnalysisS
   const notice = ref<string>()
   const isSharing = ref(false)
   const error = ref<Error>()
-  const ownComment = ref<{ id: number, url: string }>()
+  const remembered = ref<PrCacheEntry['sharedComment']>()
+  const ownComment = computed(() => {
+    const note = remembered.value
+    if (!note?.login || note.login !== access.viewerLogin.value)
+      return undefined
+    return { id: note.id, url: note.url }
+  })
+
+  watch(access.session, () => {
+    remembered.value = undefined
+    isSharing.value = false
+    error.value = undefined
+    dismiss()
+  }, { flush: 'sync' })
 
   async function apply(candidate: SharedAnalysisCandidate) {
+    const { signal } = access.session.value
     await opts.applyResult({ ...candidate.result, sharedBy: candidate.login })
-    candidates.value = []
-    notice.value = undefined
+    if (!signal.aborted)
+      dismiss()
   }
 
-  /**
-   * Scans the PR's comments for shared analyses. Without `from`, only when the
-   * store holds no AI result yet (one request, best-effort); a `github-actions[bot]`
-   * result loads directly. With `from`, always: that user's result loads directly
-   * unless it would replace a locally generated one.
-   */
-  async function discover(from?: string) {
-    await access.resolve()
-    ownComment.value ??= opts.cachedComment()
+  async function findShares(from?: string) {
+    const { signal } = access.session.value
+    try {
+      await access.resolve()
+    }
+    catch {
+      return
+    }
+    if (signal.aborted)
+      return
+    const viewer = access.viewerLogin.value
+    const cached = opts.cachedComment()
+    if (viewer && cached?.login === viewer)
+      remembered.value ??= cached
     const current = opts.getAiResult()
     if (!from && current)
       return
 
     let found
     try {
-      found = await api.list()
+      found = await api.list(signal)
     }
     catch {
       return
     }
-    const viewer = access.viewerLogin.value
+    return { viewer, current, found, signal }
+  }
+
+  /**
+   * Scan only when there is no AI result yet or the caller requested a login.
+   * A shared result can replace a local one only by explicit selection.
+   */
+  async function discover(from?: string) {
+    const scan = await findShares(from)
+    if (!scan || scan.signal.aborted || scan.viewer !== access.viewerLogin.value)
+      return
+    const { viewer, current, found } = scan
     const own = found.find(comment => comment.login === viewer)
     if (own)
-      ownComment.value = { id: own.id, url: own.url }
+      remembered.value = { login: own.login, id: own.id, url: own.url }
 
     const headSha = opts.getDiff()?.head?.sha
     const toCandidate = (comment: typeof found[number]): SharedAnalysisCandidate => ({
@@ -84,7 +115,7 @@ export function createSharedAnalysisStore(api: SharingApi, opts: SharedAnalysisS
       return
     }
     if (from)
-      notice.value = t('share.notShared', { login: from })
+      notice.value = t(reviewKey(access.auth, 'share.notShared'), { login: from })
     if (!current)
       candidates.value = found.map(toCandidate)
   }
@@ -107,25 +138,31 @@ export function createSharedAnalysisStore(api: SharingApi, opts: SharedAnalysisS
     const result = opts.getAiResult()
     if (!diff || !result || result.sharedBy)
       return
+    const { signal } = access.session.value
     isSharing.value = true
     error.value = undefined
     try {
-      const comment = await access.write(() => {
+      const comment = await access.write(async () => {
         const login = access.viewerLogin.value
         if (!login)
-          throw new Error(t('errors.noViewer'))
-        return api.upsert(login, { headSha: diff.head?.sha ?? '', result }, ownComment.value)
+          throw new Error(t('errors.noViewer', { provider: access.provider }))
+        const saved = await api.upsert(login, { headSha: diff.head?.sha ?? '', result }, ownComment.value, signal)
+        return { ...saved, login }
       })
-      ownComment.value = comment
+      if (signal.aborted || comment.login !== access.viewerLogin.value)
+        return
+      remembered.value = comment
       const key = opts.getCacheKey()
       if (key)
         await opts.cache.diffs.setSharedComment(key, comment)
     }
     catch (err) {
-      error.value = localizeError(err)
+      if (!signal.aborted)
+        error.value = localizeError(err)
     }
     finally {
-      isSharing.value = false
+      if (!signal.aborted)
+        isSharing.value = false
     }
   }
 

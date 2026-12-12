@@ -91,6 +91,9 @@ export function createUnoConfig() {
         'z-modal': 'z-[100]',
         'z-modal-backdrop': 'z-[101]',
         'z-modal-content': 'z-[102]',
+
+        // Above everything on a host page (the GitLab userscript's opener and drawer).
+        'z-page-embed': 'z-[2147483000]',
       },
     ],
     presets: [

@@ -4,6 +4,7 @@ import type { DiffSource, DiffsPayload } from '@pulls.review/core/types'
 import type { LlmRunner } from '../analyze/llm-runner'
 import { createCacheRepositories } from '@pulls.review/core/cache'
 import { createGithubPullRequestSource } from '@pulls.review/core/github'
+import { createGitlabCompareSource, createGitlabReviewDeltaSource } from '@pulls.review/core/gitlab'
 import { createPasteSource } from '@pulls.review/core/paste'
 import { serializeRef } from '@pulls.review/core/types'
 import { createStorage } from 'unstorage'
@@ -48,6 +49,24 @@ describe('createDiffsStore review marks', () => {
     expect(store.reviewed.has(sha)).toBe(true)
     expect(store.changedSinceReviewed.size).toBe(0)
     expect((await cache.diffs.get(serializeRef(store.diff!.ref)))!.changedSinceReviewed).toEqual([])
+  })
+})
+
+describe('createDiffsStore reviewed baseline', () => {
+  it('persists the baseline with the cached diff, reads it back on the next load, and forgets it', async () => {
+    const seed = createDiffsStore(createPasteSource(PATCH_TEXT), { cache, llm })
+    await seed.load()
+    expect(seed.reviewBaseline).toBeUndefined()
+    await seed.setReviewBaseline('head-sha')
+    expect(seed.reviewBaseline).toBe('head-sha')
+
+    const store = createDiffsStore(createPasteSource(PATCH_TEXT), { cache, llm })
+    await store.load()
+    expect(store.reviewBaseline).toBe('head-sha')
+
+    await store.setReviewBaseline(undefined)
+    expect(store.reviewBaseline).toBeUndefined()
+    expect((await cache.diffs.get(serializeRef(store.diff!.ref)))!.reviewBaseline).toBeUndefined()
   })
 })
 
@@ -274,6 +293,20 @@ describe('createDiffsStore over any source', () => {
     expect(loads).toEqual(['base:old.ts', 'head:new.ts', 'head:added.ts'])
   })
 
+  it('loads an added file of a diff with no base, as a root commit is, but nothing that needs the old side', async () => {
+    const source: DiffSource = {
+      ...fakeSource({ sha: 'head' }),
+      fetch: async () => ({ ref: { kind: 'paste', hash: 'root' }, title: 't', head: { sha: 'head', ref: 'f' }, files: [] }),
+      loadFile: async (path, sha) => `${path}@${sha}`,
+    }
+    const store = createDiffsStore(source, { cache, llm })
+    await store.load()
+    const added = { path: 'a.ts', status: 'added' as const, additions: 1, deletions: 0, isBinary: false, sha: 's', hunks: [] }
+
+    expect(await store.fileContent!.load(added)).toEqual({ old: undefined, new: 'a.ts@head' })
+    await expect(store.fileContent!.load({ ...added, status: 'modified' })).rejects.toThrow()
+  })
+
   it('offers no full file content for a source that cannot load files', () => {
     expect(createDiffsStore(createPasteSource(PATCH_TEXT), { cache, llm }).fileContent).toBeUndefined()
   })
@@ -313,5 +346,29 @@ describe('createDiffsStore credentials', () => {
 
     const prRequest = fetchMock.mock.calls.find(([url]) => url.endsWith('/pulls/1'))
     expect(new Headers(prRequest![1].headers).get('Authorization')).toBe('Bearer saved-later')
+  })
+})
+
+describe('createDiffsStore over GitLab changes since review', () => {
+  const project = { host: 'gitlab.com', project: 'group/project' }
+  const [baseline, head, mergeBase] = ['5', '2', '4'].map(c => c.repeat(40)) as [string, string, string]
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('checks the baseline even when the plain compare of the same two shas is already cached', async () => {
+    // The two heads diverged: their merge base is neither, so `baseline...head` is not what came after the review.
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url.includes('/merge_base')
+      ? { id: mergeBase }
+      : { commit: { id: head }, commits: [], diffs: [], compare_timeout: false, compare_same_ref: false, web_url: '' }))))
+    const plain = createDiffsStore(createGitlabCompareSource({ ...project, base: baseline, head }), { cache, llm })
+    await plain.load()
+    expect(plain.diff?.base?.sha).toBe(mergeBase)
+
+    const delta = createDiffsStore(createGitlabReviewDeltaSource({ ...project, baseline, head }), { cache, llm })
+    await delta.load()
+    expect(delta.diff).toBeUndefined()
+    expect(delta.error).toMatchObject({ name: 'reviewBaselineRewritten' })
   })
 })

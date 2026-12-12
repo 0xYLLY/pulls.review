@@ -6,6 +6,7 @@ import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.v
 import { useResizeObserver } from '@vueuse/core'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useDragResize } from '../../composables/useDragResize'
+import { reviewKey } from '../../host-name'
 import { CHAT_PANEL_MAX_RATIO, CHAT_PANEL_MIN_WIDTH, chatPanelWidth } from '../../state/chat-panel'
 import { withQuotes } from './chat-quotes'
 import ChatMessage from './ChatMessage.vue'
@@ -103,8 +104,8 @@ function onKeydown(event: KeyboardEvent) {
     <ActionIconButton
       v-if="!open"
       icon="i-ph:chat-circle-dots-duotone"
-      :title="$t('chat.title')"
-      :label="$t('chat.title')"
+      :title="$t(reviewKey(store.auth, 'chat.title'))"
+      :label="$t(reviewKey(store.auth, 'chat.title'))"
       class="border border-base bg-base text-xl shadow-lg"
       @click="open = true"
     />
@@ -118,7 +119,7 @@ function onKeydown(event: KeyboardEvent) {
     >
       <div class="flex items-center gap-2 border-b border-base px-3 py-2">
         <span class="i-ph:chat-circle-dots-duotone op-mute" aria-hidden="true" />
-        <span class="flex-auto text-sm font-semibold">{{ $t('chat.title') }}</span>
+        <span class="flex-auto text-sm font-semibold">{{ $t(reviewKey(store.auth, 'chat.title')) }}</span>
         <ActionButton v-if="chat.available" size="sm" variant="text" @click="chat.clear()">
           {{ $t('common.clear') }}
         </ActionButton>
@@ -173,8 +174,8 @@ function onKeydown(event: KeyboardEvent) {
             ref="inputEl"
             v-model="input"
             rows="2"
-            :placeholder="$t('chat.placeholder')"
-            :aria-label="$t('chat.title')"
+            :placeholder="$t(reviewKey(store.auth, 'chat.placeholder'))"
+            :aria-label="$t(reviewKey(store.auth, 'chat.title'))"
             :disabled="busy"
             class="flex-auto resize-none border border-base rounded bg-raised p-2 text-sm outline-none disabled:op-mute focus-visible:ring-2 focus-visible:ring-primary-500/40"
             @keydown="onKeydown"

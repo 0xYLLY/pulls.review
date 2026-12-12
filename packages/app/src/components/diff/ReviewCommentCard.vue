@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import type { ReviewComment } from '@pulls.review/core/types'
+import type { DiffSource, ReviewComment } from '@pulls.review/core/types'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import DisplayBadge from '@antfu/design/components/Display/DisplayBadge.vue'
 import DisplayDate from '@antfu/design/components/Display/DisplayDate.vue'
 import FormTextarea from '@antfu/design/components/Form/FormTextarea.vue'
-import { Markdown } from '@comark/vue'
 import { ref } from 'vue'
 import GithubAvatar from '../GithubAvatar.vue'
+import Markdown from '../SafeMarkdown'
 
 const props = defineProps<{
+  auth?: DiffSource['auth']
   comment: ReviewComment
   /** The comment belongs to the token's user - shows edit/delete. */
   isViewer: boolean
@@ -40,7 +41,7 @@ function saveEdit() {
 <template>
   <article class="flex flex-col gap-1.5 px-3 py-2 text-sm">
     <header class="flex items-center gap-2">
-      <GithubAvatar v-if="comment.author" :login="comment.author.login" :avatar-url="comment.author.avatarUrl" :size="18" />
+      <GithubAvatar v-if="comment.author" :auth="auth" :login="comment.author.login" :avatar-url="comment.author.avatarUrl" :size="18" />
       <span class="font-medium">{{ comment.author?.login ?? 'ghost' }}</span>
       <DisplayDate :date="comment.createdAt" class="text-xs op-fade" />
       <DisplayBadge v-if="comment.pending" :text="$t('review.pending')" class="text-xs text-amber-700 dark:text-amber-400" />

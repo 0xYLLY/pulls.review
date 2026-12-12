@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import type { ChecksStatus, PullRequestListItem, ReviewDecision } from '@pulls.review/core/types'
+import type { ChecksStatus, PullRequestListItem, RepositoryRef, ReviewDecision } from '@pulls.review/core/types'
 import type { ViewedPullRequest } from '../../stores/pull-request-list-store'
 import { labelStyle } from '@antfu/design/utils/color'
+import { pullRequestRef } from '@pulls.review/core/types'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { repositoryAuth, requestLabel } from '../../host-name'
 import { formatTimeAgo } from '../../i18n/time-ago'
 import { routeForRef } from '../../source-routes'
 import { isDark } from '../../state/dark'
@@ -12,8 +14,7 @@ import PrStatusIcon from '../diff/PrStatusIcon.vue'
 import GithubAvatar from '../GithubAvatar.vue'
 
 const props = defineProps<{
-  owner: string
-  repo: string
+  repository: RepositoryRef
   pr: PullRequestListItem
   /** Set when this browser already viewed the PR - what the cache holds for it. */
   viewed?: ViewedPullRequest
@@ -21,6 +22,7 @@ const props = defineProps<{
 
 const { locale } = useI18n()
 
+const auth = computed(() => repositoryAuth(props.repository))
 const openedAgo = computed(() => formatTimeAgo(new Date(props.pr.createdAt), locale.value))
 // The locally viewed diff is the one the reader will actually reopen; the API's
 // counts only fill in when a token exposed them and nothing is cached.
@@ -48,7 +50,7 @@ const REVIEW_ICON: Record<ReviewDecision, string> = {
 
 <template>
   <RouterLink
-    :to="routeForRef({ kind: 'github-pr', owner, repo, number: String(pr.number) })"
+    :to="routeForRef(pullRequestRef(repository, pr.number))"
     class="flex items-start gap-3 border-b border-base px-4 py-3 transition hover:bg-hover"
   >
     <PrStatusIcon :state="pr.state" class="mt-0.5" />
@@ -74,14 +76,14 @@ const REVIEW_ICON: Record<ReviewDecision, string> = {
       </div>
 
       <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs op-fade">
-        <span>#{{ pr.number }}</span>
+        <span>{{ requestLabel(repository, pr.number) }}</span>
         <i18n-t keypath="pulls.openedBy" tag="span" scope="global">
           <template #time>
             <time :datetime="pr.createdAt" :title="new Date(pr.createdAt).toLocaleString(locale)">{{ openedAgo }}</time>
           </template>
           <template #author>
             <span class="inline-flex items-center gap-1 align-bottom font-medium">
-              <GithubAvatar v-if="pr.author" :login="pr.author.login" :avatar-url="pr.author.avatarUrl" :size="14" />
+              <GithubAvatar v-if="pr.author" :auth="auth" :login="pr.author.login" :avatar-url="pr.author.avatarUrl" :size="14" />
               {{ pr.author?.login ?? 'ghost' }}
             </span>
           </template>
@@ -133,6 +135,7 @@ const REVIEW_ICON: Record<ReviewDecision, string> = {
           <GithubAvatar
             v-for="assignee in pr.assignees"
             :key="assignee.login"
+            :auth="auth"
             :login="assignee.login"
             :avatar-url="assignee.avatarUrl"
             :size="20"
