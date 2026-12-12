@@ -43,14 +43,17 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
   const llmSession = shallowRef<LlmSession>()
   const llm = shallowRef<DiffsStoreLlm>()
 
-  if (getCurrentScope())
-    onScopeDispose(() => llm.value?.abort())
-
   // SWR seeds for the sub-stores, set when a cached PR entry carries them.
   let cachedReviewData: ReviewData | undefined
   let cachedSharedComment: PrCacheEntry['sharedComment']
 
   const access = createWriteAccess(source.viewer ?? (async () => undefined), source.auth)
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      access.session.value.abort()
+      llm.value?.abort()
+    })
+  }
 
   const reviews = source.reviews
     ? createReviewsStore(source.reviews, {

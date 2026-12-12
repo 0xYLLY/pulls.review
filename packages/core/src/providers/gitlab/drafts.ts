@@ -34,7 +34,7 @@ function preview(note: DraftNote): ReviewDraft {
   return draft
 }
 
-export function createDraftsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string) => Promise<DiffVersion>): ReviewDraftsApi {
+export function createDraftsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string, signal?: AbortSignal) => Promise<DiffVersion>): ReviewDraftsApi {
   const path = `${mergeRequestPath(mr)}/draft_notes`
 
   async function unchanged(draft: ReviewDraft, signal?: AbortSignal) {
@@ -48,14 +48,14 @@ export function createDraftsApi(client: GitlabClient, mr: MergeRequestRef, versi
   return {
     list: async signal => (await client.paginate<DraftNote>(path, signal)).map(preview),
     create: (target, body, headSha, signal) => asWrite(async () => {
-      const position = await toGitlabPosition(await versionAt(headSha), target)
+      const position = await toGitlabPosition(await versionAt(headSha, signal), target)
       await client.request(path, { signal, method: 'POST', body: { note: body, position } })
     }),
     publish: (draft, headSha, signal) => asWrite(async () => {
       const note = await unchanged(draft, signal)
       if (!headSha || preview(note).headSha !== headSha)
         throw diagnostics.diffOutdated()
-      const version = await versionAt(headSha)
+      const version = await versionAt(headSha, signal)
       if (note.position?.base_sha !== version.baseSha || note.position.start_sha !== version.startSha)
         throw diagnostics.diffOutdated()
       // Older GitLab versions publish every draft on bulk_publish, even if given ids.

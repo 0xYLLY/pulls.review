@@ -32,7 +32,7 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
       current.value = next
   }
 
-  async function write<T>(action: () => Promise<T>): Promise<T> {
+  async function write<T>(action: (signal: AbortSignal) => Promise<T>): Promise<T> {
     const { signal } = session.value
     if (!current.value)
       await resolve()
@@ -42,7 +42,9 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
     if (!canWrite.value)
       throw new Error(writeBlockedReason.value ?? t('gitlabReview.readOnly'))
     try {
-      return await action()
+      const result = await action(signal)
+      signal.throwIfAborted()
+      return result
     }
     catch (err) {
       if (!signal.aborted && err instanceof Diagnostic && err.name === 'writeForbidden')

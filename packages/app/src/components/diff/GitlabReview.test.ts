@@ -73,7 +73,7 @@ async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy'
   const source = createGitlabMergeRequestSource(MERGE_REQUEST_REF, settingsCredentials, {
     tokenMeta: async (_, token) => token === 'fixture'
       ? { login: 'bob', scopes: [scope] }
-      : { login: 'ada', scopes: ['read_api'] },
+      : { login: 'ada', scopes: [token === 'writable' ? 'api' : 'read_api'] },
   })
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
   if (cached) {
@@ -96,6 +96,29 @@ async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy'
   expect(reviews.threads).toHaveLength(1)
   wrapper = mount(DiffPrMeta, { props: { store }, global: { plugins: [i18n] }, attachTo: document.body })
   return { reviews, drafts, writes, failed, responses, snapshot }
+}
+
+/** Hold the first response even if the session aborts, as a late transport can. */
+function pauseResponse(path: string) {
+  const original = globalThis.fetch
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let paused = false
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const response = await original(url, init)
+    if (!paused && url === api + path) {
+      paused = true
+      await gate
+    }
+    return response
+  })
+  return async () => {
+    await flushPromises()
+    expect(paused).toBe(true)
+    return release
+  }
 }
 
 function button(label: string) {
@@ -132,15 +155,9 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
 
   it('ignores a late list from a previous token and rechecks the new permissions', async () => {
     const { reviews, drafts } = await setup()
-    const oldList = Response.json(drafts)
-    let release!: (response: Response) => void
-    const request = new Promise<Response>((resolve) => {
-      release = resolve
-    })
-    const original = globalThis.fetch
-    vi.stubGlobal('fetch', vi.fn(original).mockReturnValueOnce(request))
+    const waitForList = pauseResponse('/draft_notes?per_page=100&page=1')
     const pending = reviews.drafts!.load()
-    await flushPromises()
+    const release = await waitForList()
     drafts.length = 0
     setToken('replacement')
     expect(reviews.drafts!.available).toBe(false)
@@ -149,7 +166,7 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     expect(reviews.viewerLogin).toBe('ada')
     expect(reviews.canWrite).toBe(false)
     expect(reviews.drafts!.available).toBe(true)
-    release(oldList)
+    release()
     await pending
     expect(reviews.drafts!.notes).toEqual([])
   })
@@ -164,6 +181,45 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     expect(writes).toEqual([])
     expect(drafts.busy).toBe(false)
     expect(drafts.error).toBeUndefined()
+  })
+
+  it('never posts an immediate comment as the account that replaced its author during the revision check', async () => {
+    const { reviews, writes } = await setup()
+    const waitForRevision = pauseResponse('')
+    const pending = reviews.addComment(target, 'first viewer', 'single')
+    const release = await waitForRevision()
+    setToken('writable')
+    release()
+    await expect(pending).rejects.toThrow()
+    await flushPromises()
+    expect(writes).toEqual([])
+    expect(reviews.viewerLogin).toBe('ada')
+    expect(reviews.canWrite).toBe(true)
+  })
+
+  it('never posts a summary as another account after approval', async () => {
+    const { reviews, writes } = await setup()
+    const waitForApproval = pauseResponse('/approve')
+    const pending = reviews.submitReview('APPROVE', 'first viewer')
+    const release = await waitForApproval()
+    setToken('writable')
+    release()
+    await expect(pending).rejects.toThrow()
+    await flushPromises()
+    expect(writes).toEqual([{ method: 'POST', path: '/approve', body: { sha: position.head_sha } }])
+    expect(reviews.canWrite).toBe(true)
+  })
+
+  it('aborts draft creation when the view closes during the revision check', async () => {
+    const { reviews, writes } = await setup()
+    const waitForRevision = pauseResponse('')
+    const pending = reviews.drafts!.create(target, 'private')
+    const release = await waitForRevision()
+    storeScope.stop()
+    setToken('writable')
+    release()
+    await expect(pending).rejects.toThrow()
+    expect(writes).toEqual([])
   })
 
   it('uses initials for GitLab authors without avatars in history and summaries', async () => {

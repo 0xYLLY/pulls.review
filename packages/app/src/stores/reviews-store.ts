@@ -33,7 +33,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
 
   async function refetch() {
     const { signal } = opts.access.session.value
-    const fresh = await api.fetch()
+    const fresh = await api.fetch(signal)
     if (signal.aborted)
       return
     data.value = fresh
@@ -67,16 +67,18 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
   }
 
   /** Every mutation refetches, so the view always reflects the source. */
-  async function mutate(action: () => Promise<void>) {
+  async function mutate(action: (signal: AbortSignal) => Promise<void>) {
+    const { signal } = opts.access.session.value
     await write(action)
-    await refetch()
+    if (!signal.aborted)
+      await refetch()
   }
 
   async function addComment(target: ReviewDraftTarget, body: string, mode: 'single' | 'review') {
     const headSha = opts.getHeadSha()
     if (!headSha)
       throw new Error(t('errors.diffNotLoaded'))
-    await mutate(() => api.addComment({ target, body, mode, headSha, pendingReview: data.value.pendingReview }))
+    await mutate(signal => api.addComment({ target, body, mode, headSha, pendingReview: data.value.pendingReview }, signal))
   }
 
   async function discardPendingReview() {
@@ -92,7 +94,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
     const action = resolved ? api.resolveThread : unresolveThread
     if (!action || !threadId || thread?.resolved !== !resolved || thread.pending)
       throw new Error(t('gitlabReview.unavailable'))
-    await mutate(() => action(threadId))
+    await mutate(signal => action(threadId, signal))
   }
 
   return reactive({
@@ -111,12 +113,12 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
     setShowThreads: (value: boolean) => { showReviewComments.value = value },
     load,
     addComment,
-    reply: (rootCommentId: number, body: string) => mutate(() => api.reply(rootCommentId, body)),
-    editComment: (commentId: number, body: string) => mutate(() => api.editComment(commentId, body)),
-    deleteComment: (commentId: number) => mutate(() => api.deleteComment(commentId)),
+    reply: (rootCommentId: number, body: string) => mutate(signal => api.reply(rootCommentId, body, signal)),
+    editComment: (commentId: number, body: string) => mutate(signal => api.editComment(commentId, body, signal)),
+    deleteComment: (commentId: number) => mutate(signal => api.deleteComment(commentId, signal)),
     resolveThread: (threadId: string) => changeResolution(threadId, true),
     unresolveThread: unresolveThread && ((threadId: string) => changeResolution(threadId, false)),
-    submitReview: (verdict: ReviewVerdict, body: string) => mutate(() => api.submitReview(verdict, body, data.value.pendingReview, opts.getHeadSha())),
+    submitReview: (verdict: ReviewVerdict, body: string) => mutate(signal => api.submitReview(verdict, body, data.value.pendingReview, opts.getHeadSha(), signal)),
     discardPendingReview,
     revokeApproval: revokeApproval && (() => mutate(revokeApproval)),
   }) as DiffsStoreReviews

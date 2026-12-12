@@ -105,23 +105,23 @@ export interface ReviewsApi {
     pendingReview: boolean
     requestChanges: boolean
   }
-  fetch: () => Promise<ReviewData>
+  fetch: (signal?: AbortSignal) => Promise<ReviewData>
   /** `single` posts at once; `review` starts the viewer's pending review, or adds to `pendingReview` when given. */
-  addComment: (input: { target: ReviewDraftTarget, body: string, mode: 'single' | 'review', headSha: string, pendingReview?: { nodeId: string } }) => Promise<void>
-  reply: (rootCommentId: number, body: string) => Promise<void>
-  editComment: (commentId: number, body: string) => Promise<void>
-  deleteComment: (commentId: number) => Promise<void>
-  resolveThread: (threadId: string) => Promise<void>
+  addComment: (input: { target: ReviewDraftTarget, body: string, mode: 'single' | 'review', headSha: string, pendingReview?: { nodeId: string } }, signal?: AbortSignal) => Promise<void>
+  reply: (rootCommentId: number, body: string, signal?: AbortSignal) => Promise<void>
+  editComment: (commentId: number, body: string, signal?: AbortSignal) => Promise<void>
+  deleteComment: (commentId: number, signal?: AbortSignal) => Promise<void>
+  resolveThread: (threadId: string, signal?: AbortSignal) => Promise<void>
   /** Reopens a resolved thread, where the source can. */
-  unresolveThread?: (threadId: string) => Promise<void>
+  unresolveThread?: (threadId: string, signal?: AbortSignal) => Promise<void>
   /**
    * Submits `pendingReview` when given, else a review with no draft comments.
    * `headSha` is the head of the diff on screen; a source that can pins an approval to it.
    */
-  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }, headSha?: string) => Promise<void>
+  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }, headSha?: string, signal?: AbortSignal) => Promise<void>
   discardPendingReview: (pendingReview: { id: number }) => Promise<void>
   /** Withdraws the viewer's approval, where the source can. */
-  revokeApproval?: () => Promise<void>
+  revokeApproval?: (signal?: AbortSignal) => Promise<void>
 }
 
 /** Shared AI analyses posted alongside a diff, one per user (see plans/07). */
