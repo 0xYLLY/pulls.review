@@ -188,6 +188,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         getDiff: () => diff.value,
         getCacheKey: () => cacheKey.value,
         getAiResult: () => aiResult.value,
+        getAnalyzedHeadSha: () => analyzedHeadSha.value,
         cachedComment: () => cachedSharedComment,
         applyResult: applySharedResult,
       })
@@ -206,10 +207,13 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
    * are kept on purpose: `resolveGroups` reconciles them against the newer diff, so a
    * refresh never throws away a paid analysis.
    */
-  async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed' | 'reviewBaseline'>) {
+  async function install(key: string, entry: PrCacheEntry) {
     diff.value = entry.diff
     source.onDisplay?.(entry.diff)
     cacheKey.value = key
+    // Replace the previous anchors before yielding to analysis or rendering the new diff.
+    cachedReviewData = entry.reviews
+    void reviews?.load()
     changedSinceReviewed.value = new Set(entry.changedSinceReviewed)
     reviewBaseline.value = entry.reviewBaseline
     analyzedBy.value = { ...entry.analyzedBy, 'rule-based': await ruleBasedAdapter.analyze(entry.diff) }
@@ -262,7 +266,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       const key = await source.key()
       const cached = await cache.diffs.get(key)
       if (cached) {
-        cachedReviewData = cached.reviews
         cachedSharedComment = cached.sharedComment
         await cache.diffs.touch(key)
         await install(key, cached)
@@ -271,9 +274,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       else {
         await fetchFresh()
       }
-      // Threads and shared analyses load after (and independently of) the diff -
-      // a failure there never blocks the diff view itself.
-      void reviews?.load()
       void shared?.discover(opts.from)
       await llmReady
     }
@@ -291,7 +291,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     try {
       await fetchFresh()
       isStale.value = false
-      void reviews?.load()
       void shared?.discover()
     }
     catch (err) {

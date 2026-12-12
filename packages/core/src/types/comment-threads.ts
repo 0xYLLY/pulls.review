@@ -69,6 +69,8 @@ export const PendingReviewSchema = v.object({
 export type PendingReview = v.InferOutput<typeof PendingReviewSchema>
 
 export const ReviewDataSchema = v.object({
+  /** The diff version used to place inline discussions, when the provider pins positions. */
+  anchorRevision: v.optional(v.object({ baseSha: v.string(), startSha: v.string(), headSha: v.string() })),
   threads: v.array(CommentThreadSchema),
   summaries: v.array(ReviewSummarySchema),
   pendingReview: v.optional(PendingReviewSchema),

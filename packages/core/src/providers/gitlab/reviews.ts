@@ -1,3 +1,4 @@
+import type { DiffsPayload } from '../../types/diff'
 import type { ReviewsApi } from '../../types/source'
 import type { MergeRequestRef } from './api'
 import type { GitlabClient } from './client'
@@ -18,19 +19,34 @@ import { asWrite } from './writes'
  * `versionAt` returns the diff version whose head is the given sha, and throws when
  * the merge request has moved past it.
  */
-export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string, signal?: AbortSignal) => Promise<DiffVersion>): ReviewsApi {
+export function createGitlabReviewsApi(
+  client: GitlabClient,
+  mr: MergeRequestRef,
+  versionAt: (headSha: string, signal?: AbortSignal) => Promise<DiffVersion>,
+  getDisplayed: () => DiffsPayload | undefined,
+): ReviewsApi {
   /** The contract replies by root comment id; GitLab replies to the discussion holding it. */
   let discussionIds = new Map<number, string>()
 
   async function fetch(signal?: AbortSignal) {
-    const [discussions, approvals, { diff_refs, sha }] = await Promise.all([
+    const displayed = getDisplayed()
+    const [discussions, approvals, remote] = await Promise.all([
       fetchDiscussions(client, mr, signal),
       fetchApprovals(client, mr, signal),
-      fetchMergeRequest(client, mr, signal),
+      displayed ? undefined : fetchMergeRequest(client, mr, signal),
     ])
     signal?.throwIfAborted()
-    const data = normalizeReviewData({ discussions, approvals, headSha: diff_refs?.head_sha ?? sha ?? '', url: mergeRequestUrl(client.host, mr) })
-    discussionIds = new Map(data.threads.map(thread => [thread.rootId, thread.threadId!]))
+    // A legacy displayed diff can lack refs. Never fill those gaps from a newer MR.
+    const data = normalizeReviewData({
+      discussions,
+      approvals,
+      headSha: displayed?.head?.sha ?? remote?.diff_refs?.head_sha ?? remote?.sha ?? '',
+      baseSha: displayed?.base?.sha ?? remote?.diff_refs?.base_sha ?? '',
+      startSha: displayed?.startSha ?? remote?.diff_refs?.start_sha ?? '',
+      url: mergeRequestUrl(client.host, mr),
+    })
+    if (displayed === getDisplayed())
+      discussionIds = new Map(data.threads.map(thread => [thread.rootId, thread.threadId!]))
     return data
   }
 

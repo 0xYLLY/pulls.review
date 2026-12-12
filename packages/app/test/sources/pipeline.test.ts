@@ -166,6 +166,27 @@ describe('a GitLab merge request, from API to view', () => {
     })
   })
 
+  it('cannot install, cache or approve a diff when a push changes the head during the file listing', async () => {
+    const moving: Record<string, unknown> = structuredClone(responses)
+    const calls = stubApi(moving)
+    const request = globalThis.fetch
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      const response = await request(url, init)
+      if (url.startsWith(`${MERGE_REQUEST_API}/diffs?`)) {
+        const sha = 'e'.repeat(40)
+        Object.assign(moving[MERGE_REQUEST_API] as object, { sha, diff_refs: { ...MERGE_REQUEST_SHAS, head_sha: sha } })
+      }
+      return response
+    })
+
+    const store = await loadStore(calls)
+    expect(store.error).toMatchObject({ name: 'diffOutdated' })
+    expect(store.diff).toBeUndefined()
+    expect(await cache.diffs.get('gitlab:gitlab.com/acme/platform/web!42')).toBeUndefined()
+    await expect(store.reviews!.submitReview('APPROVE', '')).rejects.toMatchObject({ name: 'approvalNeedsHead' })
+    expect(calls.some(call => call.method === 'POST')).toBe(false)
+  })
+
   it('approves the head the reviewer is looking at, not whatever was pushed since', async () => {
     const calls = stubApi(responses)
     const store = await loadStore(calls)

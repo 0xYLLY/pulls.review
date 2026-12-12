@@ -70,7 +70,7 @@ GitLab has no review object. The `ReviewsApi` contract maps like this:
 
 | Contract               | GitLab                                                              |
 | ---------------------- | ------------------------------------------------------------------- |
-| `fetch`                | discussions, approvals and the merge request (for its head sha)     |
+| `fetch`                | discussions and approvals, plus MR refs without a displayed diff    |
 | thread                 | a discussion whose first note has a diff position                   |
 | summary                | each approval, and each comment on the merge request as a whole     |
 | `addComment`           | `POST discussions` with a position                                  |
@@ -109,10 +109,10 @@ An approval is pinned the same way: it carries the head `sha` on screen, and
 GitLab's 409 for a moved head becomes `diffOutdated` rather than approving
 commits the reviewer never saw.
 
-Reading back, a thread whose position is pinned to an older head is
-`outdated`. GitLab itself moves a position forward while its line survives new
-commits. A comment on a whole file or an image has no line and is treated as
-outdated too.
+GitLab can move a discussion forward while the reviewer still sees a cached
+diff. Inline positions must match the displayed base, start and head commits.
+The cache keeps discussions from other or unknown revisions as `outdated`
+history without line numbers. Whole-file and image comments also have no line.
 
 ## Sharing
 

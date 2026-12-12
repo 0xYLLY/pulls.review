@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StoredTokenMeta } from '../../composables/useTokenMeta'
 import { GITLAB_COM } from '@pulls.review/core/gitlab'
-import { GITLAB_HOST } from '../../gitlab-host'
+import { GITLAB_HOST, gitlabAvatarUrl } from '../../gitlab-host'
 import TokenSettings from './TokenSettings.vue'
 
 defineProps<{
@@ -26,7 +26,7 @@ defineEmits<{
     placeholder="glpat-…"
     :no-scopes="$t('settings.gitlabToken.noScopes')"
     :token-set="tokenSet"
-    :meta="meta"
+    :meta="meta && { ...meta, avatarUrl: gitlabAvatarUrl(meta.avatarUrl) ?? '' }"
     :busy="busy"
     :error="error"
     @save="$emit('save', $event)"

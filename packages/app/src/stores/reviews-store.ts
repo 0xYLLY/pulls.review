@@ -26,15 +26,18 @@ export interface ReviewsStoreOptions {
 export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): DiffsStoreReviews {
   const { write } = opts.access
 
-  const data = ref<ReviewData>({ threads: [], summaries: [], pendingReview: undefined })
+  const empty: ReviewData = { threads: [], summaries: [], pendingReview: undefined }
+  const data = ref<ReviewData>(empty)
+  let generation = 0
   const isLoading = ref(false)
   const pendingCommentCount = computed(() =>
     data.value.threads.reduce((count, thread) => count + thread.comments.filter(comment => comment.pending).length, 0))
 
   async function refetch() {
+    const request = generation
     const { signal } = opts.access.session.value
     const fresh = await api.fetch(signal)
-    if (signal.aborted)
+    if (signal.aborted || request !== generation)
       return
     data.value = fresh
     const key = opts.getCacheKey()
@@ -45,14 +48,14 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
   const drafts = api.drafts && createReviewDraftsStore(api.drafts, opts, refetch)
 
   async function load() {
+    const request = ++generation
     const { signal } = opts.access.session.value
     const cached = opts.cachedData?.()
-    if (cached)
-      data.value = cached
+    data.value = cached ?? empty
     isLoading.value = !cached
     try {
       await opts.access.resolve()
-      if (signal.aborted)
+      if (signal.aborted || request !== generation)
         return
       await Promise.all([refetch(), drafts?.load()])
     }
@@ -61,7 +64,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
       // anonymous fetch); a cached snapshot, when present, stays on screen.
     }
     finally {
-      if (!signal.aborted)
+      if (!signal.aborted && request === generation)
         isLoading.value = false
     }
   }

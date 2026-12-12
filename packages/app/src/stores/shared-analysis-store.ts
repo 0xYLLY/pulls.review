@@ -14,6 +14,7 @@ export interface SharedAnalysisStoreOptions {
   getDiff: () => DiffsPayload | undefined
   getCacheKey: () => string | undefined
   getAiResult: () => GroupedResult | undefined
+  getAnalyzedHeadSha: () => string | undefined
   /** The viewer's own comment remembered on the PR cache entry, if any. */
   cachedComment: () => PrCacheEntry['sharedComment']
   /** Installs a loaded shared result (with `sharedBy` set) into the diff store and cache. */
@@ -138,6 +139,8 @@ export function createSharedAnalysisStore(api: SharingApi, opts: SharedAnalysisS
     const result = opts.getAiResult()
     if (!diff || !result || result.sharedBy)
       return
+    // Capture the result and its original revision together, before resolving write access.
+    const headSha = opts.getAnalyzedHeadSha() ?? diff.head?.sha ?? ''
     const { signal } = access.session.value
     isSharing.value = true
     error.value = undefined
@@ -146,7 +149,7 @@ export function createSharedAnalysisStore(api: SharingApi, opts: SharedAnalysisS
         const login = access.viewerLogin.value
         if (!login)
           throw new Error(t('errors.noViewer', { provider: access.provider }))
-        const saved = await api.upsert(login, { headSha: diff.head?.sha ?? '', result }, ownComment.value, signal)
+        const saved = await api.upsert(login, { headSha, result }, ownComment.value, signal)
         return { ...saved, login }
       })
       if (signal.aborted || comment.login !== access.viewerLogin.value)

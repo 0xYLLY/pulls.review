@@ -129,6 +129,21 @@ describe('gitlab reviews', () => {
     expect(threads).toMatchObject([{ rootId: 5, threadId: 'd1', path: 'a.ts', side: 'additions', line: 2, outdated: false }])
   })
 
+  it.each(['base', 'startSha', 'head'] as const)('checks discussion positions against the displayed %s', async (field) => {
+    stubGitlab(reviewRoutes)
+    const source = createGitlabMergeRequestSource(ref, credentials)
+    const displayed = await source.fetch()
+    if (field === 'startSha')
+      displayed.startSha = 'other'
+    else
+      displayed[field]!.sha = 'other'
+    source.onDisplay!(displayed)
+
+    const { threads } = await source.reviews.fetch()
+    expect(threads[0]).toMatchObject({ rootId: 5, outdated: true })
+    expect(threads[0]!.line).toBeUndefined()
+  })
+
   it('fetches the requested version for a standalone comment without a displayed diff', async () => {
     const calls = stubGitlab({ ...reviewRoutes, [`POST ${API}/discussions`]: () => ({}) })
     const { reviews } = createGitlabMergeRequestSource(ref, credentials)

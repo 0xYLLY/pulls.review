@@ -1,4 +1,5 @@
 import { createCacheRepositories } from '@pulls.review/core/cache'
+import { parseSharedAnalysisComment } from '@pulls.review/core/github'
 import { createGitlabMergeRequestSource } from '@pulls.review/core/gitlab'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createStorage } from 'unstorage'
@@ -15,6 +16,7 @@ import ReviewSummaries from './ReviewSummaries.vue'
 
 const target = { path: 'src/upload.ts', side: 'additions', line: 2 } as const
 const position = { position_type: 'text', ...MERGE_REQUEST_SHAS, new_path: target.path, old_path: target.path, new_line: 2 }
+const discussionsPath = '/discussions?per_page=100&page=1'
 let wrapper: ReturnType<typeof mount> | undefined
 
 let storeScope: ReturnType<typeof effectScope>
@@ -33,7 +35,7 @@ afterEach(() => {
 
 async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy' | 'current') {
   const responses = structuredClone(MERGE_REQUEST_RESPONSES)
-  const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean, author: { avatar_url: string | null } }[] }[])[1]!
+  const discussion = (responses[api + discussionsPath] as { notes: { resolved: boolean, author: { avatar_url: string | null } }[] }[])[1]!
   for (const note of discussion.notes) {
     note.resolved = true
     note.author.avatar_url = null
@@ -100,6 +102,12 @@ async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy'
 
 const recentNotes = '/notes?order_by=updated_at&sort=desc&per_page=100'
 
+function advanceHead(responses: typeof MERGE_REQUEST_RESPONSES) {
+  const head = 'e'.repeat(40)
+  Object.assign(responses[api] as object, { sha: head, diff_refs: { ...MERGE_REQUEST_SHAS, head_sha: head } })
+  return head
+}
+
 async function setupSharing() {
   const state = await setup()
   await state.cache.diffs.setAnalyzedResult(state.key, 'llm', {
@@ -153,6 +161,52 @@ async function select(index: number) {
 }
 
 describe('merge request reviews from GitLab REST to the diff header', () => {
+  it('keeps a newer discussion in history until the cached diff catches up', async () => {
+    const { store, reviews, responses, cache, key } = await setup()
+    const head = advanceHead(responses)
+    const discussions = responses[api + discussionsPath] as { notes: { position: typeof position }[] }[]
+    discussions[1]!.notes[0]!.position.head_sha = head
+
+    await store.load()
+    await flushPromises()
+    expect(store.isStale).toBe(true)
+    expect(store.diff?.head?.sha).toBe(position.head_sha)
+    expect(reviews.threads[0]).toMatchObject({ rootId: 2, outdated: true })
+    expect(reviews.threads[0]!.line).toBeUndefined()
+    expect((await cache.diffs.get(key))?.reviews?.threads[0]?.line).toBeUndefined()
+
+    const delayed = pauseResponse(discussionsPath)
+    await store.refresh()
+    const release = await delayed()
+    expect(store.diff?.head?.sha).toBe(head)
+    expect(reviews.threads[0]!.line).toBeUndefined()
+    release()
+    await flushPromises()
+    expect(reviews.threads[0]).toMatchObject({ line: 2, outdated: false })
+  })
+
+  it('discards a late discussion response after refresh even when the new request fails', async () => {
+    const { store, reviews, responses, failed, cache, key } = await setup()
+    const delayed = pauseResponse(discussionsPath)
+    await store.load()
+    const release = await delayed()
+    expect(reviews.threads[0]).toMatchObject({ line: 2, outdated: false })
+
+    const head = advanceHead(responses)
+    failed.set(discussionsPath, 403)
+    await store.refresh()
+    expect(store.diff?.head?.sha).toBe(head)
+    expect(reviews.threads[0]).toMatchObject({ rootId: 2, outdated: true })
+    expect(reviews.threads[0]!.line).toBeUndefined()
+    release()
+    await flushPromises()
+    expect(reviews.threads[0]!.line).toBeUndefined()
+    expect((await cache.diffs.get(key))?.reviews?.threads[0]?.line).toBeUndefined()
+    await store.load()
+    await flushPromises()
+    expect(reviews.threads[0]!.line).toBeUndefined()
+  })
+
   it('clears the private preview and write access immediately on sign-out', async () => {
     const { reviews, writes } = await setup()
     await click('Private drafts (3)')
@@ -249,6 +303,19 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     release()
     await expect(pending).rejects.toThrow()
     expect(writes).toEqual([])
+  })
+
+  it('shares the analyzed commit in both the note and payload after a refresh', async () => {
+    const { store, shared, responses, writes } = await setupSharing()
+    const head = advanceHead(responses)
+    await store.refresh()
+    await flushPromises()
+    expect(store.diff?.head?.sha).toBe(head)
+    expect(store.analysisStale).toBe(true)
+    await shared.share()
+    const { body } = writes[0]!.body as { body: string }
+    expect(body).toContain(`head ${position.head_sha.slice(0, 7)}`)
+    expect(parseSharedAnalysisComment(body)?.headSha).toBe(position.head_sha)
   })
 
   it('shares as a new viewer without updating the previous viewer’s note', async () => {

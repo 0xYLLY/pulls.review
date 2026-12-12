@@ -18,6 +18,8 @@ export function normalizeReviewData(input: {
   discussions: GitlabDiscussionJson[]
   approvals: GitlabApprovalsJson
   headSha: string
+  baseSha?: string
+  startSha?: string
   /** The merge request's page, which a note's permalink hangs off. */
   url: string
 }): ReviewData {
@@ -41,7 +43,7 @@ export function normalizeReviewData(input: {
       const resolvable = notes.filter(note => note.resolvable)
       threads.push({
         rootId: root.id,
-        ...fromGitlabPosition(root.position, input.headSha),
+        ...fromGitlabPosition(root.position, input.headSha, input),
         resolved: resolvable.length ? resolvable.every(note => note.resolved) : undefined,
         threadId: discussion.id,
         pending: false,
@@ -67,5 +69,7 @@ export function normalizeReviewData(input: {
     submittedAt: approved_at,
   }))
 
-  return { threads, summaries: [...approvals, ...comments], pendingReview: undefined }
+  const { baseSha, startSha, headSha } = input
+  const anchorRevision = baseSha && startSha && headSha ? { baseSha, startSha, headSha } : undefined
+  return { anchorRevision, threads, summaries: [...approvals, ...comments], pendingReview: undefined }
 }

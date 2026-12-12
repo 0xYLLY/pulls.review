@@ -93,6 +93,35 @@ describe('diff cache', () => {
     expect(back!.lastViewedAt).toBeGreaterThan(1000)
   })
 
+  it('keeps GitLab history without stale range anchors across legacy reads, retargets and late writes', async () => {
+    const { cache } = cacheWith()
+    const entry = makeEntry('a', 'head', 1000)
+    const diff: PrCacheEntry['diff'] = {
+      ...entry.diff,
+      ref: { kind: 'gitlab-mr', host: 'gitlab.com', project: 'group/project', iid: '1' },
+      head: { sha: 'head', ref: 'feature' },
+      base: { sha: 'base', ref: 'main' },
+      startSha: 'start',
+    }
+    const reviews = {
+      threads: [{ rootId: 1, path: 'a.ts', side: 'additions' as const, line: 3, startLine: 1, startSide: 'deletions' as const, outdated: false, pending: false, comments: [] }],
+      summaries: [],
+    }
+    const history = { rootId: 1, path: 'a.ts', side: 'additions', outdated: true, pending: false, comments: [] }
+    await cache.put({ ...entry, diff, reviews })
+    expect((await cache.get('a'))?.reviews?.threads).toEqual([history])
+
+    const pinned = { ...reviews, anchorRevision: { headSha: 'head', baseSha: 'base', startSha: 'start' } }
+    await cache.setReviewData('a', pinned)
+    expect((await cache.get('a'))?.reviews?.threads).toEqual(reviews.threads)
+    const next = await cache.putDiff('a', { ...diff, startSha: 'retargeted' }, 'head')
+    expect(next.reviews?.threads).toEqual([history])
+    const current = { ...pinned, anchorRevision: { ...pinned.anchorRevision, startSha: 'retargeted' }, threads: [] }
+    await cache.setReviewData('a', current)
+    await cache.setReviewData('a', pinned)
+    expect((await cache.get('a'))?.reviews).toEqual(current)
+  })
+
   it('putDiff flags a reviewed file whose sha changed, and keeps the flag until it is cleared', async () => {
     const { cache, marks } = cacheWith()
     const entry = makeEntry('a', 'sha-1', 1000)

@@ -135,15 +135,16 @@ export interface ThreadAnchor {
 }
 
 /**
- * GitLab moves a position along with new commits while its line survives them, so
- * one still pinned to an older head is outdated. A comment on a whole file or an
- * image has no line and is treated the same way.
+ * GitLab can move a position forward while the viewer still has an older diff.
+ * Only show lines on the matching revision. Whole-file and image comments have no line.
  */
-export function fromGitlabPosition(position: GitlabPositionJson, headSha: string): ThreadAnchor {
+export function fromGitlabPosition(position: GitlabPositionJson, headSha: string, refs?: { baseSha?: string, startSha?: string }): ThreadAnchor {
   const side = sideOf(position)
   const line = position.new_line ?? position.old_line ?? undefined
   const anchor = { path: position.new_path, side }
-  if (position.head_sha !== headSha || line === undefined)
+  if (!headSha || position.head_sha !== headSha || line === undefined
+    || (refs?.baseSha !== undefined && (!refs.baseSha || position.base_sha !== refs.baseSha))
+    || (refs?.startSha !== undefined && (!refs.startSha || position.start_sha !== refs.startSha)))
     return { ...anchor, outdated: true }
   const start = position.line_range?.start
   const startLine = start ? start.new_line ?? start.old_line ?? undefined : undefined

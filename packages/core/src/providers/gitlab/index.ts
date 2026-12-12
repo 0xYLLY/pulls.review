@@ -35,12 +35,22 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
   let latest: DiffsPayload | undefined
 
   async function fetch(): Promise<DiffsPayload> {
-    const [details, diffs, commits, rawDiff] = await Promise.all([
-      fetchMergeRequest(client, mr),
+    // These endpoints follow the moving MR. Bracket all pages with revision reads
+    // so a push or retarget cannot label older patches with a newer approval SHA.
+    const details = await fetchMergeRequest(client, mr)
+    const [diffs, commits, rawDiff] = await Promise.all([
       fetchMergeRequestDiffs(client, mr),
       fetchMergeRequestCommits(client, mr),
       fetchRawDiff(client, mr),
     ])
+    const current = await fetchMergeRequest(client, mr)
+    const before = details.diff_refs
+    const after = current.diff_refs
+    if (details.sha !== current.sha || (before && details.sha && before.head_sha !== details.sha)
+      || before?.head_sha !== after?.head_sha || before?.base_sha !== after?.base_sha
+      || before?.start_sha !== after?.start_sha) {
+      throw diagnostics.diffOutdated()
+    }
     latest = await normalizeMergeRequest(host, mr, details, diffs, commits, rawDiff)
     return latest
   }
@@ -81,7 +91,7 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
       const meta = token ? await tokenMeta(host, token) : undefined
       return meta && { login: meta.login, canWrite: scopesAllowWrite(meta.scopes) }
     },
-    reviews: createGitlabReviewsApi(client, mr, versionAt),
+    reviews: createGitlabReviewsApi(client, mr, versionAt, () => displayed),
     sharing: createGitlabSharingApi(client, mr, siteOrigin),
     auth: 'gitlab-token',
   }
