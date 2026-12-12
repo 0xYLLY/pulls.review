@@ -71,6 +71,7 @@ const progressModalOpen = ref(false)
       v-if="reviews"
       v-model:open="reviewModalOpen"
       :reviews="reviews"
+      :auth="store.auth"
       :author-login="store.diff?.author?.name"
       :document="document"
     />

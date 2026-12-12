@@ -5,6 +5,7 @@ import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.v
 import { nativeLocaleName } from '@pulls.review/core/locales'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { reviewKey } from '../../host-name'
 import GithubAvatar from '../GithubAvatar.vue'
 
 const props = defineProps<{
@@ -40,7 +41,7 @@ function candidateTitle(candidate: SharedAnalysisCandidate): string | undefined 
   >
     <span class="i-ph-sparkle-duotone shrink-0 op-fade" aria-hidden="true" />
     <template v-if="shared.candidates.length">
-      <span>{{ $t(replacesLocal ? 'share.loadReplaces' : 'share.available') }}</span>
+      <span>{{ $t(replacesLocal ? 'share.loadReplaces' : reviewKey(store.auth, 'share.available')) }}</span>
       <ActionButton
         v-for="candidate in shared.candidates"
         :key="candidate.login"

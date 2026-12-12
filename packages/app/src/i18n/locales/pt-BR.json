@@ -480,6 +480,37 @@
     "cannotPublish": "Confira o rascunho no GitLab. Ele não pode ser publicado neste diff.",
     "loadDraftsFailed": "Não foi possível carregar os rascunhos. Verifique o acesso e o suporte do servidor.",
     "refreshFailed": "Atualize para ver as discussões mais recentes.",
-    "partial": "Interrompido após {done} de {total}. Confira os rascunhos e atualize o diff antes de tentar novamente."
+    "partial": "Interrompido após {done} de {total}. Confira os rascunhos e atualize o diff antes de tentar novamente.",
+    "pr": {
+      "loading": "Carregando merge request…",
+      "loadFailed": "Não foi possível carregar este merge request",
+      "newCommits": "Este merge request tem novos commits desde que foi armazenado em cache."
+    },
+    "pulls": {
+      "search": "Filtrar merge requests",
+      "loading": "Carregando merge requests…",
+      "loadFailed": "Não foi possível carregar os merge requests",
+      "noMatches": "Nenhum merge request corresponde à sua busca",
+      "empty": "Não há merge requests abertos",
+      "searchingAll": "Buscando em todos os {n} merge requests abertos…"
+    },
+    "share": {
+      "tooltip": "Publica esta análise como comentário no merge request para que outros possam carregá-la",
+      "willUpdate": "Seu {comment} existente neste merge request será atualizado como {user} com seu token do {provider}.",
+      "willPost": "Um comentário será publicado neste merge request como {user} com seu token do {provider}.",
+      "anyoneCanLoad": "Qualquer pessoa que veja o merge request pode carregar a análise compartilhada.",
+      "available": "Análises de IA compartilhadas deste merge request disponíveis:",
+      "notShared": "{login} não compartilhou uma análise deste merge request."
+    },
+    "chat": {
+      "title": "Perguntar sobre este MR",
+      "placeholder": "Pergunte sobre este MR…"
+    },
+    "errors": {
+      "tokenRequired": "É necessário um token do {provider} para escrever neste merge request."
+    },
+    "review": {
+      "ownPrCommentOnly": "Você não pode aprovar seu próprio merge request aqui."
+    }
   }
 }

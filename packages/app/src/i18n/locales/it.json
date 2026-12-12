@@ -480,6 +480,37 @@
     "cannotPublish": "Controlla la bozza in GitLab. Non può essere pubblicata su questo diff.",
     "loadDraftsFailed": "Impossibile caricare le bozze. Verifica l’accesso e il supporto del server.",
     "refreshFailed": "Aggiorna per vedere le ultime discussioni.",
-    "partial": "Operazione interrotta dopo {done} di {total}. Controlla le bozze e aggiorna il diff prima di riprovare."
+    "partial": "Operazione interrotta dopo {done} di {total}. Controlla le bozze e aggiorna il diff prima di riprovare.",
+    "pr": {
+      "loading": "Caricamento della merge request…",
+      "loadFailed": "Impossibile caricare questa merge request",
+      "newCommits": "Questa merge request ha nuovi commit da quando è stata memorizzata in cache."
+    },
+    "pulls": {
+      "search": "Filtra le merge request",
+      "loading": "Caricamento delle merge request…",
+      "loadFailed": "Impossibile caricare le merge request",
+      "noMatches": "Nessuna merge request corrisponde alla ricerca",
+      "empty": "Non ci sono merge request aperte",
+      "searchingAll": "Ricerca tra tutte le {n} merge request aperte…"
+    },
+    "share": {
+      "tooltip": "Pubblica questa analisi come commento nella merge request così che altri possano caricarla",
+      "willUpdate": "Il tuo {comment} esistente in questa merge request sarà aggiornato come {user} con il tuo token {provider}.",
+      "willPost": "Un commento sarà pubblicato in questa merge request come {user} con il tuo token {provider}.",
+      "anyoneCanLoad": "Chiunque veda la merge request può caricare l'analisi condivisa.",
+      "available": "Analisi IA condivise disponibili per questa merge request:",
+      "notShared": "{login} non ha condiviso un'analisi di questa merge request."
+    },
+    "chat": {
+      "title": "Chiedi su questa MR",
+      "placeholder": "Chiedi su questa MR…"
+    },
+    "errors": {
+      "tokenRequired": "Serve un token {provider} per scrivere in questa merge request."
+    },
+    "review": {
+      "ownPrCommentOnly": "Qui non puoi approvare la tua merge request."
+    }
   }
 }

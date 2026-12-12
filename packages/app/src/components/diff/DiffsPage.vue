@@ -12,6 +12,7 @@ import { useElementBounding, useElementSize, useEventListener } from '@vueuse/co
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
+import { reviewKey } from '../../host-name'
 import { autoRefresh } from '../../state/auto-refresh'
 import { CHAT_PANEL_DOCK_MIN_WIDTH } from '../../state/chat-panel'
 import { GROUP_SIDEBAR_MAX_RATIO, GROUP_SIDEBAR_MIN_WIDTH, groupSidebarWidth, isWide, showGroupSidebar } from '../../state/group-nav'
@@ -373,7 +374,7 @@ function refreshFromBanner() {
             </section>
             <slot name="stale" :refresh="() => store?.refresh()">
               <div v-if="isStale" class="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber:20 rounded-lg bg-amber:10 bg-raised px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-                <span>{{ $t('pr.newCommits') }}</span>
+                <span>{{ $t(reviewKey(store?.auth, 'pr.newCommits')) }}</span>
                 <div class="flex items-center gap-3">
                   <FormCheckbox v-model="autoRefreshNextTime" :label="$t('pr.autoRefreshNextTime')" />
                   <ActionButton size="sm" @click="refreshFromBanner">

@@ -480,6 +480,37 @@
     "cannotPublish": "此草稿无法发布到当前差异。请在 GitLab 中查看。",
     "loadDraftsFailed": "无法加载草稿。请检查访问权限及服务器支持情况。",
     "refreshFailed": "刷新以查看最新讨论。",
-    "partial": "完成 {done}/{total} 后停止。请检查草稿并刷新差异后重试。"
+    "partial": "完成 {done}/{total} 后停止。请检查草稿并刷新差异后重试。",
+    "pr": {
+      "loading": "正在加载合并请求…",
+      "loadFailed": "无法加载此合并请求",
+      "newCommits": "自缓存以来，此合并请求有新的提交。"
+    },
+    "pulls": {
+      "search": "筛选合并请求",
+      "loading": "正在加载合并请求…",
+      "loadFailed": "无法加载合并请求",
+      "noMatches": "没有符合搜索条件的合并请求",
+      "empty": "没有开放的合并请求",
+      "searchingAll": "正在搜索全部 {n} 个开放的合并请求…"
+    },
+    "share": {
+      "tooltip": "将此分析作为评论发布到合并请求，供他人加载",
+      "willUpdate": "将使用你的 {provider} token，以 {user} 的身份更新你在此合并请求上已有的 {comment}。",
+      "willPost": "将使用你的 {provider} token，以 {user} 的身份在此合并请求上发布一条评论。",
+      "anyoneCanLoad": "任何查看此合并请求的人都可以加载分享的分析。",
+      "available": "此合并请求有可用的 AI 分析分享：",
+      "notShared": "{login} 尚未分享此合并请求的分析。"
+    },
+    "chat": {
+      "title": "询问此 MR",
+      "placeholder": "询问此 MR…"
+    },
+    "errors": {
+      "tokenRequired": "写入此合并请求需要 {provider} token。"
+    },
+    "review": {
+      "ownPrCommentOnly": "此处无法批准自己的合并请求。"
+    }
   }
 }

@@ -480,6 +480,37 @@
     "cannotPublish": "Periksa draf di GitLab. Draf tidak dapat diterbitkan pada diff ini.",
     "loadDraftsFailed": "Draf gagal dimuat. Periksa akses dan dukungan server.",
     "refreshFailed": "Muat ulang untuk melihat diskusi terbaru.",
-    "partial": "Berhenti setelah {done} dari {total}. Periksa draf dan muat ulang diff sebelum mencoba lagi."
+    "partial": "Berhenti setelah {done} dari {total}. Periksa draf dan muat ulang diff sebelum mencoba lagi.",
+    "pr": {
+      "loading": "Memuat merge request…",
+      "loadFailed": "Merge request ini tidak dapat dimuat",
+      "newCommits": "Merge request ini memiliki commit baru sejak disimpan di cache."
+    },
+    "pulls": {
+      "search": "Filter merge request",
+      "loading": "Memuat merge request…",
+      "loadFailed": "Tidak dapat memuat merge request",
+      "noMatches": "Tidak ada merge request yang cocok dengan pencarian Anda",
+      "empty": "Tidak ada merge request yang terbuka",
+      "searchingAll": "Mencari di semua {n} merge request terbuka…"
+    },
+    "share": {
+      "tooltip": "Kirim analisis ini sebagai komentar di merge request agar orang lain dapat memuatnya",
+      "willUpdate": "{comment} Anda yang sudah ada di merge request ini akan diperbarui sebagai {user} dengan token {provider} Anda.",
+      "willPost": "Komentar akan dikirim ke merge request ini sebagai {user} dengan token {provider} Anda.",
+      "anyoneCanLoad": "Siapa pun yang melihat merge request dapat memuat analisis yang dibagikan.",
+      "available": "Analisis AI yang dibagikan untuk merge request ini tersedia:",
+      "notShared": "{login} belum membagikan analisis merge request ini."
+    },
+    "chat": {
+      "title": "Tanya tentang MR ini",
+      "placeholder": "Tanya tentang MR ini…"
+    },
+    "errors": {
+      "tokenRequired": "Token {provider} diperlukan untuk menulis ke merge request ini."
+    },
+    "review": {
+      "ownPrCommentOnly": "Anda tidak dapat menyetujui merge request sendiri di sini."
+    }
   }
 }

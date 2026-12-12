@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { ReviewVerdict } from '@pulls.review/core/types'
+import type { DiffSource, ReviewVerdict } from '@pulls.review/core/types'
 import type { DiffsStoreReviews } from '../../stores/types'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import ActionToggleGroup from '@antfu/design/components/Action/ActionToggleGroup.vue'
 import FormTextarea from '@antfu/design/components/Form/FormTextarea.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { reviewKey } from '../../host-name'
 import AppModal from '../AppModal.vue'
 
 const props = defineProps<{
   open: boolean
   reviews: DiffsStoreReviews
+  auth?: DiffSource['auth']
   authorLogin?: string
   document?: Document | ShadowRoot
 }>()
@@ -119,7 +121,7 @@ async function run(action: () => Promise<void>) {
         </ActionButton>
       </div>
       <p v-if="isOwnPr" class="text-xs color-muted">
-        {{ $t('review.ownPrCommentOnly') }}
+        {{ $t(reviewKey(auth, 'review.ownPrCommentOnly')) }}
       </p>
     </div>
   </AppModal>

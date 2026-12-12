@@ -9,6 +9,7 @@ import { useAppContext } from '../app-context'
 import DiffsPage from '../components/diff/DiffsPage.vue'
 import { useCommitView } from '../composables/useCommitView'
 import { useDocumentTitle } from '../composables/useDocumentTitle'
+import { reviewKey } from '../host-name'
 import { parentForRef } from '../source-routes'
 import { commitSourceForRef, createSourceForRef } from '../sources'
 import { createDiffsStore } from '../stores/diffs-store'
@@ -48,12 +49,12 @@ onMounted(() => parent.load())
       :commit-nav="commitNav"
     >
       <template #loading>
-        <FeedbackLoading :text="$t('pr.loading')" />
+        <FeedbackLoading :text="$t(reviewKey(store.auth, 'pr.loading'))" />
       </template>
       <template #error="{ error: err, retry }">
         <FeedbackEmptyState
           icon="i-ph:warning-duotone"
-          :title="$t('pr.loadFailed')"
+          :title="$t(reviewKey(store.auth, 'pr.loadFailed'))"
         >
           <template #hint>
             {{ err.message }}

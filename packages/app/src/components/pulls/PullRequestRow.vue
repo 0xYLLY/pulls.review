@@ -5,6 +5,7 @@ import { labelStyle } from '@antfu/design/utils/color'
 import { pullRequestRef } from '@pulls.review/core/types'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { requestLabel } from '../../host-name'
 import { formatTimeAgo } from '../../i18n/time-ago'
 import { routeForRef } from '../../source-routes'
 import { isDark } from '../../state/dark'
@@ -74,7 +75,7 @@ const REVIEW_ICON: Record<ReviewDecision, string> = {
       </div>
 
       <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs op-fade">
-        <span>#{{ pr.number }}</span>
+        <span>{{ requestLabel(repository, pr.number) }}</span>
         <i18n-t keypath="pulls.openedBy" tag="span" scope="global">
           <template #time>
             <time :datetime="pr.createdAt" :title="new Date(pr.createdAt).toLocaleString(locale)">{{ openedAgo }}</time>

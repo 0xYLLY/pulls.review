@@ -4,6 +4,7 @@ import type { DiffsStoreShared, SharedAnalysisCandidate } from './types'
 import type { WriteAccess } from './write-access'
 import { ACTIONS_BOT_LOGIN } from '@pulls.review/core/github'
 import { reactive, ref } from 'vue'
+import { reviewKey } from '../host-name'
 import { t } from '../i18n'
 import { localizeError } from '../i18n/core-messages'
 
@@ -84,7 +85,7 @@ export function createSharedAnalysisStore(api: SharingApi, opts: SharedAnalysisS
       return
     }
     if (from)
-      notice.value = t('share.notShared', { login: from })
+      notice.value = t(reviewKey(access.auth, 'share.notShared'), { login: from })
     if (!current)
       candidates.value = found.map(toCandidate)
   }

@@ -480,6 +480,37 @@
     "cannotPublish": "此草稿無法發布至目前的差異。請在 GitLab 中查看。",
     "loadDraftsFailed": "無法載入草稿。請檢查存取權限與伺服器支援情況。",
     "refreshFailed": "重新整理以查看最新討論。",
-    "partial": "完成 {done}/{total} 後停止。請檢查草稿並重新整理差異後再試一次。"
+    "partial": "完成 {done}/{total} 後停止。請檢查草稿並重新整理差異後再試一次。",
+    "pr": {
+      "loading": "正在載入合併請求…",
+      "loadFailed": "無法載入此合併請求",
+      "newCommits": "自快取以來，此合併請求有新的提交。"
+    },
+    "pulls": {
+      "search": "篩選合併請求",
+      "loading": "正在載入合併請求…",
+      "loadFailed": "無法載入合併請求",
+      "noMatches": "沒有符合搜尋條件的合併請求",
+      "empty": "沒有開放的合併請求",
+      "searchingAll": "正在搜尋全部 {n} 個開放的合併請求…"
+    },
+    "share": {
+      "tooltip": "將此分析以留言形式發布到合併請求，供他人載入",
+      "willUpdate": "將使用你的 {provider} token，以 {user} 的身分更新你在此合併請求上既有的 {comment}。",
+      "willPost": "將使用你的 {provider} token，以 {user} 的身分在此合併請求上發布一則留言。",
+      "anyoneCanLoad": "任何檢視此合併請求的人都可以載入分享的分析。",
+      "available": "此合併請求有可用的 AI 分析分享：",
+      "notShared": "{login} 尚未分享此合併請求的分析。"
+    },
+    "chat": {
+      "title": "詢問此 MR",
+      "placeholder": "詢問此 MR…"
+    },
+    "errors": {
+      "tokenRequired": "寫入此合併請求需要 {provider} token。"
+    },
+    "review": {
+      "ownPrCommentOnly": "此處無法核准自己的合併請求。"
+    }
   }
 }

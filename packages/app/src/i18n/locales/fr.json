@@ -480,6 +480,37 @@
     "cannotPublish": "Vérifiez ce brouillon dans GitLab. Il ne peut pas être publié sur ce diff.",
     "loadDraftsFailed": "Chargement des brouillons impossible. Vérifiez vos droits et la compatibilité du serveur.",
     "refreshFailed": "Actualisez pour voir les dernières discussions.",
-    "partial": "Arrêt après {done} sur {total}. Vérifiez les brouillons et actualisez le diff avant de réessayer."
+    "partial": "Arrêt après {done} sur {total}. Vérifiez les brouillons et actualisez le diff avant de réessayer.",
+    "pr": {
+      "loading": "Chargement de la demande de fusion…",
+      "loadFailed": "Impossible de charger cette demande de fusion",
+      "newCommits": "Cette demande de fusion a de nouveaux commits depuis sa mise en cache."
+    },
+    "pulls": {
+      "search": "Filtrer les demandes de fusion",
+      "loading": "Chargement des demandes de fusion…",
+      "loadFailed": "Impossible de charger les demandes de fusion",
+      "noMatches": "Aucune demande de fusion ne correspond à votre recherche",
+      "empty": "Aucune demande de fusion ouverte",
+      "searchingAll": "Recherche parmi les {n} demandes de fusion ouvertes…"
+    },
+    "share": {
+      "tooltip": "Publie cette analyse en commentaire de la demande de fusion pour que d'autres puissent la charger",
+      "willUpdate": "Votre {comment} existant sur cette demande de fusion sera mis à jour en tant que {user} avec votre token {provider}.",
+      "willPost": "Un commentaire sera publié sur cette demande de fusion en tant que {user} avec votre token {provider}.",
+      "anyoneCanLoad": "Toute personne consultant la demande de fusion peut charger l'analyse partagée.",
+      "available": "Analyses IA partagées disponibles pour cette demande de fusion :",
+      "notShared": "{login} n'a pas partagé d'analyse de cette demande de fusion."
+    },
+    "chat": {
+      "title": "Poser une question sur cette MR",
+      "placeholder": "Posez une question sur cette MR…"
+    },
+    "errors": {
+      "tokenRequired": "Un token {provider} est requis pour écrire sur cette demande de fusion."
+    },
+    "review": {
+      "ownPrCommentOnly": "Vous ne pouvez pas approuver votre propre demande de fusion ici."
+    }
   }
 }
