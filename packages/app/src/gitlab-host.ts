@@ -10,3 +10,17 @@ export const GITLAB_HOST = gitlabHost(deployment?.content || import.meta.env.PR_
 export const GITLAB_SITE_ORIGIN = gitlabSiteOrigin(GITLAB_HOST, deployment
   ? deployment.dataset.siteOrigin
   : import.meta.env.PR_SITE_ORIGIN)
+
+/** Never send a GitLab identity to an external avatar service. */
+export function gitlabAvatarUrl(raw?: string): string | undefined {
+  const value = raw?.trim()
+  if (!value)
+    return
+  try {
+    const instance = new URL(`https://${GITLAB_HOST}`)
+    const url = new URL(value, instance)
+    if (url.protocol === 'https:' && url.origin === instance.origin && !url.username && !url.password)
+      return url.href
+  }
+  catch {}
+}

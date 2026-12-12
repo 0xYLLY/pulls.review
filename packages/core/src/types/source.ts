@@ -73,6 +73,8 @@ export interface Credentials {
   githubToken: () => Promise<string | undefined>
   /** The token for one GitLab instance; a token is never offered to a host it wasn't saved for. */
   gitlabToken?: (host: string) => Promise<string | undefined>
+  /** Notify the active view synchronously without exposing the replacement token. */
+  onGitlabTokenChange?: (host: string, invalidate: () => void) => void
 }
 
 export function staticCredentials(githubToken?: string): Credentials {
@@ -87,12 +89,15 @@ export interface DiffSource {
   /** Cache key, known before fetching (a paste hashes its text). */
   key: () => Promise<string>
   fetch: () => Promise<DiffsPayload>
+  /** Bind review positions to the diff on screen, including cache hits. */
+  onDisplay?: (diff: DiffsPayload) => void
   /** Cheap probe compared against the cached diff's head sha to detect new commits. */
   fingerprint?: () => Promise<string>
   /** A file's full content at one of the diff's `base`/`head` shas; `undefined` when the file doesn't exist there. */
   loadFile?: (path: string, sha: string) => Promise<string | undefined>
   /** Who the credentials act as, and whether they may write back; `undefined` when anonymous. */
   viewer?: () => Promise<Viewer | undefined>
+  onCredentialsChange?: (invalidate: () => void) => void
   reviews?: ReviewsApi
   sharing?: SharingApi
   /** The credential a failed load can be retried with, so the view can offer to enter it. */
@@ -118,31 +123,31 @@ export interface ReviewsApi {
     pendingReview: boolean
     requestChanges: boolean
   }
-  fetch: () => Promise<ReviewData>
+  fetch: (signal?: AbortSignal) => Promise<ReviewData>
   /** `single` posts at once; `review` starts the viewer's pending review, or adds to `pendingReview` when given. */
-  addComment: (input: { target: ReviewDraftTarget, body: string, mode: 'single' | 'review', headSha: string, pendingReview?: { nodeId: string } }) => Promise<void>
-  reply: (rootCommentId: number, body: string) => Promise<void>
-  editComment: (commentId: number, body: string) => Promise<void>
-  deleteComment: (commentId: number) => Promise<void>
-  resolveThread: (threadId: string) => Promise<void>
+  addComment: (input: { target: ReviewDraftTarget, body: string, mode: 'single' | 'review', headSha: string, pendingReview?: { nodeId: string } }, signal?: AbortSignal) => Promise<void>
+  reply: (rootCommentId: number, body: string, signal?: AbortSignal) => Promise<void>
+  editComment: (commentId: number, body: string, signal?: AbortSignal) => Promise<void>
+  deleteComment: (commentId: number, signal?: AbortSignal) => Promise<void>
+  resolveThread: (threadId: string, signal?: AbortSignal) => Promise<void>
   /** Reopens a resolved thread, where the source can. */
-  unresolveThread?: (threadId: string) => Promise<void>
+  unresolveThread?: (threadId: string, signal?: AbortSignal) => Promise<void>
   /**
    * Submits `pendingReview` when given, else a review with no draft comments.
    * `headSha` is the head of the diff on screen; a source that can pins an approval to it.
    */
-  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }, headSha?: string) => Promise<void>
+  submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }, headSha?: string, signal?: AbortSignal) => Promise<void>
   discardPendingReview: (pendingReview: { id: number }) => Promise<void>
   /** Withdraws the viewer's approval, where the source can. */
-  revokeApproval?: () => Promise<void>
+  revokeApproval?: (signal?: AbortSignal) => Promise<void>
 }
 
 /** Shared AI analyses posted alongside a diff, one per user (see plans/07). */
 export interface SharingApi {
   /** Newest first; best-effort, one request. */
-  list: () => Promise<SharedAnalysisComment[]>
+  list: (signal?: AbortSignal) => Promise<SharedAnalysisComment[]>
   /** Posts or updates `login`'s comment; `remembered` is the comment a previous share returned. */
-  upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }) => Promise<{ id: number, url: string }>
+  upsert: (login: string, analysis: SharedAnalysis, remembered?: { id: number }, signal?: AbortSignal) => Promise<{ id: number, url: string }>
 }
 
 /** A private note as last seen by the reviewer. The revision identifies that exact preview. */
@@ -156,8 +161,8 @@ export interface ReviewDraft {
 }
 
 export interface ReviewDraftsApi {
-  list: () => Promise<ReviewDraft[]>
-  create: (target: ReviewDraftTarget, body: string, headSha: string) => Promise<void>
-  publish: (draft: ReviewDraft, headSha: string) => Promise<void>
-  discard: (draft: ReviewDraft) => Promise<void>
+  list: (signal?: AbortSignal) => Promise<ReviewDraft[]>
+  create: (target: ReviewDraftTarget, body: string, headSha: string, signal?: AbortSignal) => Promise<void>
+  publish: (draft: ReviewDraft, headSha: string, signal?: AbortSignal) => Promise<void>
+  discard: (draft: ReviewDraft, signal?: AbortSignal) => Promise<void>
 }

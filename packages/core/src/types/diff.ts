@@ -76,6 +76,8 @@ export const DiffsPayloadSchema = v.object({
   // always does; a bare pasted patch usually doesn't unless a git diff
   // preamble is present, so these stay optional at the schema level).
   base: v.optional(RefSchema),
+  /** Target tip at diff creation, when the provider distinguishes it from the merge base. */
+  startSha: v.optional(v.string()),
   head: v.optional(RefSchema),
   createdAt: v.optional(v.string()),
   updatedAt: v.optional(v.string()),

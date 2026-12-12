@@ -44,14 +44,17 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
   const llmSession = shallowRef<LlmSession>()
   const llm = shallowRef<DiffsStoreLlm>()
 
-  if (getCurrentScope())
-    onScopeDispose(() => llm.value?.abort())
-
   // SWR seeds for the sub-stores, set when a cached PR entry carries them.
   let cachedReviewData: ReviewData | undefined
   let cachedSharedComment: PrCacheEntry['sharedComment']
 
   const access = createWriteAccess(source.viewer ?? (async () => undefined), source.auth)
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      access.session.value.abort()
+      llm.value?.abort()
+    })
+  }
 
   const reviews = source.reviews
     ? createReviewsStore(source.reviews, {
@@ -190,6 +193,14 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       })
     : undefined
 
+  source.onCredentialsChange?.(() => {
+    access.invalidate()
+    if (diff.value) {
+      void reviews?.load()
+      void shared?.discover()
+    }
+  })
+
   /**
    * Installs a diff plus whatever was persisted for it. The AI result and chat session
    * are kept on purpose: `resolveGroups` reconciles them against the newer diff, so a
@@ -197,6 +208,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
    */
   async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed' | 'reviewBaseline'>) {
     diff.value = entry.diff
+    source.onDisplay?.(entry.diff)
     cacheKey.value = key
     changedSinceReviewed.value = new Set(entry.changedSinceReviewed)
     reviewBaseline.value = entry.reviewBaseline
@@ -295,7 +307,9 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     async load(file: FileChange) {
       const loaded = diff.value
       const key = cacheKey.value
-      if (!loaded?.base || !loaded.head || !key)
+      // Only the old side needs a base: a root commit has none, and adds every file it has.
+      const base = file.status === 'added' ? undefined : loaded?.base
+      if (!loaded?.head || !key || (file.status !== 'added' && !base))
         throw new Error(t('errors.diffNotLoaded'))
       const loadSide = async (path: string, sha: string) => {
         const cached = await cache.fileContents.get(key, sha, path)
@@ -307,7 +321,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         return content
       }
       const [old, current] = await Promise.all([
-        file.status === 'added' ? undefined : loadSide(file.previousPath ?? file.path, loaded.base.sha),
+        base ? loadSide(file.previousPath ?? file.path, base.sha) : undefined,
         file.status === 'removed' ? undefined : loadSide(file.path, loaded.head.sha),
       ])
       return { old, new: current }

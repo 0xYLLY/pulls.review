@@ -1,5 +1,6 @@
 import type { Storage } from 'unstorage'
 import type { FileReviewState } from './schema'
+import { normalizeKey } from 'unstorage'
 import * as v from 'valibot'
 import { FileReviewStateSchema } from './schema'
 
@@ -37,8 +38,11 @@ export function createReviewMarks(storage: Storage): ReviewMarks {
         : storage.removeItem(reviewKey(sha))))
     },
     async prune(remainingShas) {
+      // `getKeys` lists keys as stored, with a `/` read as `:`: compare them in that form,
+      // or a file key holding a path (`base..head:assets/logo.png`) never matches its own mark.
+      const remaining = new Set([...remainingShas].map(sha => normalizeKey(reviewKey(sha))))
       const keys = await storage.getKeys(REVIEW_KEY_PREFIX)
-      const orphaned = keys.filter(key => !remainingShas.has(key.slice(REVIEW_KEY_PREFIX.length)))
+      const orphaned = keys.filter(key => !remaining.has(key))
       await Promise.all(orphaned.map(key => storage.removeItem(key)))
     },
   }

@@ -230,6 +230,16 @@ describe('diff cache', () => {
     expect(await marks.get(['sha-old', 'sha-new'])).toEqual(new Set(['sha-new']))
   })
 
+  it('keeps the mark of a retained file keyed by a nested path when another diff is evicted', async () => {
+    const { cache, marks } = cacheWith({ maxEntries: 1 })
+    const nested = 'base..head:assets/img/logo.png'
+    await marks.set(['sha-old', nested], true)
+    await cache.put(makeEntry('old', 'sha-old', 1000))
+    await cache.put(makeEntry('new', nested, 2000))
+
+    expect(await marks.get(['sha-old', nested])).toEqual(new Set([nested]))
+  })
+
   it('listRecent returns metadata most-recently-viewed first, capped at the limit', async () => {
     const { cache } = cacheWith()
     await cache.put(makeEntry('old', 'sha-old', 1000))

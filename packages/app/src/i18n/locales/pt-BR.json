@@ -141,6 +141,7 @@
     "unavailable": "Não é possível mostrar as alterações desde sua revisão",
     "showAll": "Mostrar todas as alterações",
     "rewritten": "O commit até o qual você revisou ({sha}) não está mais no histórico deste merge request: ele passou por rebase ou force push. Revise todas as alterações; arquivos que não mudaram mantêm a marca de revisado.",
+    "preparing": "O GitLab ainda está preparando o diff deste merge request. Tente novamente em instantes.",
     "missing": "O commit até o qual você revisou ({sha}) não está mais disponível. Revise todas as alterações; arquivos que não mudaram mantêm a marca de revisado."
   },
   "embed": {

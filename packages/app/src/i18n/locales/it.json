@@ -141,6 +141,7 @@
     "unavailable": "Impossibile mostrare le modifiche dalla tua revisione",
     "showAll": "Mostra tutte le modifiche",
     "rewritten": "Il commit fino a cui hai revisionato ({sha}) non è più nella cronologia di questa merge request: è stato ribasato o inviato con force push. Rivedi tutte le modifiche; i file non modificati mantengono il segno di revisione.",
+    "preparing": "GitLab sta ancora preparando il diff di questa merge request. Riprova tra un momento.",
     "missing": "Il commit fino a cui hai revisionato ({sha}) non è più disponibile. Rivedi tutte le modifiche; i file non modificati mantengono il segno di revisione."
   },
   "embed": {

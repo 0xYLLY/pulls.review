@@ -31,8 +31,8 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
   const client = createGitlabClient(host, credentials)
   const mr: MergeRequestRef = { project, iid }
   const key = serializeRef({ kind: 'gitlab-mr', host, project, iid })
-  /** The last diff fetched, kept to place comments on. */
-  let latest: DiffVersion | undefined
+  let displayed: DiffsPayload | undefined
+  let latest: DiffsPayload | undefined
 
   async function fetch(): Promise<DiffsPayload> {
     const [details, diffs, commits, rawDiff] = await Promise.all([
@@ -41,11 +41,8 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
       fetchMergeRequestCommits(client, mr),
       fetchRawDiff(client, mr),
     ])
-    const payload = await normalizeMergeRequest(host, mr, details, diffs, commits, rawDiff)
-    latest = details.diff_refs
-      ? { baseSha: details.diff_refs.base_sha, startSha: details.diff_refs.start_sha, headSha: details.diff_refs.head_sha, files: payload.files }
-      : undefined
-    return payload
+    latest = await normalizeMergeRequest(host, mr, details, diffs, commits, rawDiff)
+    return latest
   }
 
   /**
@@ -53,28 +50,32 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
    * the merge request may have moved since. A comment is only placed on the version
    * the reviewer is looking at.
    */
-  async function versionAt(headSha: string): Promise<DiffVersion> {
-    if (latest?.headSha !== headSha)
-      await fetch()
-    if (latest?.headSha !== headSha)
+  async function versionAt(headSha: string, signal?: AbortSignal): Promise<DiffVersion> {
+    // Standalone API callers can fetch on demand. Never reconstruct a displayed
+    // diff from the current MR, even when an older cache lacks the start SHA.
+    const diff = displayed ?? latest ?? await fetch()
+    const baseSha = diff.base?.sha
+    const { startSha, files } = diff
+    if (!baseSha || !startSha || !headSha || diff.head?.sha !== headSha)
       throw diagnostics.diffOutdated()
-    const version = latest
-    const { diff_refs, sha } = await fetchMergeRequest(client, mr)
+    const { diff_refs, sha } = await fetchMergeRequest(client, mr, signal)
     if (!diff_refs || (sha && sha !== headSha) || diff_refs.head_sha !== headSha
-      || diff_refs.base_sha !== version.baseSha || diff_refs.start_sha !== version.startSha) {
+      || diff_refs.base_sha !== baseSha || diff_refs.start_sha !== startSha) {
       throw diagnostics.diffOutdated()
     }
-    return version
+    return { baseSha, startSha, headSha, files }
   }
 
   return {
     key: async () => key,
     fetch,
+    onDisplay: (diff) => { displayed = diff },
     async fingerprint() {
       const { diff_refs, sha } = await fetchMergeRequest(client, mr)
       return diff_refs?.head_sha ?? sha ?? ''
     },
     loadFile: (path, sha) => fetchFileContentAtRef(client, project, path, sha),
+    onCredentialsChange: invalidate => credentials?.onGitlabTokenChange?.(host, invalidate),
     async viewer() {
       const token = await client.token()
       const meta = token ? await tokenMeta(host, token) : undefined

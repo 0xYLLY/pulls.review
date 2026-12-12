@@ -82,8 +82,8 @@ export function mergeRequestUrl(host: string, { project, iid }: MergeRequestRef)
   return `https://${host}/${project}/-/merge_requests/${iid}`
 }
 
-export async function fetchMergeRequest(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabMergeRequestJson> {
-  return (await client.request(mergeRequestPath(mr))).json()
+export async function fetchMergeRequest(client: GitlabClient, mr: MergeRequestRef, signal?: AbortSignal): Promise<GitlabMergeRequestJson> {
+  return (await client.request(mergeRequestPath(mr), { signal })).json()
 }
 
 /** One entry per changed file, up to the instance's file limit (see `GitlabMergeRequestJson.changes_count`). */

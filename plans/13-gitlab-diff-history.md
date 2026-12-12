@@ -58,7 +58,8 @@ as for a merge request.
 
 `GET repository/commits/:sha`, then `GET repository/commits/:id/diff` for the id
 it resolved to, so both halves describe one commit. The base is the first
-parent; a root commit has none.
+parent. A root commit has none. The page renders the commit message as plain
+text so that opening a commit never loads images from its message.
 
 `:sha` is the name as given. A full sha (40 or 64 hex digits) never changes, so
 the source has no fingerprint. Any other name (a short sha, a branch, a tag) may
@@ -70,8 +71,11 @@ Both ends are resolved to commits first. Then, in parallel,
 `GET repository/merge_base` for the old side and
 `GET repository/compare?from=&to=&straight=false`, which diffs the head against
 that merge base. The payload names its base and head by the refs as given and by
-the shas they resolved to. A full-sha head has no fingerprint; any other head is
-fingerprinted by the commit it names now.
+the shas they resolved to. The compare is fingerprinted by the commit its head
+names now. Only a compare of two full shas has no fingerprint: a branch base can
+move under a fixed head (merging the topic into it empties the diff), so that
+compare keeps a Refresh button, though moving the base alone is not flagged as
+stale.
 
 Only a merge-base compare is read. A pasted `straight=true` compare, or one with
 `from_project_id` (a fork's base), is a different diff, so it opens the project
@@ -87,7 +91,9 @@ neither endpoint offers one.
 - A file without one (binary, a pure rename, left out) is keyed by the two
   commits the diff compares and its path: `{base}..{head}:{path}`. A merge
   request keys such a file by its head alone, so a commit's binary file never
-  shares a reviewed mark with the merge request's file at the same head.
+  shares a reviewed mark with the merge request's file at the same head. Storage
+  lists such a key with each `/` read as `:`, so pruning marks after an eviction
+  compares keys in that form.
 - A patch GitLab left out (`collapsed`, `too_large`) keeps its file, marked
   `truncated`.
 - A compare with `compare_timeout` is marked `incomplete`, shown as a banner.
@@ -111,7 +117,16 @@ commit list, only the baseline.
 second store on the same page, like `?commit=`. A commit wins when both are in
 the query, and choosing either clears the other. The view opens once the merge
 request has loaded, because it needs the head. It is the compare of two full
-shas (`createGitlabReviewDeltaSource`), titled by their short forms.
+shas (`createGitlabReviewDeltaSource`), titled by their short forms. It is cached
+under its own key, `since-review:{compare key}`. The prefix keeps a branch name
+from producing the same key. A cache hit skips the ancestry check below.
+
+The view follows the merge request. A newer head (or a force push) shows as the
+merge request's stale banner here, and Refresh refetches the merge request, which
+rebuilds the view against the new head. If that refresh fails, the view shows
+the error and Retry fetches the merge request again. While GitLab is preparing
+the diff, the merge request may have no head. The page then offers a retry and
+a link to the full diff.
 
 That compare is only the changes since the review while the baseline is still in
 the head's history. The source checks it: the merge base of the two shas must be
@@ -143,8 +158,8 @@ same content cannot be told from the API.
 - Anonymous compare requests list at most 100 commits.
 - The baseline lives with the cached diff, so it goes when the cache evicts that
   entry (Plan 01's LRU budget).
-- A compare is fingerprinted by its head. A base branch that is reset without
-  the head moving is noticed only on the next refetch.
+- A compare is fingerprinted by its head. A base branch that moves without the
+  head moving is not flagged as stale; Refresh picks it up.
 - The baseline and the changes since a review exist only for a GitLab merge
   request. The same delta could serve a GitHub pull request; it is not offered.
 

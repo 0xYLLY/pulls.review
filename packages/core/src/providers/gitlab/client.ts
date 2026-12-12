@@ -13,6 +13,7 @@ export class GitlabApiError extends Error {
 export interface GitlabRequestOptions {
   method?: string
   body?: object
+  signal?: AbortSignal
 }
 
 /** Every GitLab REST call goes through one of these, bound to one instance and the viewer's token for it. */
@@ -23,7 +24,7 @@ export interface GitlabClient {
   /** `path` is relative to the API root (`/projects/...`). Throws `GitlabApiError` on a non-ok response. */
   request: (path: string, options?: GitlabRequestOptions) => Promise<Response>
   /** Follows the `X-Next-Page` header until GitLab leaves it empty. */
-  paginate: <T>(path: string) => Promise<T[]>
+  paginate: <T>(path: string, signal?: AbortSignal) => Promise<T[]>
 }
 
 interface GitlabErrorJson {
@@ -51,7 +52,9 @@ export function createGitlabClient(host: string, credentials?: Credentials, redi
   const token = async () => credentials?.gitlabToken?.(host)
 
   async function request(path: string, options: GitlabRequestOptions = {}): Promise<Response> {
+    options.signal?.throwIfAborted()
     const auth = await token()
+    options.signal?.throwIfAborted()
     const headers: Record<string, string> = {}
     if (auth)
       headers.Authorization = `Bearer ${auth}`
@@ -61,6 +64,7 @@ export function createGitlabClient(host: string, credentials?: Credentials, redi
       redirect,
       method: options.method ?? 'GET',
       headers,
+      signal: options.signal,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
     if (!res.ok) {
@@ -82,11 +86,11 @@ export function createGitlabClient(host: string, credentials?: Credentials, redi
     host,
     token,
     request,
-    async paginate<T>(path: string) {
+    async paginate<T>(path: string, signal?: AbortSignal) {
       const items: T[] = []
       const separator = path.includes('?') ? '&' : '?'
       for (let page = '1'; page;) {
-        const res = await request(`${path}${separator}per_page=${PAGE_SIZE}&page=${page}`)
+        const res = await request(`${path}${separator}per_page=${PAGE_SIZE}&page=${page}`, { signal })
         items.push(...await res.json() as T[])
         page = res.headers.get('x-next-page') ?? ''
       }

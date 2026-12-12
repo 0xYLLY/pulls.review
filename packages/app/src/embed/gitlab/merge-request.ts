@@ -4,11 +4,11 @@ export interface PageMergeRequest {
   iid: string
 }
 
-const MERGE_REQUEST_PATH = /^\/((?:[\w.-]+\/)+[\w.-]+)\/-\/merge_requests\/(\d+)(?:\/[a-z_]+)?\/?$/
+const MERGE_REQUEST_PATH = /^\/((?:[\w.-]+\/)+[\w.-]+)\/-\/merge_requests\/(\d+)(?:\/(?:diffs|commits|pipelines))?\/?$/
 
 /**
  * The merge request a GitLab page shows, from its pathname: its overview and every
- * tab under it (`/diffs`, `/commits`, `/pipelines`). Any other page gives `undefined`.
+ * tab under it (`/diffs`, `/commits`, `/pipelines`). Any other page, such as `/edit`, gives `undefined`.
  */
 export function parseMergeRequestPath(pathname: string): PageMergeRequest | undefined {
   const match = pathname.match(MERGE_REQUEST_PATH)

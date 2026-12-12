@@ -26,4 +26,11 @@ describe('review marks', () => {
     await marks.prune(new Set(['sha-a']))
     expect(await marks.get(['sha-a', 'sha-b'])).toEqual(new Set(['sha-a']))
   })
+
+  it('matches a referenced key that holds a path, which storage lists with `/` read as `:`', async () => {
+    const nested = 'base..head:assets/logo.png'
+    await marks.set([nested, 'other..head:docs/a.md'], true)
+    await marks.prune(new Set([nested]))
+    expect(await marks.get([nested, 'other..head:docs/a.md'])).toEqual(new Set([nested]))
+  })
 })

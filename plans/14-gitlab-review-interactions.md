@@ -6,8 +6,9 @@ different lifetimes and permissions.
 
 ## Discussions
 
-The header's resolved count opens the full discussion history, including
-threads that no longer have an anchor in the current diff. The file view
+The header's resolved count opens resolved diff discussions, including
+threads that no longer have an anchor in the current diff. Top-level MR
+notes remain review summaries as described in Plan 12. The file view
 continues to show open, current threads inline. A reopened thread returns
 there only if it still has a line in the diff.
 
@@ -19,13 +20,28 @@ The store enforces write access even when an action is invoked directly.
 GitLab makes the final permission decision. A forbidden write disables
 further writes for that session.
 
+## Viewer changes
+
+Changing the token or leaving the view cancels the current session. Every
+GitLab review and sharing request carries that session through to the final
+write. Cancellation cannot undo a request GitLab has already accepted. For
+example, an approval can succeed before the session ends, but the app
+won't send the accompanying summary as the next viewer.
+
+The cache records the login alongside a shared analysis note's ID. The
+app reuses the ID only for that login. When the owner is missing or differs,
+it looks for the current viewer's note before posting. Responses from an
+ended session cannot replace the new viewer's draft list or note.
+
 ## Private draft notes
 
 GitLab's [Draft Notes API](https://docs.gitlab.com/api/draft_notes/) gives
 each note its own ID. The optional `ReviewsApi.drafts` exposes those notes
 separately from GitHub's pending review. The viewer's draft list stays in
 memory outside the diff cache. Without an authenticated viewer the store
-skips this request. A failed listing leaves immediate comments available.
+skips this request. Clearing or replacing the token immediately clears the
+viewer, drafts and selection, cancels pending draft requests and rechecks
+permissions. A failed listing leaves immediate comments available.
 
 | Intent                         | Operation relative to the merge request                       |
 | ------------------------------ | ------------------------------------------------------------- |
@@ -53,7 +69,9 @@ older revisions remain visible for inspection or confirmed deletion. Use
 GitLab to review their context before publishing them.
 
 Before placing a comment or draft, the provider checks the live merge
-request against the loaded head and diff refs. Publication also compares
+request against the base, start and head SHAs of the displayed diff, even
+on a cache hit. A cached diff without a start SHA must be refreshed before
+placing or publishing a comment. Publication also compares
 the saved position's base and start SHAs. The single-note publish endpoint
 has no conditional SHA parameter. A concurrent edit or push between these
 reads and the write can still race the client. Approval keeps its separate

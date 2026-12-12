@@ -141,6 +141,7 @@
     "unavailable": "Impossible d'afficher les modifications depuis votre revue",
     "showAll": "Afficher toutes les modifications",
     "rewritten": "Le commit jusqu'auquel vous avez fait la revue ({sha}) n'est plus dans l'historique de cette merge request : il a été rebasé ou poussé en force. Revoyez toutes les modifications ; les fichiers inchangés gardent leur marque de revue.",
+    "preparing": "GitLab prépare encore le diff de cette merge request. Réessayez dans un instant.",
     "missing": "Le commit jusqu'auquel vous avez fait la revue ({sha}) n'est plus disponible. Revoyez toutes les modifications ; les fichiers inchangés gardent leur marque de revue."
   },
   "embed": {

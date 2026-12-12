@@ -38,6 +38,25 @@ describe('gitlab userscript template', () => {
   it('styles its classes with UnoCSS inside the script', () => {
     expect(template).toContain('.i-ph-x')
     expect(template).toContain('.dark .bg-base')
+    expect(template).toContain('.z-page-embed{z-index:2147483000;}')
+  })
+
+  it('keeps the closed drawer out of the layout and above the page with the generated CSS', async () => {
+    const page = new Window({ url: 'https://gitlab.example.com:8443/group/project/-/merge_requests/1' })
+    page.eval(render(template, { site: 'https://review.example.com', host: 'gitlab.example.com:8443', hostname: 'gitlab.example.com' }))
+    const shadow = page.document.getElementById('pulls-review-gitlab')!.shadowRoot!
+    const opener = shadow.querySelector('button')!
+    const drawer = shadow.querySelector('aside')!
+    const style = (element: typeof drawer) => page.getComputedStyle(element)
+
+    expect(style(drawer).display).toBe('none')
+    expect(style(opener).zIndex).toBe('2147483000')
+    opener.click()
+    expect(style(drawer).display).toBe('flex')
+    expect(style(drawer).zIndex).toBe('2147483000')
+    shadow.querySelector<typeof opener>('header button')!.click()
+    expect(style(drawer).display).toBe('none')
+    await page.happyDOM.close()
   })
 
   it('runs once rendered: the panel appears on the configured host and nowhere else', async () => {

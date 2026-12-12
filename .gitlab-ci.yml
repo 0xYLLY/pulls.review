@@ -21,6 +21,7 @@ lint:
 test:
   script:
     - sh docker/configure.test.sh
+    - sh docker/registry-login.test.sh
     - pnpm run test
 
 typecheck:
@@ -41,7 +42,6 @@ typecheck:
     # What the `Dockerfile` builds from and serves with.
     SITE_NODE_IMAGE: node:24-slim
     SITE_NGINX_IMAGE: nginx:alpine
-  before_script: []
 
 # Only the registry image carries this installation's settings.
 site-image:
@@ -52,7 +52,7 @@ site-image:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - sh docker/registry-login.sh push
   script:
     - test -n "$SITE_GITLAB_HOST"
     - >-
@@ -76,6 +76,8 @@ offline-image:
   extends: .docker
   rules:
     - if: '$SITE_OFFLINE_ARCHIVE == "true" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  before_script:
+    - sh docker/registry-login.sh pull
   script:
     - >-
       docker build --platform linux/amd64 --provenance=false --sbom=false

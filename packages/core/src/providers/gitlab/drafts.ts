@@ -34,11 +34,11 @@ function preview(note: DraftNote): ReviewDraft {
   return draft
 }
 
-export function createDraftsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string) => Promise<DiffVersion>): ReviewDraftsApi {
+export function createDraftsApi(client: GitlabClient, mr: MergeRequestRef, versionAt: (headSha: string, signal?: AbortSignal) => Promise<DiffVersion>): ReviewDraftsApi {
   const path = `${mergeRequestPath(mr)}/draft_notes`
 
-  async function unchanged(draft: ReviewDraft) {
-    const result: DraftNote | DraftNote[] = await (await client.request(`${path}/${draft.id}`)).json()
+  async function unchanged(draft: ReviewDraft, signal?: AbortSignal) {
+    const result: DraftNote | DraftNote[] = await (await client.request(`${path}/${draft.id}`, { signal })).json()
     const note = Array.isArray(result) ? result[0] : result
     if (!note || note.id !== draft.id || preview(note).revision !== draft.revision)
       throw new Error('Draft changed')
@@ -46,24 +46,24 @@ export function createDraftsApi(client: GitlabClient, mr: MergeRequestRef, versi
   }
 
   return {
-    list: async () => (await client.paginate<DraftNote>(path)).map(preview),
-    create: (target, body, headSha) => asWrite(async () => {
-      const position = await toGitlabPosition(await versionAt(headSha), target)
-      await client.request(path, { method: 'POST', body: { note: body, position } })
+    list: async signal => (await client.paginate<DraftNote>(path, signal)).map(preview),
+    create: (target, body, headSha, signal) => asWrite(async () => {
+      const position = await toGitlabPosition(await versionAt(headSha, signal), target)
+      await client.request(path, { signal, method: 'POST', body: { note: body, position } })
     }),
-    publish: (draft, headSha) => asWrite(async () => {
-      const note = await unchanged(draft)
+    publish: (draft, headSha, signal) => asWrite(async () => {
+      const note = await unchanged(draft, signal)
       if (!headSha || preview(note).headSha !== headSha)
         throw diagnostics.diffOutdated()
-      const version = await versionAt(headSha)
+      const version = await versionAt(headSha, signal)
       if (note.position?.base_sha !== version.baseSha || note.position.start_sha !== version.startSha)
         throw diagnostics.diffOutdated()
       // Older GitLab versions publish every draft on bulk_publish, even if given ids.
-      await client.request(`${path}/${draft.id}/publish`, { method: 'PUT' })
+      await client.request(`${path}/${draft.id}/publish`, { signal, method: 'PUT' })
     }),
-    discard: draft => asWrite(async () => {
-      await unchanged(draft)
-      await client.request(`${path}/${draft.id}`, { method: 'DELETE' })
+    discard: (draft, signal) => asWrite(async () => {
+      await unchanged(draft, signal)
+      await client.request(`${path}/${draft.id}`, { signal, method: 'DELETE' })
     }),
   }
 }

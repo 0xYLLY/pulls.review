@@ -47,6 +47,7 @@ export interface DiffsStoreLlm {
  * the user's own credentials; every mutation refetches so the view always reflects the source.
  */
 export interface DiffsStoreReviews {
+  readonly auth?: DiffSource['auth']
   /** What the source's review model has (`ReviewsApi.supports`); the view offers only what is `true`. */
   readonly drafts?: ReviewDraftsStore
   readonly supports: ReviewsApi['supports']

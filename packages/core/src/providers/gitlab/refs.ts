@@ -50,7 +50,9 @@ export function createGitlabCommitSource({ host, project, sha }: ProjectRef & { 
  * What `head` adds since it forked from `base`, the diff GitLab shows at
  * `/-/compare/base...head`. Both ends are resolved to commits first, so the files,
  * commits and shas describe the same two commits even if a branch moves mid-load.
- * Fingerprinted by its head, unless the head is a full sha.
+ * Fingerprinted by its head. A full-sha head never moves, but a branch base can (merging
+ * the topic into it empties the diff), so the fingerprint stays, refreshable by hand,
+ * unless both ends are full shas.
  */
 export function createGitlabCompareSource({ host, project, base, head }: ProjectRef & { base: string, head: string }, credentials?: Credentials): DiffSource {
   const client = createGitlabClient(host, credentials)
@@ -76,7 +78,7 @@ export function createGitlabCompareSource({ host, project, base, head }: Project
         incomplete: compare.compare_timeout ? true : undefined,
       }
     },
-    ...(isFullSha(head) ? {} : { fingerprint: () => resolve(head) }),
+    ...(isFullSha(base) && isFullSha(head) ? {} : { fingerprint: () => resolve(head) }),
     loadFile: (path, sha) => fetchFileContentAtRef(client, project, path, sha),
     auth: 'gitlab-token',
   }
@@ -88,11 +90,15 @@ export function createGitlabCompareSource({ host, project, base, head }: Project
  * head's history. After a rebase or force push the compare would mix in the target
  * branch's changes, so it fails with `reviewBaselineRewritten` instead; a baseline
  * GitLab no longer has fails with `reviewBaselineUnavailable`.
+ *
+ * Cached apart from the plain compare of the same two shas: a cache hit skips `fetch`,
+ * so sharing that entry would show an unchecked compare as changes since review.
  */
 export function createGitlabReviewDeltaSource({ host, project, baseline, head }: ProjectRef & { baseline: string, head: string }, credentials?: Credentials): DiffSource {
   const compare = createGitlabCompareSource({ host, project, base: baseline, head }, credentials)
   return {
     ...compare,
+    key: async () => `since-review:${await compare.key()}`,
     async fetch() {
       let payload: DiffsPayload
       try {
