@@ -180,10 +180,26 @@ describe('gitlab compare source', () => {
     expect((await createGitlabCompareSource({ ...project, base: 'main', head: 'feature/x' }).fetch()).incomplete).toBe(true)
   })
 
-  it('fingerprints a branch head by the commit it names now, and a full sha not at all', async () => {
+  it('fingerprints a branch head by the commit it names now, and a compare of two full shas not at all', async () => {
     stubCompare()
     expect(await createGitlabCompareSource({ ...project, base: 'main', head: 'feature/x' }).fingerprint!()).toBe(HEAD)
-    expect(createGitlabCompareSource({ ...project, base: 'main', head: HEAD }).fingerprint).toBeUndefined()
+    expect(createGitlabCompareSource({ ...project, base: MAIN, head: HEAD }).fingerprint).toBeUndefined()
+  })
+
+  it('stays refreshable when only its branch base can move, and reads that base again on each fetch', async () => {
+    const source = createGitlabCompareSource({ ...project, base: 'main', head: HEAD })
+    expect(await source.fingerprint!()).toBe(HEAD)
+
+    stubCompare()
+    expect((await source.fetch()).base?.sha).toBe(MERGE_BASE)
+
+    // The topic was merged into main, so main now names the head and nothing is left to show.
+    stubGitlab({
+      '/commits/main': () => commit(HEAD),
+      [`/merge_base?refs%5B%5D=${HEAD}&refs%5B%5D=${HEAD}`]: () => commit(HEAD),
+      [`/compare?from=${HEAD}&to=${HEAD}&straight=false`]: () => compare({ commits: [], diffs: [] }),
+    })
+    expect(await source.fetch()).toMatchObject({ base: { sha: HEAD }, commits: [], files: [] })
   })
 
   it('is what createGitlabSource returns for a compare or a commit ref', async () => {
@@ -216,6 +232,12 @@ describe('gitlab review delta source', () => {
     expect(source.fingerprint).toBeUndefined()
     expect(source.reviews).toBeUndefined()
     expect(urls.some(url => url.includes('/commits/'))).toBe(false)
+  })
+
+  it('is cached apart from the plain compare of the same two shas, which it has not checked', async () => {
+    const plain = createGitlabCompareSource({ ...project, base: BASELINE, head: HEAD })
+    const delta = createGitlabReviewDeltaSource({ ...project, baseline: BASELINE, head: HEAD })
+    expect(await delta.key()).not.toBe(await plain.key())
   })
 
   it('refuses a baseline that is no longer in the head\'s history', async () => {
