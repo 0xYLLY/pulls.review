@@ -39,6 +39,21 @@ Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or
 
   The instance must be reachable over HTTPS from the browser and allow cross-origin API requests, which GitLab does by default.
 
+### Download a Docker image for offline use
+
+Each push to the fork's GitLab feature and integration branches builds a generic Linux amd64 image. Open **Actions → GitLab offline image**, select the run for the trusted commit, and download `pulls-review-linux-amd64-<commit>` within 14 days. Extract the ZIP and transfer both files to the offline machine.
+
+From the extracted directory, set `sha` to the full commit ID from the run. Verify the transfer before loading the image.
+
+```sh
+sha='<commit>'
+sha256sum -c "pulls-review-$sha.tar.gz.sha256" &&
+  docker load -i "pulls-review-$sha.tar.gz" &&
+  docker run --pull=never --rm -p 127.0.0.1:8080:80 "pulls-review:$sha"
+```
+
+Open `http://127.0.0.1:8080`. Loading and running this archive requires no registry access. The browser still needs access to the configured GitLab instance to fetch merge requests.
+
 ## Use in GitHub
 
 You can optionally install userscript to enhance the GitHub interface with pulls.review features.

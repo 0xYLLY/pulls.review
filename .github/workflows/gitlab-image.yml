@@ -1,0 +1,53 @@
+name: GitLab offline image
+
+on:
+  push:
+    branches:
+      - 'gitlab/**'
+      - integration/gitlab
+      - feat/gitlab_support
+      - build/docker-gitlab-ci
+      - 'fix/gitlab-review-security*'
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.repository == '0xYLLY/pulls.review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test generic Linux image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="pulls-review:$GITHUB_SHA"
+          # Only the final filesystem and generic image config belong in the archive.
+          docker build --platform linux/amd64 --provenance=false --sbom=false \
+            --tag "$image" . >/dev/null 2>&1
+          id=$(docker run --detach --pull=never -p 127.0.0.1::80 "$image" 2>/dev/null)
+          trap 'docker rm -f "$id" >/dev/null 2>&1' EXIT
+          address=$(docker port "$id" 80/tcp)
+          curl -fs --retry 10 --retry-connrefused --retry-delay 1 \
+            "http://$address/gl/group/project/-/merge_requests/1?from=bot" \
+            | grep -F 'id="app"' >/dev/null
+      - name: Save image and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="pulls-review-$GITHUB_SHA.tar.gz"
+          docker save "pulls-review:$GITHUB_SHA" | gzip -n > "$file"
+          sha256sum "$file" > "$file.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulls-review-linux-amd64-${{ github.sha }}
+          path: |
+            pulls-review-${{ github.sha }}.tar.gz
+            pulls-review-${{ github.sha }}.tar.gz.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
