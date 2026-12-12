@@ -1,4 +1,4 @@
-# Plan 16 — GitLab CI merge request analysis
+# GitLab CI merge request analysis (Plan 16)
 
 The optional `gitlab-analysis` job in [.gitlab-ci.yml](../.gitlab-ci.yml)
 analyzes one open merge request in the project running the pipeline. The
@@ -83,18 +83,18 @@ when GitLab evaluates job rules. Scope the two secrets to the
 expansion. Never put them in the repository, image, commands, pipeline form,
 job logs or artifacts.
 
-| Variable | Value |
-| --- | --- |
-| `PULLS_REVIEW_ANALYSIS_IMAGE` | Full private registry image reference ending in `@sha256:` and the 64 lowercase hex digits of the approved digest |
-| `PULLS_REVIEW_GITLAB_TOKEN` | Masked, short-lived project bot token with `api` scope and minimum rights to read the MR and write its notes |
-| `PULLS_REVIEW_API_KEY` | Masked credential for the internal model alone |
-| `PULLS_REVIEW_BASE_URL` | Exact `modelBaseUrl` from the runner file |
-| `PULLS_REVIEW_MODEL` | Explicit model ID safe to display in the note |
-| `PULLS_REVIEW_OPENAI_PROTOCOL` | Optional `chat-completions` (default) or `responses` |
-| `PULLS_REVIEW_LOCALE` | Optional supported summary language, default `en` |
-| `PR_SITE_ORIGIN` | Trusted HTTPS review site configured for this GitLab instance, on a separate origin |
-| `PULLS_REVIEW_MR_IID` | Positive decimal MR number within this project, without the `!` |
-| `PULLS_REVIEW_GITLAB_CI` | Set to `true` only after checking all the above |
+| Variable                       | Value                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `PULLS_REVIEW_ANALYSIS_IMAGE`  | Full private registry image reference ending in `@sha256:` and the 64 lowercase hex digits of the approved digest |
+| `PULLS_REVIEW_GITLAB_TOKEN`    | Masked, short-lived project bot token with `api` scope and minimum rights to read the MR and write its notes      |
+| `PULLS_REVIEW_API_KEY`         | Masked credential for the internal model alone                                                                    |
+| `PULLS_REVIEW_BASE_URL`        | Exact `modelBaseUrl` from the runner file                                                                         |
+| `PULLS_REVIEW_MODEL`           | Explicit model ID safe to display in the note                                                                     |
+| `PULLS_REVIEW_OPENAI_PROTOCOL` | Optional `chat-completions` (default) or `responses`                                                              |
+| `PULLS_REVIEW_LOCALE`          | Optional supported summary language, default `en`                                                                 |
+| `PR_SITE_ORIGIN`               | Trusted HTTPS review site configured for this GitLab instance, on a separate origin                               |
+| `PULLS_REVIEW_MR_IID`          | Positive decimal MR number within this project, without the `!`                                                   |
+| `PULLS_REVIEW_GITLAB_CI`       | Set to `true` only after checking all the above                                                                   |
 
 The provider is fixed to OpenAI-compatible. No conventional provider keys,
 public base URLs or model defaults are used. The model receives MR metadata,

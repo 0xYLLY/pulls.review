@@ -65,7 +65,7 @@ export async function runGitlabCi(env: Env, readPins: () => string, analyze: typ
     stage = 'analysis'
     const { result } = await analyze(diff, resolved, locale, { fetch: modelFetch })
     stage = 'head verification or note publication'
-    await sharing.upsert(login, { result, headSha }, own[0])
+    await sharing.upsert(login, { headSha, result }, own[0])
     return { ok: true, message: 'Analysis note saved.' }
   }
   catch {

@@ -107,7 +107,7 @@ afterEach(() => {
   analyze.mockClear()
 })
 
-describe('GitLab CI startup', () => {
+describe('gitlabConfig', () => {
   it.each([
     { GITLAB_CI: '' },
     { PULLS_REVIEW_GITLAB_CI: '1' },
@@ -186,7 +186,7 @@ describe('GitLab CI startup', () => {
   })
 })
 
-describe('GitLab CI analysis', () => {
+describe('runGitlabCi', () => {
   it('publishes only the shared payload and skips the model on a repeat run', async () => {
     const { state, request } = stubGitlab([note(1, 'someone', head)])
     expect((await runGitlabCi(env, pins, analyze)).ok).toBe(true)
