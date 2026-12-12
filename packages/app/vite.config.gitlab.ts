@@ -1,11 +1,13 @@
 import type { Plugin, Rolldown } from 'vite'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { createJiti } from 'jiti'
 import { createGenerator } from 'unocss'
 import { build } from 'vite'
 import { PLACEHOLDERS } from './src/embed/gitlab/config'
-import { createUnoConfig } from './uno.config'
 import { coreAlias } from './vite.config.shared'
+
+const jiti = createJiti(import.meta.url)
 
 /** Served by a deployment, rendered, as `/pulls-review-gitlab.user.js`. */
 export const GITLAB_USERSCRIPT_TEMPLATE = 'pulls-review-gitlab.user.js.template'
@@ -65,6 +67,8 @@ export async function buildGitlabUserscriptTemplate(): Promise<string> {
   const code = await bundle()
   if (code.includes('{{PR_'))
     throw new Error('the GitLab userscript code must not contain a placeholder')
+  // Through jiti, as `vite.config.embed.ts` loads it: the design preset ships TypeScript sources.
+  const { createUnoConfig } = await (jiti.import('./uno.config') as Promise<typeof import('./uno.config')>)
   const uno = await createGenerator(createUnoConfig())
   const { css } = await uno.generate(code, { preflights: true })
   const { version } = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }
