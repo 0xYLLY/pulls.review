@@ -1,5 +1,5 @@
 import type { DiffsPayload } from '../../types/diff'
-import type { Credentials, DiffSource } from '../../types/source'
+import type { Credentials, DiffSource, SourceRef } from '../../types/source'
 import type { MergeRequestRef } from './api'
 import type { DiffVersion } from './position'
 import type { GitlabTokenMeta } from './token-meta'
@@ -8,6 +8,7 @@ import { serializeRef } from '../../types/source'
 import { fetchFileContentAtRef, fetchMergeRequest, fetchMergeRequestCommits, fetchMergeRequestDiffs, fetchRawDiff } from './api'
 import { createGitlabClient } from './client'
 import { normalizeMergeRequest } from './normalize'
+import { createGitlabCommitSource, createGitlabCompareSource } from './refs'
 import { createGitlabReviewsApi } from './reviews'
 import { createGitlabSharingApi } from './sharing'
 import { fetchGitlabTokenMeta } from './token-meta'
@@ -75,5 +76,19 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
     reviews: createGitlabReviewsApi(client, mr, versionAt),
     sharing: createGitlabSharingApi(client, mr),
     auth: 'gitlab-token',
+  }
+}
+
+/** Every ref kind GitLab serves. */
+export type GitlabRef = Extract<SourceRef, { kind: 'gitlab-mr' | 'gitlab-compare' | 'gitlab-commit' }>
+
+export function createGitlabSource(ref: GitlabRef, credentials?: Credentials, options?: GitlabSourceOptions): DiffSource {
+  switch (ref.kind) {
+    case 'gitlab-mr':
+      return createGitlabMergeRequestSource(ref, credentials, options)
+    case 'gitlab-compare':
+      return createGitlabCompareSource(ref, credentials)
+    case 'gitlab-commit':
+      return createGitlabCommitSource(ref, credentials)
   }
 }

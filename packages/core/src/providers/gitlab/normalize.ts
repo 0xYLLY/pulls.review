@@ -1,4 +1,4 @@
-import type { DiffsPayload, FileChange, FileChangeStatus, PullRequestState } from '../../types/diff'
+import type { Commit, DiffsPayload, FileChange, FileChangeStatus, PullRequestState } from '../../types/diff'
 import type { GitlabCommitJson, GitlabDiffJson, GitlabMergeRequestJson, MergeRequestRef } from './api'
 import { computeContentHash, countChanges, parseHunks, parsePatch } from '../../patch-parser'
 
@@ -14,8 +14,10 @@ function resolveStatus(diff: GitlabDiffJson): FileChangeStatus {
  * One listing entry as a `FileChange`. The listing is the source of truth for which
  * files changed and how; `raw` (the same file from the raw diff, when there is one)
  * supplies the blob sha, the binary marker and a patch the listing left out.
+ * `version` keys a file with no patch, so it names the commits the diff compares, resolved
+ * (never a branch name): a merge request's head sha, or both sides of a commit or compare.
  */
-async function normalizeFile(diff: GitlabDiffJson, raw: FileChange | undefined, headSha: string): Promise<FileChange> {
+export async function normalizeGitlabFile(diff: GitlabDiffJson, raw: FileChange | undefined, version: string): Promise<FileChange> {
   const listed = parseHunks(diff.diff.split('\n'))
   const hunks = listed.length > 0 ? listed : raw?.hunks ?? []
   const patchOmitted = hunks.length === 0 && !raw && (diff.collapsed || diff.too_large)
@@ -26,10 +28,10 @@ async function normalizeFile(diff: GitlabDiffJson, raw: FileChange | undefined, 
     ...countChanges(hunks),
     isBinary: raw?.isBinary ?? diff.diff.startsWith('Binary files '),
     // Without a blob sha: a patch hashes to a key that holds while the patch does, and a
-    // file with no patch (binary, pure rename, left out) gets one that lasts until the next push.
+    // file with no patch (binary, pure rename, left out) gets one that lasts while `version` does.
     sha: raw?.sha ?? (hunks.length > 0
       ? await computeContentHash(`${diff.old_path}\n${diff.new_path}\n${diff.diff}`)
-      : `${headSha}:${diff.new_path}`),
+      : `${version}:${diff.new_path}`),
     hunks,
     truncated: patchOmitted ? true : undefined,
   }
@@ -46,6 +48,10 @@ function resolveState(mr: GitlabMergeRequestJson): PullRequestState {
 /** `true` when GitLab reports more changed files than the listing returned. */
 function isIncomplete(changesCount: string | null, listed: number): boolean {
   return changesCount !== null && (changesCount.endsWith('+') || Number(changesCount) > listed)
+}
+
+export function toGitlabCommit({ id, message, author_name, authored_date }: GitlabCommitJson): Commit {
+  return { sha: id, message, author: author_name ? { name: author_name } : undefined, date: authored_date }
 }
 
 /** `rawDiff` is the merge request's raw git diff, or `undefined` when the instance can't serve one. */
@@ -71,8 +77,8 @@ export async function normalizeMergeRequest(
     createdAt: mr.created_at,
     updatedAt: mr.updated_at,
     pullRequest: { state: resolveState(mr) },
-    commits: commits.map(({ id, message }) => ({ sha: id, message })).reverse(),
-    files: await Promise.all(diffs.map(diff => normalizeFile(diff, rawByPath.get(diff.new_path), headSha))),
+    commits: commits.map(toGitlabCommit).reverse(),
+    files: await Promise.all(diffs.map(diff => normalizeGitlabFile(diff, rawByPath.get(diff.new_path), headSha))),
     incomplete: isIncomplete(mr.changes_count, diffs.length) ? true : undefined,
   }
 }

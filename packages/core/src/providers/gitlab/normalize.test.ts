@@ -76,6 +76,13 @@ describe('normalizeMergeRequest', () => {
     expect(payload.commits).toEqual([{ sha: 'c1', message: 'first' }, { sha: 'c2', message: 'second' }])
   })
 
+  it('keeps each commit\'s author name and date', async () => {
+    const payload = await normalizeMergeRequest('gitlab.com', ref, mr, [], [
+      { id: 'c1', message: 'first', author_name: 'Ada Lovelace', authored_date: '2026-01-01T00:00:00Z' },
+    ], undefined)
+    expect(payload.commits).toEqual([{ sha: 'c1', message: 'first', author: { name: 'Ada Lovelace' }, date: '2026-01-01T00:00:00Z' }])
+  })
+
   it.each([
     [{ state: 'opened', draft: true }, 'draft'],
     [{ state: 'merged', draft: false }, 'merged'],

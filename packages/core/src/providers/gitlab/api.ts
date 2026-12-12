@@ -43,9 +43,34 @@ export interface GitlabDiffJson {
   too_large?: boolean
 }
 
+/** A commit as the merge request commits, repository commits and compare endpoints list it. */
 export interface GitlabCommitJson {
   id: string
   message: string
+  /** The author's display name, not a username. */
+  author_name?: string
+  authored_date?: string
+}
+
+/** One commit read on its own. */
+export interface GitlabSingleCommitJson extends GitlabCommitJson {
+  short_id: string
+  title: string
+  /** The first is the parent the commit's diff is against; empty for a root commit. */
+  parent_ids: string[]
+  web_url: string
+}
+
+export interface GitlabCompareJson {
+  /** The head commit; `null` when there is none to compare. */
+  commit: GitlabCommitJson | null
+  /** Oldest first. */
+  commits: GitlabCommitJson[]
+  diffs: GitlabDiffJson[]
+  /** GitLab stopped at its size or time limit, and `diffs` may be missing files. */
+  compare_timeout: boolean
+  compare_same_ref: boolean
+  web_url: string
 }
 
 export function mergeRequestPath({ project, iid }: MergeRequestRef): string {
@@ -85,6 +110,32 @@ export async function fetchRawDiff(client: GitlabClient, mr: MergeRequestRef): P
       return undefined
     throw err
   }
+}
+
+function repositoryPath(project: string): string {
+  return `/projects/${encodeProject(project)}/repository`
+}
+
+/** `sha` may be a full or short sha, a branch or a tag; the answer names the commit it resolves to now. */
+export async function fetchCommit(client: GitlabClient, project: string, sha: string): Promise<GitlabSingleCommitJson> {
+  return (await client.request(`${repositoryPath(project)}/commits/${encodeURIComponent(sha)}`)).json()
+}
+
+/** A commit's changed files against its first parent, up to the instance's file limit. */
+export function fetchCommitDiffs(client: GitlabClient, project: string, sha: string): Promise<GitlabDiffJson[]> {
+  return client.paginate(`${repositoryPath(project)}/commits/${encodeURIComponent(sha)}/diff`)
+}
+
+/** What `head` adds since it forked from `base` (`straight=false` compares against their merge base). */
+export async function fetchCompare(client: GitlabClient, project: string, base: string, head: string): Promise<GitlabCompareJson> {
+  return (await client.request(`${repositoryPath(project)}/compare?from=${encodeURIComponent(base)}&to=${encodeURIComponent(head)}&straight=false`)).json()
+}
+
+/** The commit `head` forked from `base` at. */
+export async function fetchMergeBase(client: GitlabClient, project: string, base: string, head: string): Promise<string> {
+  const refs = [base, head].map(ref => `refs%5B%5D=${encodeURIComponent(ref)}`).join('&')
+  const commit: GitlabCommitJson = await (await client.request(`${repositoryPath(project)}/merge_base?${refs}`)).json()
+  return commit.id
 }
 
 /**

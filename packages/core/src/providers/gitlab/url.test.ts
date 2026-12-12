@@ -46,6 +46,54 @@ describe('parseGitlabUrl', () => {
     expect(parseGitlabUrl('https://gitlabxexample.com:8443/group/project/-/merge_requests/9', host)).toBeUndefined()
   })
 
+  it('reads a commit under any depth of namespaces', () => {
+    const sha = 'a'.repeat(40)
+    expect(parseGitlabUrl(`https://gitlab.com/group/sub/deeper/project/-/commit/${sha}`))
+      .toEqual({ kind: 'gitlab-commit', host: 'gitlab.com', project: 'group/sub/deeper/project', sha })
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/commit/abc1234/pipelines?view=1#top'))
+      .toEqual({ kind: 'gitlab-commit', host: 'gitlab.com', project: 'group/project', sha: 'abc1234' })
+    // A commit list is the project's history, not one commit.
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/commits/main'))
+      .toEqual({ kind: 'gitlab-project', host: 'gitlab.com', project: 'group/project' })
+  })
+
+  it('reads a compare, with refs that hold slashes or are percent-encoded', () => {
+    const compare = (base: string, head: string) => ({ kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/sub/project', base, head })
+    expect(parseGitlabUrl('https://gitlab.com/group/sub/project/-/compare/main...feature/x'))
+      .toEqual(compare('main', 'feature/x'))
+    expect(parseGitlabUrl('https://gitlab.com/group/sub/project/-/compare/release%2F1.0...fix%23123%2Bmore'))
+      .toEqual(compare('release/1.0', 'fix#123+more'))
+    expect(parseGitlabUrl('https://gitlab.com/group/sub/project/-/compare/v1.0...v1.1?page=2#diff'))
+      .toEqual(compare('v1.0', 'v1.1'))
+  })
+
+  it('reads a compare\'s from and to query, without taking + for a space', () => {
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare?from=main&to=feat%2Fa+b'))
+      .toEqual({ kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: 'main', head: 'feat/a+b' })
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare/?to=feat&from=main'))
+      .toEqual({ kind: 'gitlab-compare', host: 'gitlab.com', project: 'group/project', base: 'main', head: 'feat' })
+  })
+
+  it('opens the project for a compare it cannot show as GitLab means it', () => {
+    const project = { kind: 'gitlab-project', host: 'gitlab.com', project: 'group/project' }
+    // Straight (two-dot) and cross-project compares are other diffs than the merge-base one.
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare/main...feat?straight=true')).toEqual(project)
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare/main...feat?from_project_id=7')).toEqual(project)
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare')).toEqual(project)
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare?from=main')).toEqual(project)
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare/main..feat')).toEqual(project)
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare/...feat')).toEqual(project)
+    expect(parseGitlabUrl('https://gitlab.com/group/project/-/compare/main...%E0%A4')).toEqual(project)
+  })
+
+  it('keeps the commit a merge request link points at', () => {
+    const sha = 'b'.repeat(40)
+    expect(parseGitlabUrl(`https://gitlab.com/group/sub/project/-/merge_requests/12/diffs?commit_id=${sha}`))
+      .toEqual({ kind: 'gitlab-mr', host: 'gitlab.com', project: 'group/sub/project', iid: '12', commit: sha })
+    expect(parseGitlabUrl('https://gitlab.com/group/sub/project/-/merge_requests/12/commits'))
+      .toEqual({ kind: 'gitlab-mr', host: 'gitlab.com', project: 'group/sub/project', iid: '12' })
+  })
+
   it('shares no input with the GitHub parser', () => {
     expect(parseGithubUrl('https://gitlab.com/group/project/-/merge_requests/123')).toBeUndefined()
     expect(parseGithubUrl('group/project!123')).toBeUndefined()

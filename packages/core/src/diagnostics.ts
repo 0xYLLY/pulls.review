@@ -41,6 +41,16 @@ export const diagnostics = defineDiagnostics({
       why: 'GitLab did not accept the approval.',
       fix: 'You may be the author, have approved already, or not be an eligible approver.',
     },
+    reviewBaselineRewritten: {
+      why: (p: { sha: string }) => `The commit last marked as reviewed (${p.sha.slice(0, 8)}) is no longer in this merge request's history; it was rebased or force-pushed.`,
+      fix: 'Review all changes; files you reviewed that did not change keep their marks.',
+      data: (p: { sha: string }) => ({ sha: p.sha }),
+    },
+    reviewBaselineUnavailable: {
+      why: (p: { sha: string }) => `The commit last marked as reviewed (${p.sha.slice(0, 8)}) is no longer available.`,
+      fix: 'Review all changes; files you reviewed that did not change keep their marks.',
+      data: (p: { sha: string }) => ({ sha: p.sha }),
+    },
     commentTooLarge: {
       why: (p: { n: number }) => `The analysis is too large to post as a comment (${p.n} characters).`,
       data: (p: { n: number }) => ({ n: p.n }),
