@@ -129,7 +129,7 @@ describe('gitlab reviews', () => {
     expect(threads).toMatchObject([{ rootId: 5, threadId: 'd1', path: 'a.ts', side: 'additions', line: 2, outdated: false }])
   })
 
-  it('places a comment on the version the reviewer loaded, fetching it when the diff came from the cache', async () => {
+  it('fetches the requested version for a standalone comment without a displayed diff', async () => {
     const calls = stubGitlab({ ...reviewRoutes, [`POST ${API}/discussions`]: () => ({}) })
     const { reviews } = createGitlabMergeRequestSource(ref, credentials)
 

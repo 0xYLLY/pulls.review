@@ -30,7 +30,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function setup(scope = 'api') {
+async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy' | 'current') {
   const responses = structuredClone(MERGE_REQUEST_RESPONSES)
   const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean }[] }[])[1]!
   for (const note of discussion.notes)
@@ -73,6 +73,17 @@ async function setup(scope = 'api') {
       : { login: 'ada', scopes: ['read_api'] },
   })
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
+  if (cached) {
+    const seed = createGitlabMergeRequestSource(MERGE_REQUEST_REF, settingsCredentials)
+    const diff = await seed.fetch()
+    if (cached === 'legacy')
+      delete diff.startSha
+    await cache.diffs.putDiff(await seed.key(), diff, diff.head!.sha)
+    if (cached === 'base_sha' || cached === 'start_sha') {
+      const details = responses[api] as { diff_refs: typeof MERGE_REQUEST_SHAS }
+      details.diff_refs[cached] = 'retargeted'
+    }
+  }
   const snapshot = vi.spyOn(cache.diffs, 'setReviewData')
   storeScope = effectScope()
   const store = storeScope.run(() => createDiffsStore(source, { cache }))!
@@ -237,6 +248,20 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     await expect(reviews.addComment(target, 'now', 'single')).rejects.toMatchObject({ name: 'diffOutdated' })
     await expect(reviews.drafts!.finish('publish', [reviews.drafts!.notes[0]!])).rejects.toMatchObject({ name: 'diffOutdated' })
     expect(writes).toEqual([])
+  })
+
+  it.each(['base_sha', 'start_sha', 'legacy'] as const)('rejects writes on a cache hit with unchanged head but unverified refs (%s)', async (cached) => {
+    const { reviews, writes } = await setup('api', cached)
+    await expect(reviews.drafts!.create(target, 'later')).rejects.toMatchObject({ name: 'diffOutdated' })
+    await expect(reviews.addComment(target, 'now', 'single')).rejects.toMatchObject({ name: 'diffOutdated' })
+    await expect(reviews.drafts!.finish('publish', [reviews.drafts!.notes[0]!])).rejects.toMatchObject({ name: 'diffOutdated' })
+    expect(writes).toEqual([])
+  })
+
+  it('retains all three position refs through a cache round trip', async () => {
+    const { reviews, writes } = await setup('api', 'current')
+    await reviews.addComment(target, 'now', 'single')
+    expect(writes[0]?.body).toMatchObject({ position })
   })
 
   it('blocks publishing an old draft even when the displayed head is current', async () => {

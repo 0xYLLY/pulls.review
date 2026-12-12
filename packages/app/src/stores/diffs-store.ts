@@ -196,6 +196,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
    */
   async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed'>) {
     diff.value = entry.diff
+    source.onDisplay?.(entry.diff)
     cacheKey.value = key
     changedSinceReviewed.value = new Set(entry.changedSinceReviewed)
     analyzedBy.value = { ...entry.analyzedBy, 'rule-based': await ruleBasedAdapter.analyze(entry.diff) }
