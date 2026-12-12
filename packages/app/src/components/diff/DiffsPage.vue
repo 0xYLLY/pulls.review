@@ -366,7 +366,10 @@ function refreshFromBanner() {
                 :style="descriptionClamped ? { maxHeight: `${DESCRIPTION_COLLAPSED_HEIGHT}px` } : undefined"
               >
                 <div ref="descriptionBody">
-                  <Suspense>
+                  <p v-if="diff.ref.kind === 'gitlab-commit'" class="whitespace-pre-wrap break-words">
+                    {{ diff.description }}
+                  </p>
+                  <Suspense v-else>
                     <Markdown :value="diff.description" v-bind="descriptionMarkdown" class="description-markdown min-w-0" />
                   </Suspense>
                 </div>

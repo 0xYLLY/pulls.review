@@ -64,6 +64,23 @@ describe('diffsPage virtualizer root', () => {
   })
 })
 
+it('shows GitLab commit messages as text without loading Markdown or HTML images', () => {
+  const description = '![badge](https://example.com/badge.png)\n<img src="https://example.com/image.png">'
+  const store = createMockDiffsStore({
+    diff: {
+      ...partiallyReviewed.diff as DiffsPayload,
+      ref: { kind: 'gitlab-commit', host: 'gitlab.com', project: 'group/project', sha: 'abc123' },
+      description,
+    },
+    grouped: partiallyReviewed.grouped as GroupedResult,
+  })
+  const wrapper = shallowMount(DiffsPage, { props: { store, document }, global: { plugins: [i18n] }, attachTo: document.body })
+  wrappers.push(wrapper)
+
+  expect(wrapper.text()).toContain(description)
+  expect(wrapper.find('img').exists()).toBe(false)
+})
+
 describe('diffsPage drawer navigation', () => {
   const paths = ['a/index.ts', 'b/"index".ts']
 
