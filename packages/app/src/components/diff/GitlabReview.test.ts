@@ -187,6 +187,19 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     expect(reviews.drafts!.notes).toEqual([])
   })
 
+  it('ignores a draft list returned after the store scope stops', async () => {
+    const { reviews } = await setup()
+    const waitForList = pauseResponse('/draft_notes?per_page=100&page=1')
+    const pending = reviews.drafts!.load()
+    const release = await waitForList()
+    storeScope.stop()
+    release()
+    await pending
+    expect(reviews.drafts!.notes).toEqual([])
+    expect(reviews.drafts!.available).toBe(false)
+    expect(reviews.drafts!.error).toBeUndefined()
+  })
+
   it('stops before publishing if credentials change during the draft preflight', async () => {
     const { reviews, writes } = await setup()
     const drafts = reviews.drafts!
@@ -290,6 +303,22 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     expect(writes).toEqual([])
     expect(shared.error).toBeUndefined()
     expect(shared.canShare).toBe(true)
+  })
+
+  it('ignores a late share response after the next viewer has shared', async () => {
+    const { shared, cache, key, writes } = await setupSharing()
+    const waitForPost = pauseResponse('/notes')
+    const pending = shared.share()
+    const release = await waitForPost()
+    setToken('writable')
+    await flushPromises()
+    await shared.share()
+    release()
+    await pending
+    expect(writes.map(write => write.method)).toEqual(['POST', 'POST'])
+    expect(shared.ownComment?.id).toBe(2)
+    expect(shared.error).toBeUndefined()
+    expect((await cache.diffs.get(key))?.sharedComment).toMatchObject({ login: 'ada', id: 2 })
   })
 
   it('uses initials for GitLab authors without avatars in history and summaries', async () => {

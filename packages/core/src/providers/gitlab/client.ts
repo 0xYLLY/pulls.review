@@ -52,6 +52,7 @@ export function createGitlabClient(host: string, credentials?: Credentials): Git
   const token = async () => credentials?.gitlabToken?.(host)
 
   async function request(path: string, options: GitlabRequestOptions = {}): Promise<Response> {
+    options.signal?.throwIfAborted()
     const auth = await token()
     options.signal?.throwIfAborted()
     const headers: Record<string, string> = {}
