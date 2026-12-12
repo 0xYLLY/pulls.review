@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FileChange } from '@pulls.review/core/types'
 import type { CommitNav } from '../../composables/useCommitView'
 import type { DiffsStore } from '../../stores/types'
 import type { ChatDraft } from '../chat/chat-quotes'
@@ -10,7 +11,7 @@ import mermaid from '@comark/vue/plugins/mermaid'
 import { Virtualizer } from '@pierre/diffs'
 import { useElementBounding, useElementSize, useEventListener } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useId, useTemplateRef, watch } from 'vue'
-import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
+import { scrollToElement } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
 import { autoRefresh } from '../../state/auto-refresh'
 import { CHAT_PANEL_DOCK_MIN_WIDTH } from '../../state/chat-panel'
@@ -170,20 +171,29 @@ watch([groups, headerHeight], () => nextTick(() => {
   updateVisibleFiles()
 }), { immediate: true })
 
-function scrollToGroup(key: string) {
+function expandGroup(key: string, parentKey?: string) {
+  if (parentKey)
+    collapsedGroups.delete(parentKey)
   collapsedGroups.delete(key)
+}
+
+function scrollToGroup(key: string, parentKey?: string) {
+  expandGroup(key, parentKey)
   nextTick(() => {
     scrollToElement((props.document ?? document).getElementById(`group-${key}`))
   })
 }
 
-function selectFileFromDrawer(sha: string, groupKey: string, parentKey?: string) {
-  if (parentKey)
-    collapsedGroups.delete(parentKey)
-  collapsedGroups.delete(groupKey)
-  fileCollapse.set(sha, false)
+function selectFileFromDrawer(file: FileChange, groupKey: string, parentKey?: string) {
+  expandGroup(groupKey, parentKey)
+  fileCollapse.set(file.sha, false)
   nextTick(() => {
-    scrollToFile(props.document ?? document, sha)
+    // Identical files share a blob SHA. Match the path literally within the selected group.
+    const group = (props.document ?? document).getElementById(`group-${groupKey}`)
+    if (group) {
+      const markers = group.querySelectorAll<HTMLElement>('[data-file-start]')
+      scrollToElement([...markers].find(marker => marker.dataset.filePath === file.path))
+    }
   })
 }
 
