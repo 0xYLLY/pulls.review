@@ -96,6 +96,7 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
   }
 
   return reactive({
+    auth: opts.access.auth,
     drafts,
     supports: api.supports,
     threads: computed(() => data.value.threads),

@@ -59,6 +59,7 @@ async function sendReply() {
         v-for="comment in thread.comments"
         :key="comment.id"
         :comment="comment"
+        :auth="reviews.auth"
         :is-viewer="canWrite && !!comment.author && comment.author.login === reviews.viewerLogin"
         :busy="busy"
         @edit="run(() => reviews.editComment(comment.id, $event))"

@@ -11,6 +11,7 @@ import { i18n } from '../../i18n'
 import { settings } from '../../state/settings'
 import { createDiffsStore } from '../../stores/diffs-store'
 import DiffPrMeta from './DiffPrMeta.vue'
+import ReviewSummaries from './ReviewSummaries.vue'
 
 const target = { path: 'src/upload.ts', side: 'additions', line: 2 } as const
 const position = { position_type: 'text', ...MERGE_REQUEST_SHAS, new_path: target.path, old_path: target.path, new_line: 2 }
@@ -32,9 +33,11 @@ afterEach(() => {
 
 async function setup(scope = 'api', cached?: 'base_sha' | 'start_sha' | 'legacy' | 'current') {
   const responses = structuredClone(MERGE_REQUEST_RESPONSES)
-  const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean }[] }[])[1]!
-  for (const note of discussion.notes)
+  const discussion = (responses[`${api}/discussions?per_page=100&page=1`] as { notes: { resolved: boolean, author: { avatar_url: string | null } }[] }[])[1]!
+  for (const note of discussion.notes) {
     note.resolved = true
+    note.author.avatar_url = null
+  }
   const drafts = [1, 2, 3].map(id => ({ id, note: `private note ${id}`, position: { ...position }, resolve_discussion: false }))
   drafts[2]!.position.head_sha = 'old'
   const writes: { path: string, method: string, body: unknown }[] = []
@@ -159,6 +162,23 @@ describe('merge request reviews from GitLab REST to the diff header', () => {
     expect(writes).toEqual([])
     expect(drafts.busy).toBe(false)
     expect(drafts.error).toBeUndefined()
+  })
+
+  it('uses initials for GitLab authors without avatars in history and summaries', async () => {
+    const { reviews } = await setup()
+    await click('1 resolved')
+    const cards = document.body.querySelectorAll('article header [role="img"]')
+    expect(Array.from(cards, card => card.textContent)).toEqual(['B', 'A'])
+    expect(document.body.querySelector('article header img')).toBeNull()
+
+    const summaries = mount(ReviewSummaries, {
+      props: { summaries: reviews.summaries, auth: reviews.auth },
+      global: { plugins: [i18n] },
+    })
+    await summaries.get('button').trigger('click')
+    expect(summaries.get('[role="img"]').text()).toBe('B')
+    expect(summaries.find('img').exists()).toBe(false)
+    summaries.unmount()
   })
 
   it('reopens a resolved discussion and reloads the thread', async () => {
