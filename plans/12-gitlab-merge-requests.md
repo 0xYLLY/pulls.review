@@ -82,10 +82,11 @@ GitLab has no review object. The `ReviewsApi` contract maps like this:
 `pendingReview: false` and `requestChanges: false`, and the view then offers
 neither "Start a review" nor "Request changes":
 
-- Draft notes hold comments back like a pending review, but they have their own
-  ids and no review to belong to; the contract's `PendingReview` does not
-  describe them.
-- GitLab documents no REST call for requesting changes.
+- Draft notes have their own IDs. [Plan 14](./14-gitlab-review-interactions.md)
+  covers saving, publishing and discarding them through `ReviewsApi.drafts`,
+  reopening resolved discussions and using merge request terminology.
+- The app offers immediate comments and SHA-pinned approvals. It does not
+  submit a reviewer state through GitLab's bulk draft endpoint.
 
 ### Positions
 
@@ -153,10 +154,8 @@ at `https://pulls.review/gl/@{host}/...`, which such a deployment cannot open.
 
 ## Known gaps
 
-- The view hides resolved threads, so `unresolveThread` has no button.
 - The list has no approval state, pipeline status or diff size: GitLab's
   listing does not carry them.
-- Interface text says "pull request" for a merge request.
 - A namespace has no avatar to fetch by name; lists show its initial.
 - A merge request cannot be read one commit at a time: there is no GitLab
   commit source, so `commitSourceForRef` returns nothing and the commit list

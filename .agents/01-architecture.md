@@ -109,9 +109,10 @@ analysis strategy later never touches the view layer:
     listing names the files; the raw diff supplies blob shas, binary markers
     and the patches the listing left out. A listing GitLab cut at its file
     limit sets `DiffsPayload.incomplete`, shown as a banner. Its `reviews`
-    reports `supports: { pendingReview: false, requestChanges: false }` (a
-    comment posts at once, approving is its own call), and the view offers
-    only what `supports` allows. The ref carries its `host`. A build serves
+    reports `supports: { pendingReview: false, requestChanges: false }`.
+    Immediate comments and approvals are separate from private draft notes
+    (`reviews.drafts`, [Plan 14](../plans/14-gitlab-review-interactions.md)).
+    The ref carries its `host`. A build serves
     one instance under `/gl/...`: gitlab.com, or the host `PR_GITLAB_HOST`
     named at build time (`app/gitlab-host.ts`).
   - Every payload with history carries `commits` (oldest first, with author
