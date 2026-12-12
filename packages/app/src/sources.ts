@@ -2,7 +2,7 @@ import type { Credentials, DiffSource, RepositoryRef } from '@pulls.review/core/
 import type { RoutableRef } from './source-routes'
 import type { PullRequestListSource } from './stores/pull-request-list-store'
 import { createGithubClient, createGithubSource, fetchOpenPullRequests } from '@pulls.review/core/github'
-import { createGitlabClient, createGitlabMergeRequestSource, fetchOpenMergeRequests } from '@pulls.review/core/gitlab'
+import { createGitlabClient, createGitlabSource, fetchOpenMergeRequests } from '@pulls.review/core/gitlab'
 import { resolveStoredTokenMeta } from './composables/useGithubTokenMeta'
 import { resolveStoredGitlabTokenMeta } from './composables/useGitlabTokenMeta'
 import { repositoryName } from './source-routes'
@@ -14,16 +14,26 @@ import { repositoryName } from './source-routes'
 
 /** The live source behind a routable ref, looking tokens up through this browser's meta cache. */
 export function createSourceForRef(ref: RoutableRef, credentials: Credentials): DiffSource {
-  return ref.kind === 'gitlab-mr'
-    ? createGitlabMergeRequestSource(ref, credentials, { tokenMeta: (_host, token) => resolveStoredGitlabTokenMeta(token) })
-    : createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta })
+  switch (ref.kind) {
+    case 'gitlab-mr':
+    case 'gitlab-compare':
+    case 'gitlab-commit':
+      return createGitlabSource(ref, credentials, { tokenMeta: (_host, token) => resolveStoredGitlabTokenMeta(token) })
+    default:
+      return createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta })
+  }
 }
 
 /** Builds the source of one commit of a ref's repository; `undefined` where the host has no commit source. */
 export function commitSourceForRef(ref: RoutableRef, credentials: Credentials): ((sha: string) => DiffSource) | undefined {
-  if (ref.kind === 'gitlab-mr')
-    return undefined
-  return sha => createSourceForRef({ kind: 'github-commit', owner: ref.owner, repo: ref.repo, sha }, credentials)
+  switch (ref.kind) {
+    case 'gitlab-mr':
+    case 'gitlab-compare':
+    case 'gitlab-commit':
+      return sha => createSourceForRef({ kind: 'gitlab-commit', host: ref.host, project: ref.project, sha }, credentials)
+    default:
+      return sha => createSourceForRef({ kind: 'github-commit', owner: ref.owner, repo: ref.repo, sha }, credentials)
+  }
 }
 
 /** A repository's open pull requests, with where its header links to on the host. */

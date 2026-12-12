@@ -24,13 +24,13 @@ afterEach(() => {
   scrollTo.mockReset()
 })
 
-async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true } = {}) {
+async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true, auth }: { commitSource?: boolean, auth?: DiffSource['auth'] } = {}) {
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
   const fetched: string[] = []
   let view!: ReturnType<typeof useCommitView>
   const Page = defineComponent({
     setup() {
-      const parent = createDiffsStore(source({ ...parentPayload, commits }), { cache })
+      const parent = createDiffsStore({ ...source({ ...parentPayload, commits }), auth }, { cache })
       const sourceFor = (sha: string) => {
         fetched.push(sha)
         return source({ ref: { kind: 'paste', hash: sha }, title: `commit ${sha}` })
@@ -53,6 +53,11 @@ describe('useCommitView', () => {
 
     expect(view.store.value.diff?.title).toBe('parent')
     expect(view.commitNav.value).toMatchObject({ commits: COMMITS, selected: undefined })
+  })
+
+  it('names the host its commits\' authors are on', async () => {
+    const { view } = await setup('/diff', COMMITS, { auth: 'gitlab-token' })
+    expect(view.commitNav.value?.auth).toBe('gitlab-token')
   })
 
   it('offers no navigation for a diff with a single commit', async () => {

@@ -61,7 +61,7 @@ function subject(message: string) {
         <div class="max-h-80 overflow-auto">
           <OverlayDropdownRadioItem v-for="commit in nav.commits" :key="commit.sha" :value="commit.sha">
             <span class="max-w-120 min-w-0 flex items-center gap-2" :title="commit.message">
-              <GithubAvatar v-if="commit.author" :login="commit.author.name" :avatar-url="commit.author.avatarUrl" :size="16" />
+              <GithubAvatar v-if="commit.author" :login="commit.author.name" :avatar-url="commit.author.avatarUrl" :auth="nav.auth" :size="16" />
               <span class="min-w-0 flex-1 truncate">{{ subject(commit.message) }}</span>
               <code class="shrink-0 text-xs font-mono op-fade">{{ commit.sha.slice(0, 7) }}</code>
               <time v-if="commit.date" :datetime="commit.date" class="shrink-0 text-xs op-fade">{{ formatTimeAgo(new Date(commit.date), locale) }}</time>

@@ -10,7 +10,7 @@ import { GITLAB_HOST } from './gitlab-host'
  */
 
 /** Every ref kind with a page of its own in this build. */
-export type RoutableRef = Extract<SourceRef, { kind: 'github-pr' | 'github-compare' | 'github-commit' | 'gitlab-mr' }>
+export type RoutableRef = Extract<SourceRef, { kind: 'github-pr' | 'github-compare' | 'github-commit' | 'gitlab-mr' | 'gitlab-compare' | 'gitlab-commit' }>
 
 /**
  * A project path on this build's GitLab instance: two or more segments, to any depth.
@@ -20,6 +20,16 @@ export type RoutableRef = Extract<SourceRef, { kind: 'github-pr' | 'github-compa
  */
 // vue-router ends a param's pattern at the first `)`, so the inner group's is escaped.
 const GITLAB_PROJECT = ':project([^/@][^/]*(?:/[^/-][^/]*\\)+)'
+
+/**
+ * A GitLab ref as path text. A branch or tag may hold `#`, `?`, `%` or `+`, so each is
+ * escaped; the route reads it back decoded. A compare keeps its slashes, which its route
+ * takes, and a commit's one segment escapes them too.
+ */
+function encodeGitlabRef(ref: string, { keepSlashes }: { keepSlashes: boolean }): string {
+  const encoded = encodeURIComponent(ref)
+  return keepSlashes ? encoded.replace(/%2F/gi, '/') : encoded
+}
 
 /** One route per routable ref kind, named after the kind so a route reads back into its ref. */
 export function routes(component: () => Promise<RouteComponent>): RouteRecordRaw[] {
@@ -31,6 +41,8 @@ export function routes(component: () => Promise<RouteComponent>): RouteRecordRaw
     { name: 'github-compare', path: '/gh/:owner/:repo/compare/:range(.+\\.\\.\\..+)', component, props },
     { name: 'github-commit', path: '/gh/:owner/:repo/commit/:sha', component, props },
     { name: 'gitlab-mr', path: `/gl/${GITLAB_PROJECT}/-/merge_requests/:iid(\\d+)`, component, props },
+    { name: 'gitlab-compare', path: `/gl/${GITLAB_PROJECT}/-/compare/:range(.+\\.\\.\\..+)`, component, props },
+    { name: 'gitlab-commit', path: `/gl/${GITLAB_PROJECT}/-/commit/:sha`, component, props },
   ]
 }
 
@@ -55,6 +67,12 @@ export function routeForRef(ref: SourceRef): string | undefined {
       return `/gh/${ref.owner}/${ref.repo}/commit/${ref.sha}`
     case 'gitlab-mr':
       return `${gitlabRoot(ref.host)}${ref.project}/-/merge_requests/${ref.iid}`
+    case 'gitlab-compare': {
+      const [base, head] = [ref.base, ref.head].map(side => encodeGitlabRef(side, { keepSlashes: true }))
+      return `${gitlabRoot(ref.host)}${ref.project}/-/compare/${base}...${head}`
+    }
+    case 'gitlab-commit':
+      return `${gitlabRoot(ref.host)}${ref.project}/-/commit/${encodeGitlabRef(ref.sha, { keepSlashes: false })}`
     case 'paste':
       // Deliberately unroutable: a paste has no live source to reopen from a link.
       return undefined
@@ -77,6 +95,12 @@ export function refFromRoute(route: Pick<RouteLocation, 'name' | 'params'>): Rou
       return { kind: 'github-commit', owner: param('owner'), repo: param('repo'), sha: param('sha') }
     case 'gitlab-mr':
       return { kind: 'gitlab-mr', host: GITLAB_HOST, project: param('project'), iid: param('iid') }
+    case 'gitlab-compare': {
+      const range = splitRange(param('range'))
+      return range && { kind: 'gitlab-compare', host: GITLAB_HOST, project: param('project'), ...range }
+    }
+    case 'gitlab-commit':
+      return { kind: 'gitlab-commit', host: GITLAB_HOST, project: param('project'), sha: param('sha') }
   }
 }
 
@@ -116,6 +140,8 @@ function repositoryOf(ref: SourceRef): RepositoryRef | undefined {
     case 'github-commit':
       return { kind: 'github-repo', owner: ref.owner, repo: ref.repo }
     case 'gitlab-mr':
+    case 'gitlab-compare':
+    case 'gitlab-commit':
       return { kind: 'gitlab-project', host: ref.host, project: ref.project }
   }
 }
@@ -132,13 +158,20 @@ export function parentForRef(ref: SourceRef): { route: string, label: string } |
 /**
  * A pasted URL of github.com or of this build's GitLab instance (or the
  * `owner/repo#123` and `group/project!123` shorthands) as an app route: a pull request, merge request,
- * compare or commit opens its diff, a repository or project its list.
+ * compare or commit opens its diff, a repository or project its list. A merge request's
+ * link to one of its commits opens the merge request at that commit.
  */
 export function routeFromUrl(text: string): string | undefined {
   // GitLab first: a project may be named like a host, and `gitlab.com/github.com/...` is a GitLab URL.
   const gitlab = parseGitlabUrl(text, GITLAB_HOST)
+  if (gitlab?.kind === 'gitlab-project')
+    return repositoryRoute(gitlab)
+  if (gitlab?.kind === 'gitlab-mr' && gitlab.commit) {
+    const { commit, ...ref } = gitlab
+    return `${routeForRef(ref)}?commit=${encodeURIComponent(commit)}`
+  }
   if (gitlab)
-    return gitlab.kind === 'gitlab-project' ? repositoryRoute(gitlab) : routeForRef(gitlab)
+    return routeForRef(gitlab)
   const github = parseGithubUrl(text)
   if (!github)
     return undefined

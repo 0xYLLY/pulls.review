@@ -12,6 +12,8 @@ export interface CommitNav {
   selected?: string
   /** `undefined` returns to the whole diff. */
   select: (sha?: string) => void
+  /** The host the commits' authors are named on, so an avatar is only looked up where one exists. */
+  auth?: DiffSource['auth']
 }
 
 /**
@@ -49,7 +51,7 @@ export function useCommitView(parent: DiffsStore, sourceFor: ((sha: string) => D
     const commits = parent.diff?.commits
     if (!sourceFor || !commits || commits.length < 2)
       return undefined
-    return { commits, selected: selected.value, select }
+    return { commits, selected: selected.value, select, auth: parent.auth }
   })
 
   function select(sha?: string) {
