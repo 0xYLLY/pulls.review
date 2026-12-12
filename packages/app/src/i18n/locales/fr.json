@@ -113,7 +113,6 @@
     "incomplete": "Seule une partie de ce changement est affichée : l'hôte a cessé de lister les fichiers à sa limite.",
     "autoRefreshNextTime": "Actualiser automatiquement la prochaine fois",
     "endOfDiff": "Vous avez atteint la fin du diff.",
-    "analyzeBy": "Analyser par",
     "rules": "Règles",
     "ai": "IA",
     "by": "par",
@@ -232,9 +231,12 @@
     "critical": "À relire attentivement"
   },
   "file": {
+    "files": "Fichiers",
+    "openFileTree": "Ouvrir l’arborescence des fichiers",
     "layoutTree": "Afficher les fichiers en arborescence",
     "layoutList": "Afficher les fichiers en liste",
     "markReviewed": "Marquer comme relu",
+    "reviewed": "Relu",
     "markFolderReviewed": "Marquer tous les fichiers de {name} comme relus",
     "changedSinceReviewed": "Ce fichier avait été relu, mais a changé dans des commits ultérieurs",
     "resolved": "{n} résolus",
@@ -321,7 +323,8 @@
     "editComment": "Modifier le commentaire",
     "deleteComment": "Supprimer le commentaire",
     "replyPlaceholder": "Répondre…",
-    "resolve": "Résoudre"
+    "resolve": "Résoudre",
+    "ownPrCommentOnly": "Vous ne pouvez pas approuver ni demander de modifications sur vos propres pull requests."
   },
   "chat": {
     "title": "Poser une question sur cette PR",
@@ -334,7 +337,9 @@
     "updatingGrouping": "Mise à jour du regroupement…",
     "submittingGrouping": "Envoi du regroupement…",
     "requestFailed": "La requête a échoué",
-    "stopped": "arrêté"
+    "stopped": "arrêté",
+    "askAboutSelection": "Demander à l'IA",
+    "removeQuote": "Retirer"
   },
   "settings": {
     "layout": "Disposition du diff",
@@ -387,7 +392,8 @@
       "description": "Configurez un fournisseur de modèles pour activer les résumés générés par l'IA. Stocké uniquement dans ce navigateur et envoyé seulement au fournisseur que vous choisissez.",
       "provider": "Fournisseur",
       "baseUrl": "URL de base",
-      "baseUrlDescription": "N'importe quel endpoint de chat completions compatible OpenAI (OpenAI, un serveur local, etc.).",
+      "baseUrlDescription": "L'URL de base de l'API, par exemple https://api.openai.com/v1.",
+      "openaiProtocol": "Protocole de l'API",
       "apiKey": "API key",
       "gatewayHint": "Un token {link}, donnant accès à tous ses fournisseurs pris en charge avec un seul token.",
       "anthropicHint": "Une {link}, appelée directement depuis ce navigateur (sans gateway).",
@@ -405,7 +411,7 @@
       "agentNeedsCli": "Les agents locaux s’exécutent dans la CLI pulls.review : lancez-la dans un dépôt avec `npx pulls.review` et choisissez-en un là.",
       "agentDetecting": "Recherche des CLI d’agents…",
       "agentNone": "Aucune CLI d’agent trouvée sur cette machine.",
-      "agentHint": "Un agent de code installé sur cette machine, connecté avec son propre compte : {claude}, {codex} ou {opencode}. Il lit le patch et le dépôt, n’écrit jamais.",
+      "agentHint": "Un agent de code installé sur cette machine, connecté avec son propre compte : {claude}, {codex}, {opencode} ou {pi}. Il lit le patch et le dépôt, n’écrit jamais.",
       "agentPick": "Choisir un agent…"
     },
     "models": {

@@ -2,6 +2,7 @@
 import type { ReviewSummary } from '@pulls.review/core/types'
 import DisplayDate from '@antfu/design/components/Display/DisplayDate.vue'
 import { ref } from 'vue'
+import { t } from '../../i18n'
 import GithubAvatar from '../GithubAvatar.vue'
 import Markdown from '../SafeMarkdown'
 
@@ -12,10 +13,10 @@ defineProps<{
 const open = ref(false)
 
 const STATE_DISPLAY = {
-  approved: { label: 'review.approved', icon: 'i-ph:check-circle-duotone text-green-600 dark:text-green-400' },
-  changes_requested: { label: 'review.changesRequested', icon: 'i-ph:x-circle-duotone text-red-600 dark:text-red-400' },
-  commented: { label: 'review.commented', icon: 'i-ph:chat-circle-dots-duotone op-fade' },
-  dismissed: { label: 'review.dismissed', icon: 'i-ph:prohibit op-mute' },
+  approved: { label: () => t('review.approved'), icon: 'i-ph:check-circle-duotone text-green-600 dark:text-green-400' },
+  changes_requested: { label: () => t('review.changesRequested'), icon: 'i-ph:x-circle-duotone text-red-600 dark:text-red-400' },
+  commented: { label: () => t('review.commented'), icon: 'i-ph:chat-circle-dots-duotone op-fade' },
+  dismissed: { label: () => t('review.dismissed'), icon: 'i-ph:prohibit op-mute' },
 } as const
 </script>
 
@@ -37,7 +38,7 @@ const STATE_DISPLAY = {
           <span :class="STATE_DISPLAY[summary.state].icon" aria-hidden="true" />
           <GithubAvatar v-if="summary.author" :login="summary.author.login" :avatar-url="summary.author.avatarUrl" :size="16" />
           <span class="font-medium">{{ summary.author?.login ?? 'ghost' }}</span>
-          <span class="op-fade">{{ $t(STATE_DISPLAY[summary.state].label) }}</span>
+          <span class="op-fade">{{ STATE_DISPLAY[summary.state].label() }}</span>
           <DisplayDate v-if="summary.submittedAt" :date="summary.submittedAt" class="text-xs op-fade" />
         </div>
         <Suspense v-if="summary.body">

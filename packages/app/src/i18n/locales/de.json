@@ -113,7 +113,6 @@
     "incomplete": "Nur ein Teil dieser Änderung wird angezeigt: Der Host hat die Dateiliste an seinem Limit abgebrochen.",
     "autoRefreshNextTime": "Nächstes Mal automatisch aktualisieren",
     "endOfDiff": "Du hast das Ende des Diffs erreicht.",
-    "analyzeBy": "Analysieren mit",
     "rules": "Regeln",
     "ai": "KI",
     "by": "von",
@@ -232,9 +231,12 @@
     "critical": "Sorgfältig prüfen"
   },
   "file": {
+    "files": "Dateien",
+    "openFileTree": "Dateibaum öffnen",
     "layoutTree": "Dateien als Baum anzeigen",
     "layoutList": "Dateien als Liste anzeigen",
     "markReviewed": "Als reviewt markieren",
+    "reviewed": "Reviewt",
     "markFolderReviewed": "Alle Dateien in {name} als reviewt markieren",
     "changedSinceReviewed": "Diese Datei wurde bereits reviewt, hat sich aber in späteren Commits geändert",
     "resolved": "{n} gelöst",
@@ -321,7 +323,8 @@
     "editComment": "Kommentar bearbeiten",
     "deleteComment": "Kommentar löschen",
     "replyPlaceholder": "Antworten…",
-    "resolve": "Lösen"
+    "resolve": "Lösen",
+    "ownPrCommentOnly": "Du kannst bei deinen eigenen Pull Requests weder freigeben noch Änderungen anfordern."
   },
   "chat": {
     "title": "Fragen zu diesem PR",
@@ -334,7 +337,9 @@
     "updatingGrouping": "Gruppierung wird aktualisiert…",
     "submittingGrouping": "Gruppierung wird gesendet…",
     "requestFailed": "Anfrage fehlgeschlagen",
-    "stopped": "gestoppt"
+    "stopped": "gestoppt",
+    "askAboutSelection": "KI fragen",
+    "removeQuote": "Entfernen"
   },
   "settings": {
     "layout": "Diff-Layout",
@@ -387,7 +392,8 @@
       "description": "Konfiguriere einen Modellanbieter, um KI-generierte Zusammenfassungen zu aktivieren. Nur in diesem Browser gespeichert und nur an den gewählten Anbieter gesendet.",
       "provider": "Anbieter",
       "baseUrl": "Basis-URL",
-      "baseUrlDescription": "Ein beliebiger OpenAI-kompatibler Chat-Completions-Endpoint (OpenAI selbst, ein lokaler Server usw.).",
+      "baseUrlDescription": "Die Basis-URL der API, zum Beispiel https://api.openai.com/v1.",
+      "openaiProtocol": "API-Protokoll",
       "apiKey": "API-Key",
       "gatewayHint": "Ein {link}-Token, das mit einem einzigen Token alle unterstützten Anbieter erreicht.",
       "anthropicHint": "Ein {link}, direkt aus diesem Browser aufgerufen (ohne Gateway).",
@@ -405,7 +411,7 @@
       "agentNeedsCli": "Lokale Agenten laufen in der pulls.review-CLI: starte sie in einem Repository mit `npx pulls.review` und wähle dort einen aus.",
       "agentDetecting": "Suche nach Agent-CLIs…",
       "agentNone": "Keine Agent-CLI auf diesem Rechner gefunden.",
-      "agentHint": "Ein auf diesem Rechner installierter Coding-Agent mit eigenem Konto: {claude}, {codex} oder {opencode}. Er liest den Patch und das Repository, schreibt nie.",
+      "agentHint": "Ein auf diesem Rechner installierter Coding-Agent mit eigenem Konto: {claude}, {codex}, {opencode} oder {pi}. Er liest den Patch und das Repository, schreibt nie.",
       "agentPick": "Agent wählen…"
     },
     "models": {

@@ -1,9 +1,9 @@
 {
   "name": "@pulls.review/monorepo",
   "type": "module",
-  "version": "0.3.3",
+  "version": "0.3.6",
   "private": true,
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.14.0",
   "description": "Review pull requests with grouped, summarized, and beautiful diffs.",
   "author": "Anthony Fu <hi@antfu.me>",
   "license": "MIT",
@@ -22,20 +22,22 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "release": "bumpp -r",
-    "prepare": "skills-npm",
-    "storybook": "pnpm -F @pulls.review/app run storybook"
+    "prepare": "skills experimental_sync -y",
+    "storybook": "pnpm -F @pulls.review/app run storybook",
+    "i18n:check": "x18n check"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:dev",
     "@antfu/skills": "catalog:agentic",
     "@types/node": "catalog:dev",
     "@unocss/eslint-config": "catalog:build",
+    "@x18n/cli": "catalog:dev",
     "bumpp": "catalog:dev",
     "eslint": "catalog:dev",
     "eslint-plugin-format": "catalog:dev",
     "eslint-plugin-slop": "catalog:dev",
     "eslint-plugin-sonarjs": "catalog:dev",
-    "skills-npm": "catalog:agentic",
+    "skills": "catalog:agentic",
     "tsdown": "catalog:build",
     "typescript": "catalog:dev",
     "vitest": "catalog:testing"

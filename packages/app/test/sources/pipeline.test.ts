@@ -1,11 +1,13 @@
 import type { CacheRepositories } from '@pulls.review/core/cache'
 import type { Credentials } from '@pulls.review/core/types'
 import { createCacheRepositories } from '@pulls.review/core/cache'
-import { mount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import { createStorage } from 'unstorage'
 import memoryDriver from 'unstorage/drivers/memory'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import DiffsHeader from '../../src/components/diff/DiffsHeader.vue'
 import ReviewThreadCard from '../../src/components/diff/ReviewThreadCard.vue'
+import GithubAvatar from '../../src/components/GithubAvatar.vue'
 import { i18n } from '../../src/i18n'
 import { createSourceForRef } from '../../src/sources'
 import { createDiffsStore } from '../../src/stores/diffs-store'
@@ -108,6 +110,16 @@ describe('a GitLab merge request, from API to view', () => {
     })
   })
 
+  it('shows the GitLab author without linking to a GitHub profile', async () => {
+    const store = await loadStore(stubApi(responses))
+    const header = shallowMount(DiffsHeader, { props: { store, groupsVisable: [], scrollY: 0 }, global: { plugins: [i18n] } })
+
+    expect(header.text()).toContain('ada')
+    expect(header.getComponent(GithubAvatar).props()).toMatchObject({ auth: 'gitlab-token', avatarUrl: store.diff!.author!.avatarUrl })
+    expect(header.find('a[href^="https://github.com/"]').exists()).toBe(false)
+    header.unmount()
+  })
+
   it('keeps a review mark on a file by its blob sha', async () => {
     const store = await loadStore(stubApi(responses))
     await store.setReviewed(['2'.repeat(40)], true)
@@ -199,6 +211,7 @@ describe('a GitHub pull request, through the same pipeline', () => {
       { filename: 'docs/README.md', previous_filename: 'README.md', status: 'renamed', additions: 1, deletions: 1, sha: 'blob-b', patch: '@@ -1 +1 @@\n-# Web\n+# Web app' },
     ],
     [`${API}/commits?per_page=100&page=1`]: [{ sha: 'head', commit: { message: 'feat: retry' } }],
+    'https://api.github.com/repos/acme/web/compare/base...head?per_page=1&page=2': { merge_base_commit: { sha: 'fork-point' } },
     [`${API}/comments?per_page=100&page=1`]: [],
     [`${API}/reviews?per_page=100&page=1`]: [],
     'https://api.github.com/repos/acme/web/issues/7/comments?per_page=100': [],
@@ -212,7 +225,7 @@ describe('a GitHub pull request, through the same pipeline', () => {
     await settled(calls)
 
     expect(store.error).toBeUndefined()
-    expect(store.diff).toMatchObject({ ref: { kind: 'github-pr', owner: 'acme', repo: 'web', number: '7' }, label: '#7' })
+    expect(store.diff).toMatchObject({ ref: { kind: 'github-pr', owner: 'acme', repo: 'web', number: '7' }, label: '#7', base: { sha: 'fork-point', ref: 'main' } })
     expect(store.diff!.files.map(file => [file.path, file.sha])).toEqual([['src/upload.ts', 'blob-a'], ['docs/README.md', 'blob-b']])
     expect(Object.fromEntries(store.groups.map(group => [group.key, group.files.map(file => file.path)]))).toEqual({
       code: ['src/upload.ts'],

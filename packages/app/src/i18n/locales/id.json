@@ -113,7 +113,6 @@
     "incomplete": "Hanya sebagian perubahan ini yang ditampilkan: host berhenti mendaftar file pada batasnya.",
     "autoRefreshNextTime": "Muat ulang otomatis lain kali",
     "endOfDiff": "Anda telah mencapai akhir diff.",
-    "analyzeBy": "Analisis dengan",
     "rules": "Aturan",
     "ai": "AI",
     "by": "oleh",
@@ -232,9 +231,12 @@
     "critical": "Tinjau dengan cermat"
   },
   "file": {
+    "files": "File",
+    "openFileTree": "Buka pohon file",
     "layoutTree": "Tampilkan berkas sebagai pohon",
     "layoutList": "Tampilkan berkas sebagai daftar",
     "markReviewed": "Tandai sudah ditinjau",
+    "reviewed": "Sudah ditinjau",
     "markFolderReviewed": "Tandai semua berkas di {name} sudah ditinjau",
     "changedSinceReviewed": "Berkas ini sudah pernah ditinjau, tetapi berubah di commit berikutnya",
     "resolved": "{n} terselesaikan",
@@ -321,7 +323,8 @@
     "editComment": "Edit komentar",
     "deleteComment": "Hapus komentar",
     "replyPlaceholder": "Balas…",
-    "resolve": "Selesaikan"
+    "resolve": "Selesaikan",
+    "ownPrCommentOnly": "Anda tidak dapat menyetujui atau meminta perubahan pada pull request Anda sendiri."
   },
   "chat": {
     "title": "Tanya tentang PR ini",
@@ -334,7 +337,9 @@
     "updatingGrouping": "Memperbarui pengelompokan…",
     "submittingGrouping": "Mengirim pengelompokan…",
     "requestFailed": "Permintaan gagal",
-    "stopped": "dihentikan"
+    "stopped": "dihentikan",
+    "askAboutSelection": "Tanya AI",
+    "removeQuote": "Hapus"
   },
   "settings": {
     "layout": "Tata letak diff",
@@ -387,7 +392,8 @@
       "description": "Konfigurasikan penyedia model untuk mengaktifkan ringkasan buatan AI. Hanya disimpan di browser ini dan hanya dikirim ke penyedia yang Anda pilih.",
       "provider": "Penyedia",
       "baseUrl": "URL dasar",
-      "baseUrlDescription": "Endpoint chat completions apa pun yang kompatibel dengan OpenAI (OpenAI sendiri, server lokal, dll.).",
+      "baseUrlDescription": "URL dasar API, misalnya https://api.openai.com/v1.",
+      "openaiProtocol": "Protokol API",
       "apiKey": "API key",
       "gatewayHint": "Token {link}, yang menjangkau semua vendor yang didukung dengan satu token.",
       "anthropicHint": "{link}, dipanggil langsung dari browser ini (tanpa gateway).",
@@ -405,7 +411,7 @@
       "agentNeedsCli": "Agen lokal berjalan di CLI pulls.review: jalankan di sebuah repositori dengan `npx pulls.review` dan pilih di sana.",
       "agentDetecting": "Mencari CLI agen…",
       "agentNone": "Tidak ada CLI agen ditemukan di mesin ini.",
-      "agentHint": "Agen pengkodean yang terpasang di mesin ini, masuk dengan akunnya sendiri: {claude}, {codex} atau {opencode}. Ia membaca patch dan repositori, tidak pernah menulis.",
+      "agentHint": "Agen pengkodean yang terpasang di mesin ini, masuk dengan akunnya sendiri: {claude}, {codex}, {opencode}, atau {pi}. Ia membaca patch dan repositori, tidak pernah menulis.",
       "agentPick": "Pilih agen…"
     },
     "models": {

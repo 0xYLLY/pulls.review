@@ -113,7 +113,6 @@
     "incomplete": "この変更の一部のみ表示しています。ホストが上限でファイルの一覧を打ち切りました。",
     "autoRefreshNextTime": "次回から自動更新",
     "endOfDiff": "diff の末尾に到達しました。",
-    "analyzeBy": "分析方法",
     "rules": "ルール",
     "ai": "AI",
     "by": "作成者",
@@ -232,9 +231,12 @@
     "critical": "慎重にレビュー"
   },
   "file": {
+    "files": "ファイル",
+    "openFileTree": "ファイルツリーを開く",
     "layoutTree": "ファイルをツリーで表示",
     "layoutList": "ファイルをリストで表示",
     "markReviewed": "レビュー済みにする",
+    "reviewed": "レビュー済み",
     "markFolderReviewed": "{name} 内のすべてのファイルをレビュー済みにする",
     "changedSinceReviewed": "このファイルはレビュー済みでしたが、その後のコミットで変更されました",
     "resolved": "{n} 件解決済み",
@@ -321,7 +323,8 @@
     "editComment": "コメントを編集",
     "deleteComment": "コメントを削除",
     "replyPlaceholder": "返信…",
-    "resolve": "解決済みにする"
+    "resolve": "解決済みにする",
+    "ownPrCommentOnly": "自分のプルリクエストを承認したり、変更を依頼したりすることはできません。"
   },
   "chat": {
     "title": "この PR について質問",
@@ -334,7 +337,9 @@
     "updatingGrouping": "グループ分けを更新中…",
     "submittingGrouping": "グループ分けを送信中…",
     "requestFailed": "リクエストに失敗しました",
-    "stopped": "停止"
+    "stopped": "停止",
+    "askAboutSelection": "AI に質問",
+    "removeQuote": "削除"
   },
   "settings": {
     "layout": "diff レイアウト",
@@ -387,7 +392,8 @@
       "description": "モデルプロバイダーを設定すると AI 生成の要約が有効になります。このブラウザにのみ保存され、選択したプロバイダーにのみ送信されます。",
       "provider": "プロバイダー",
       "baseUrl": "Base URL",
-      "baseUrlDescription": "OpenAI 互換の chat completions エンドポイント（OpenAI 本体、ローカルサーバーなど）。",
+      "baseUrlDescription": "API のベース URL（例: https://api.openai.com/v1）。",
+      "openaiProtocol": "API プロトコル",
       "apiKey": "API キー",
       "gatewayHint": "{link} のトークン。1 つのトークンで対応するすべてのベンダーにアクセスできます。",
       "anthropicHint": "{link}。このブラウザから直接呼び出します（gateway なし）。",
@@ -405,7 +411,7 @@
       "agentNeedsCli": "ローカルエージェントは pulls.review CLI で動作します。リポジトリ内で `npx pulls.review` を起動し、そこで選択してください。",
       "agentDetecting": "エージェント CLI を検索中…",
       "agentNone": "このマシンにエージェント CLI が見つかりません。",
-      "agentHint": "このマシンにインストールされ、自身のアカウントでサインイン済みのコーディングエージェント（{claude}, {codex} または {opencode}）。パッチとリポジトリを読むだけで、書き込みはしません。",
+      "agentHint": "このマシンにインストールされ、自身のアカウントでサインイン済みのコーディングエージェント（{claude}, {codex}, {opencode} または {pi}）。パッチとリポジトリを読むだけで、書き込みはしません。",
       "agentPick": "エージェントを選択…"
     },
     "models": {
