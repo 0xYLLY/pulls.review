@@ -74,6 +74,7 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
       return diff_refs?.head_sha ?? sha ?? ''
     },
     loadFile: (path, sha) => fetchFileContentAtRef(client, project, path, sha),
+    onCredentialsChange: invalidate => credentials?.onGitlabTokenChange?.(host, invalidate),
     async viewer() {
       const token = await client.token()
       const meta = token ? await tokenMeta(host, token) : undefined

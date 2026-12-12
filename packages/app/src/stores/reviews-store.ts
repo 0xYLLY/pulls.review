@@ -32,7 +32,10 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
     data.value.threads.reduce((count, thread) => count + thread.comments.filter(comment => comment.pending).length, 0))
 
   async function refetch() {
+    const { signal } = opts.access.session.value
     const fresh = await api.fetch()
+    if (signal.aborted)
+      return
     data.value = fresh
     const key = opts.getCacheKey()
     if (key)
@@ -42,12 +45,15 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
   const drafts = api.drafts && createReviewDraftsStore(api.drafts, opts, refetch)
 
   async function load() {
+    const { signal } = opts.access.session.value
     const cached = opts.cachedData?.()
     if (cached)
       data.value = cached
     isLoading.value = !cached
     try {
       await opts.access.resolve()
+      if (signal.aborted)
+        return
       await Promise.all([refetch(), drafts?.load()])
     }
     catch {
@@ -55,7 +61,8 @@ export function createReviewsStore(api: ReviewsApi, opts: ReviewsStoreOptions): 
       // anonymous fetch); a cached snapshot, when present, stays on screen.
     }
     finally {
-      isLoading.value = false
+      if (!signal.aborted)
+        isLoading.value = false
     }
   }
 
