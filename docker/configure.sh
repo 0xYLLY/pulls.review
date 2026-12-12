@@ -8,7 +8,7 @@ invalid() {
 }
 
 # Only DNS labels / IPv4 and an optional port can reach sed, HTML, JS or nginx.
-validate_host() {
+normalize_host() {
   case "$1" in ''|*[!a-zA-Z0-9.:-]*) invalid ;; esac
   awk -v host="$1" 'BEGIN {
     if (split(host, parts, ":") > 2 || parts[1] == "" || length(parts[1]) > 253) exit 1
@@ -23,24 +23,29 @@ validate_host() {
         if (labels[i] !~ /^(0|[1-9][0-9]*)$/ || labels[i] > 255) exit 1
     }
   }' || invalid
+  printf '%s' "${1%:443}" | tr 'A-Z' 'a-z'
 }
 
-host=${PR_GITLAB_HOST:-${BUILD_GITLAB_HOST:-}}
+build_host=${BUILD_GITLAB_HOST:-}
+if [ -n "$build_host" ]; then
+  build_host=$(normalize_host "$build_host")
+fi
+host=$build_host
+if [ -n "${PR_GITLAB_HOST:-}" ]; then
+  host=$(normalize_host "$PR_GITLAB_HOST")
+fi
 origin=${PR_SITE_ORIGIN:-}
-if [ "$host" = "${BUILD_GITLAB_HOST:-}" ]; then
+if [ "${host:-gitlab.com}" = "${build_host:-gitlab.com}" ]; then
   origin=${origin:-${BUILD_SITE_ORIGIN:-}}
 fi
 ancestors="'self'"
 if [ -n "$host" ]; then
-  validate_host "$host"
-  host=$(printf '%s' "${host%:443}" | tr 'A-Z' 'a-z')
   ancestors="$ancestors https://$host"
 fi
 if [ -n "$origin" ]; then
   case "$origin" in https://*) ;; *) invalid ;; esac
   origin=${origin%/}
-  validate_host "${origin#https://}"
-  origin=$(printf '%s' "${origin%:443}" | tr 'A-Z' 'a-z')
+  origin=https://$(normalize_host "${origin#https://}")
   if [ "${host:-gitlab.com}" != gitlab.com ] && [ "$origin" = https://pulls.review ]; then invalid; fi
 fi
 
