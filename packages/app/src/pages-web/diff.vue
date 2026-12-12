@@ -9,6 +9,7 @@ import { useAppContext } from '../app-context'
 import DiffsPage from '../components/diff/DiffsPage.vue'
 import { useCommitView } from '../composables/useCommitView'
 import { useDocumentTitle } from '../composables/useDocumentTitle'
+import { reviewKey } from '../host-name'
 import { localizeError } from '../i18n/core-messages'
 import { parentForRef } from '../source-routes'
 import { commitSourceForRef, createSourceForRef, reviewDeltaSourceForRef } from '../sources'
@@ -49,7 +50,7 @@ onMounted(() => parent.load())
       :commit-nav="commitNav"
     >
       <template #loading>
-        <FeedbackLoading :text="$t('pr.loading')" />
+        <FeedbackLoading :text="$t(reviewKey(store.auth, 'pr.loading'))" />
       </template>
       <template #error="{ error: err, retry }">
         <!-- What came since a reviewed head may be impossible to show: the full diff still is. -->
@@ -73,7 +74,7 @@ onMounted(() => parent.load())
         <FeedbackEmptyState
           v-else
           icon="i-ph:warning-duotone"
-          :title="$t('pr.loadFailed')"
+          :title="$t(reviewKey(store.auth, 'pr.loadFailed'))"
         >
           <template #hint>
             {{ err.message }}

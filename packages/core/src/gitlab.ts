@@ -2,6 +2,7 @@
 export * from './providers/gitlab'
 export * from './providers/gitlab/api'
 export * from './providers/gitlab/client'
+export * from './providers/gitlab/deployment'
 export * from './providers/gitlab/merge-request-list'
 export * from './providers/gitlab/normalize'
 export * from './providers/gitlab/position'

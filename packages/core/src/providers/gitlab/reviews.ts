@@ -4,6 +4,7 @@ import type { GitlabClient } from './client'
 import type { DiffVersion } from './position'
 import { diagnostics } from '../../diagnostics'
 import { fetchMergeRequest, mergeRequestUrl } from './api'
+import { createDraftsApi } from './drafts'
 import { toGitlabPosition } from './position'
 import { approve, createDiffDiscussion, createNote, deleteNote, fetchApprovals, fetchDiscussions, replyToDiscussion, setDiscussionResolved, unapprove, updateNote } from './review-api'
 import { normalizeReviewData } from './review-normalize'
@@ -12,7 +13,7 @@ import { asWrite } from './writes'
 /**
  * GitLab has no review object to submit. A comment posts at once, approving is its
  * own action, and a review's summary is a comment on the merge request. Draft notes
- * and requesting changes are not offered (see `supports`).
+ * are private until individually published, independent of approval.
  *
  * `versionAt` returns the diff version whose head is the given sha, and throws when
  * the merge request has moved past it.
@@ -43,6 +44,7 @@ export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef
 
   return {
     supports: { pendingReview: false, requestChanges: false },
+    drafts: createDraftsApi(client, mr, versionAt),
     fetch,
     addComment: ({ target, body, headSha }) => asWrite(async () =>
       createDiffDiscussion(client, mr, body, await toGitlabPosition(await versionAt(headSha), target))),
@@ -64,7 +66,7 @@ export function createGitlabReviewsApi(client: GitlabClient, mr: MergeRequestRef
       if (body.trim())
         await createNote(client, mr, body)
     }),
-    // Nothing is ever pending, so there is nothing to discard.
+    // There is no pending review object. Drafts are discarded by id.
     discardPendingReview: async () => {},
     revokeApproval: () => asWrite(() => unapprove(client, mr)),
   }

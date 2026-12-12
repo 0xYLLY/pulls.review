@@ -145,7 +145,16 @@
   },
   "embed": {
     "reviewChanges": "변경 사항 리뷰",
-    "updateUserscript": "유저스크립트 업데이트"
+    "updateUserscript": "유저스크립트 업데이트",
+    "gitlab": {
+      "open": "변경 사항 리뷰",
+      "panelLabel": "리뷰 패널",
+      "frameTitle": "이 머지 리퀘스트의 리뷰",
+      "openInNewTab": "새 탭에서 열기",
+      "close": "리뷰 닫기",
+      "resize": "리뷰 패널 너비 조절",
+      "frameBlocked": "이 GitLab 인스턴스는 이 페이지 안에서 리뷰를 불러오도록 허용하지 않습니다. 새 탭에서 여세요."
+    }
   },
   "pulls": {
     "loading": "pull request 불러오는 중…",
@@ -453,6 +462,7 @@
     "tokenRequired": "이 pull request에 쓰려면 {provider} 토큰이 필요합니다.",
     "diffNotLoaded": "diff 불러오기가 아직 끝나지 않았습니다.",
     "noViewer": "이 토큰의 {provider} 사용자를 확인할 수 없습니다.",
+    "gitlabSiteRequired": "이 GitLab 인스턴스에서 분석을 공유하려면 PR_SITE_ORIGIN을 설정하세요.",
     "tokenRejected": "{provider}에서 이 토큰을 거부했습니다 (401). 완전히 붙여 넣었는지, 취소되지 않았는지 확인하세요.",
     "tooLarge": "분석이 너무 커서 댓글로 공유할 수 없습니다 ({n}자)."
   },
@@ -478,6 +488,53 @@
       "against": "{base} 대비",
       "current": "체크아웃됨",
       "github": "또는 GitHub 풀 리퀘스트, 비교 또는 커밋"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "해결된 토론",
+    "reopen": "다시 열기",
+    "readOnly": "읽기 전용 권한만 있습니다.",
+    "unavailable": "더 이상 사용할 수 없는 작업입니다. 새로고침 후 다시 시도하세요.",
+    "drafts": "비공개 초안",
+    "saveDraft": "초안 저장",
+    "publish": "선택 항목 게시",
+    "discard": "선택 항목 삭제",
+    "confirmPublish": "다음 초안 {n}개를 병합 요청에 게시할까요?",
+    "confirmDiscard": "이 초안 {n}개를 영구 삭제할까요?",
+    "cannotPublish": "이 변경 사항에는 게시할 수 없습니다. GitLab에서 초안을 확인하세요.",
+    "loadDraftsFailed": "초안을 불러올 수 없습니다. 접근 권한과 서버 지원 여부를 확인하세요.",
+    "refreshFailed": "최신 토론을 보려면 새로고침하세요.",
+    "partial": "{total}개 중 {done}개 후 중단했습니다. 초안을 확인하고 변경 사항을 새로고침한 후 다시 시도하세요.",
+    "pr": {
+      "loading": "병합 요청 불러오는 중…",
+      "loadFailed": "이 병합 요청을 불러올 수 없습니다",
+      "newCommits": "캐시 이후 이 병합 요청에 새 커밋이 있습니다."
+    },
+    "pulls": {
+      "search": "병합 요청 필터",
+      "loading": "병합 요청 불러오는 중…",
+      "loadFailed": "병합 요청을 불러올 수 없습니다",
+      "noMatches": "검색과 일치하는 병합 요청이 없습니다",
+      "empty": "열린 병합 요청이 없습니다",
+      "searchingAll": "열린 병합 요청 {n}개 전체를 검색하는 중…"
+    },
+    "share": {
+      "tooltip": "이 분석을 병합 요청 댓글로 게시해 다른 사람이 불러올 수 있게 합니다",
+      "willUpdate": "이 병합 요청의 기존 {comment}이 {provider} 토큰을 사용해 {user} 계정으로 업데이트됩니다.",
+      "willPost": "{provider} 토큰을 사용해 {user} 계정으로 이 병합 요청에 댓글이 게시됩니다.",
+      "anyoneCanLoad": "이 병합 요청을 보는 누구나 공유된 분석을 불러올 수 있습니다.",
+      "available": "이 병합 요청에 공유된 AI 분석이 있습니다:",
+      "notShared": "{login}님은 이 병합 요청의 분석을 공유하지 않았습니다."
+    },
+    "chat": {
+      "title": "이 MR에 대해 질문",
+      "placeholder": "이 MR에 대해 질문…"
+    },
+    "errors": {
+      "tokenRequired": "이 병합 요청에 쓰려면 {provider} 토큰이 필요합니다."
+    },
+    "review": {
+      "ownPrCommentOnly": "여기서 본인의 병합 요청을 승인할 수 없습니다."
     }
   }
 }

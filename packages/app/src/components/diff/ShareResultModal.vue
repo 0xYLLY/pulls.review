@@ -3,7 +3,7 @@ import type { DiffsStore } from '../../stores/types'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { hostName } from '../../host-name'
+import { hostName, reviewKey } from '../../host-name'
 import AppModal from '../AppModal.vue'
 import GithubAvatar from '../GithubAvatar.vue'
 
@@ -49,7 +49,7 @@ async function confirm() {
     @update:open="emit('update:open', $event)"
   >
     <div class="w-full flex flex-col gap-3 text-sm">
-      <i18n-t :keypath="shared.ownComment ? 'share.willUpdate' : 'share.willPost'" tag="p" scope="global">
+      <i18n-t :keypath="shared.ownComment ? reviewKey(store.auth, 'share.willUpdate') : reviewKey(store.auth, 'share.willPost')" tag="p" scope="global">
         <template #provider>
           {{ provider }}
         </template>
@@ -85,7 +85,7 @@ async function confirm() {
       </div>
 
       <p class="op-fade">
-        {{ $t('share.anyoneCanLoad') }}
+        {{ $t(reviewKey(store.auth, 'share.anyoneCanLoad')) }}
       </p>
 
       <div v-if="notEnglish" class="flex items-start gap-2 border border-amber:20 rounded-lg bg-amber:10 px-3 py-2 text-amber-700 dark:text-amber-400">

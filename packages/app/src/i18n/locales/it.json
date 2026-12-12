@@ -145,7 +145,16 @@
   },
   "embed": {
     "reviewChanges": "Revisiona le modifiche",
-    "updateUserscript": "Aggiorna lo userscript"
+    "updateUserscript": "Aggiorna lo userscript",
+    "gitlab": {
+      "open": "Revisiona le modifiche",
+      "panelLabel": "Pannello di revisione",
+      "frameTitle": "Revisione di questa merge request",
+      "openInNewTab": "Apri in una nuova scheda",
+      "close": "Chiudi la revisione",
+      "resize": "Ridimensiona il pannello di revisione",
+      "frameBlocked": "Questa istanza GitLab non consente di caricare la revisione in questa pagina. Aprila in una nuova scheda."
+    }
   },
   "pulls": {
     "loading": "Caricamento delle pull request…",
@@ -453,6 +462,7 @@
     "tokenRequired": "Serve un token {provider} per scrivere in questa pull request.",
     "diffNotLoaded": "Il diff non ha ancora finito di caricarsi.",
     "noViewer": "Impossibile determinare l'utente {provider} di questo token.",
+    "gitlabSiteRequired": "Configura PR_SITE_ORIGIN per condividere le analisi su questa istanza GitLab.",
     "tokenRejected": "{provider} ha rifiutato questo token (401). Controlla che sia stato incollato per intero e che non sia stato revocato.",
     "tooLarge": "L'analisi è troppo grande per essere condivisa come commento ({n} caratteri)."
   },
@@ -478,6 +488,53 @@
       "against": "rispetto a {base}",
       "current": "Branch attuale",
       "github": "Oppure una pull request, un confronto o un commit GitHub"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Discussioni risolte",
+    "reopen": "Riapri",
+    "readOnly": "Hai accesso in sola lettura.",
+    "unavailable": "Questa azione non è più disponibile. Aggiorna e riprova.",
+    "drafts": "Bozze private",
+    "saveDraft": "Salva bozza",
+    "publish": "Pubblica selezione",
+    "discard": "Elimina selezione",
+    "confirmPublish": "Pubblicare queste bozze nella richiesta di merge? ({n})",
+    "confirmDiscard": "Eliminare definitivamente queste bozze? ({n})",
+    "cannotPublish": "Controlla la bozza in GitLab. Non può essere pubblicata su questo diff.",
+    "loadDraftsFailed": "Impossibile caricare le bozze. Verifica l’accesso e il supporto del server.",
+    "refreshFailed": "Aggiorna per vedere le ultime discussioni.",
+    "partial": "Operazione interrotta dopo {done} di {total}. Controlla le bozze e aggiorna il diff prima di riprovare.",
+    "pr": {
+      "loading": "Caricamento della merge request…",
+      "loadFailed": "Impossibile caricare questa merge request",
+      "newCommits": "Questa merge request ha nuovi commit da quando è stata memorizzata in cache."
+    },
+    "pulls": {
+      "search": "Filtra le merge request",
+      "loading": "Caricamento delle merge request…",
+      "loadFailed": "Impossibile caricare le merge request",
+      "noMatches": "Nessuna merge request corrisponde alla ricerca",
+      "empty": "Non ci sono merge request aperte",
+      "searchingAll": "Ricerca tra tutte le {n} merge request aperte…"
+    },
+    "share": {
+      "tooltip": "Pubblica questa analisi come commento nella merge request così che altri possano caricarla",
+      "willUpdate": "Il tuo {comment} esistente in questa merge request sarà aggiornato come {user} con il tuo token {provider}.",
+      "willPost": "Un commento sarà pubblicato in questa merge request come {user} con il tuo token {provider}.",
+      "anyoneCanLoad": "Chiunque veda la merge request può caricare l'analisi condivisa.",
+      "available": "Analisi IA condivise disponibili per questa merge request:",
+      "notShared": "{login} non ha condiviso un'analisi di questa merge request."
+    },
+    "chat": {
+      "title": "Chiedi su questa MR",
+      "placeholder": "Chiedi su questa MR…"
+    },
+    "errors": {
+      "tokenRequired": "Serve un token {provider} per scrivere in questa merge request."
+    },
+    "review": {
+      "ownPrCommentOnly": "Qui non puoi approvare la tua merge request."
     }
   }
 }

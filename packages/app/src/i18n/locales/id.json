@@ -145,7 +145,16 @@
   },
   "embed": {
     "reviewChanges": "Tinjau Perubahan",
-    "updateUserscript": "Perbarui userscript"
+    "updateUserscript": "Perbarui userscript",
+    "gitlab": {
+      "open": "Tinjau Perubahan",
+      "panelLabel": "Panel tinjauan",
+      "frameTitle": "Tinjauan merge request ini",
+      "openInNewTab": "Buka di tab baru",
+      "close": "Tutup tinjauan",
+      "resize": "Ubah lebar panel tinjauan",
+      "frameBlocked": "Instans GitLab ini tidak mengizinkan tinjauan dimuat di halaman ini. Buka di tab baru saja."
+    }
   },
   "pulls": {
     "loading": "Memuat pull request…",
@@ -453,6 +462,7 @@
     "tokenRequired": "Token {provider} diperlukan untuk menulis ke pull request ini.",
     "diffNotLoaded": "Diff belum selesai dimuat.",
     "noViewer": "Pengguna {provider} untuk token ini tidak dapat ditentukan.",
+    "gitlabSiteRequired": "Atur PR_SITE_ORIGIN untuk berbagi analisis di instans GitLab ini.",
     "tokenRejected": "{provider} menolak token ini (401). Pastikan token ditempel lengkap dan belum dicabut.",
     "tooLarge": "Analisis terlalu besar untuk dibagikan sebagai komentar ({n} karakter)."
   },
@@ -478,6 +488,53 @@
       "against": "terhadap {base}",
       "current": "Branch saat ini",
       "github": "Atau pull request, perbandingan, atau commit GitHub"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Diskusi terselesaikan",
+    "reopen": "Buka kembali",
+    "readOnly": "Akses Anda hanya untuk membaca.",
+    "unavailable": "Tindakan ini tidak tersedia lagi. Muat ulang dan coba lagi.",
+    "drafts": "Draf pribadi",
+    "saveDraft": "Simpan draf",
+    "publish": "Terbitkan pilihan",
+    "discard": "Buang pilihan",
+    "confirmPublish": "Terbitkan draf ini pada permintaan penggabungan? ({n})",
+    "confirmDiscard": "Hapus draf ini secara permanen? ({n})",
+    "cannotPublish": "Periksa draf di GitLab. Draf tidak dapat diterbitkan pada diff ini.",
+    "loadDraftsFailed": "Draf gagal dimuat. Periksa akses dan dukungan server.",
+    "refreshFailed": "Muat ulang untuk melihat diskusi terbaru.",
+    "partial": "Berhenti setelah {done} dari {total}. Periksa draf dan muat ulang diff sebelum mencoba lagi.",
+    "pr": {
+      "loading": "Memuat merge request…",
+      "loadFailed": "Merge request ini tidak dapat dimuat",
+      "newCommits": "Merge request ini memiliki commit baru sejak disimpan di cache."
+    },
+    "pulls": {
+      "search": "Filter merge request",
+      "loading": "Memuat merge request…",
+      "loadFailed": "Tidak dapat memuat merge request",
+      "noMatches": "Tidak ada merge request yang cocok dengan pencarian Anda",
+      "empty": "Tidak ada merge request yang terbuka",
+      "searchingAll": "Mencari di semua {n} merge request terbuka…"
+    },
+    "share": {
+      "tooltip": "Kirim analisis ini sebagai komentar di merge request agar orang lain dapat memuatnya",
+      "willUpdate": "{comment} Anda yang sudah ada di merge request ini akan diperbarui sebagai {user} dengan token {provider} Anda.",
+      "willPost": "Komentar akan dikirim ke merge request ini sebagai {user} dengan token {provider} Anda.",
+      "anyoneCanLoad": "Siapa pun yang melihat merge request dapat memuat analisis yang dibagikan.",
+      "available": "Analisis AI yang dibagikan untuk merge request ini tersedia:",
+      "notShared": "{login} belum membagikan analisis merge request ini."
+    },
+    "chat": {
+      "title": "Tanya tentang MR ini",
+      "placeholder": "Tanya tentang MR ini…"
+    },
+    "errors": {
+      "tokenRequired": "Token {provider} diperlukan untuk menulis ke merge request ini."
+    },
+    "review": {
+      "ownPrCommentOnly": "Anda tidak dapat menyetujui merge request sendiri di sini."
     }
   }
 }

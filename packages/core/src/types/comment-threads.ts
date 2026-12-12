@@ -37,7 +37,7 @@ export const CommentThreadSchema = v.object({
   startLine: v.optional(v.number()), // multi-line comments: first line of the range
   startSide: v.optional(DiffSideSchema),
   outdated: v.boolean(),
-  /** `undefined` = unknown (resolution only exists in GitHub's GraphQL API, which needs a token). */
+  /** `undefined` = unavailable or unknown, so resolution controls stay hidden. */
   resolved: v.optional(v.boolean()),
   /** GraphQL thread node id, required by the resolve mutation - present only when resolution data loaded. */
   threadId: v.optional(v.string()),

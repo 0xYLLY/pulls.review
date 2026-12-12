@@ -45,6 +45,12 @@ describe('gitlab normalizeReviewData', () => {
     expect(data.pendingReview).toBeUndefined()
   })
 
+  it('keeps replies available but omits resolution for non-resolvable discussions', () => {
+    const [thread] = normalize([{ id: 'd1', notes: [note(1, { position, resolvable: false })] }]).threads
+    expect(thread!.threadId).toBe('d1')
+    expect(thread!.resolved).toBeUndefined()
+  })
+
   it('reads a thread as resolved once every resolvable note is', () => {
     const resolved = { type: 'DiffNote', position, resolvable: true, resolved: true }
     const [done, open] = normalize([

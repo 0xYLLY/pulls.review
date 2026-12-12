@@ -17,9 +17,14 @@ const replying = ref(false)
 const replyBody = ref('')
 
 const canWrite = computed(() => props.reviews.canWrite)
-// Resolve needs the GraphQL thread id (unknown without a token) and makes no
-// sense on the viewer's own unsubmitted draft.
-const canResolve = computed(() => canWrite.value && !!props.thread.threadId && !props.thread.pending)
+const canResolve = computed(() => canWrite.value && !!props.thread.threadId && !props.thread.pending
+  && props.thread.resolved !== undefined && (!props.thread.resolved || !!props.reviews.unresolveThread))
+
+function changeResolution() {
+  const action = props.thread.resolved ? props.reviews.unresolveThread : props.reviews.resolveThread
+  if (canResolve.value && action)
+    void run(() => action(props.thread.threadId!))
+}
 
 async function run(action: () => Promise<void>) {
   busy.value = true
@@ -54,7 +59,7 @@ async function sendReply() {
         v-for="comment in thread.comments"
         :key="comment.id"
         :comment="comment"
-        :is-viewer="!!comment.author && comment.author.login === reviews.viewerLogin"
+        :is-viewer="canWrite && !!comment.author && comment.author.login === reviews.viewerLogin"
         :busy="busy"
         @edit="run(() => reviews.editComment(comment.id, $event))"
         @delete="run(() => reviews.deleteComment(comment.id))"
@@ -92,8 +97,8 @@ async function sendReply() {
           {{ $t('review.replyPlaceholder') }}
         </button>
         <div v-else class="flex-1" />
-        <ActionButton v-if="canResolve" size="sm" :disabled="busy" icon="i-ph:check-circle-duotone" @click="run(() => reviews.resolveThread(thread.threadId!))">
-          {{ $t('review.resolve') }}
+        <ActionButton v-if="canResolve" size="sm" :disabled="busy" icon="i-ph:check-circle-duotone" @click="changeResolution">
+          {{ $t(thread.resolved ? 'gitlabReview.reopen' : 'review.resolve') }}
         </ActionButton>
       </div>
     </footer>

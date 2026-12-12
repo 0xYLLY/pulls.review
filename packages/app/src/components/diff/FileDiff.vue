@@ -160,11 +160,11 @@ watch(containerRef, (el, previousEl) => {
 }, { immediate: true })
 onBeforeUnmount(() => resizeObserver?.disconnect())
 
-// --- Review comment threads (github only - `store.reviews` is undefined elsewhere) ---
+// --- Review comment threads (only for sources that support reviews) ---
 
 const reviews = computed(() => props.store.reviews)
 
-// Resolved and outdated threads are hidden by design; the global toggle hides
+// Resolved threads appear in the history dialog instead of inline; the global toggle hides
 // submitted threads but never the viewer's own pending drafts.
 const visibleThreads = computed(() => {
   const r = reviews.value
@@ -236,7 +236,7 @@ function openDraft(range: SelectedLineRange) {
   draftError.value = undefined
 }
 
-async function submitDraft(body: string, mode: 'single' | 'review') {
+async function submitDraft(body: string, mode: 'single' | 'review' | 'draft') {
   const target = draftTarget.value
   const r = reviews.value
   if (!target || !r)
@@ -244,7 +244,14 @@ async function submitDraft(body: string, mode: 'single' | 'review') {
   draftBusy.value = true
   draftError.value = undefined
   try {
-    await r.addComment(target, body, mode)
+    if (mode === 'draft') {
+      if (!r.drafts)
+        return
+      await r.drafts.create(target, body)
+    }
+    else {
+      await r.addComment(target, body, mode)
+    }
     draftTarget.value = undefined
   }
   catch (err) {
@@ -513,7 +520,8 @@ defineExpose({
           <CommentComposer
             :has-pending-review="!!store.reviews!.pendingReview"
             :review-mode="store.reviews!.supports.pendingReview"
-            :busy="draftBusy"
+            :can-draft="store.reviews!.drafts?.available"
+            :busy="draftBusy || store.reviews!.drafts?.busy || !store.reviews!.canWrite"
             :error="draftError"
             @submit="submitDraft"
             @cancel="draftTarget = undefined"

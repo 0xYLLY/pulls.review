@@ -145,7 +145,16 @@
   },
   "embed": {
     "reviewChanges": "Revisar cambios",
-    "updateUserscript": "Actualizar userscript"
+    "updateUserscript": "Actualizar userscript",
+    "gitlab": {
+      "open": "Revisar cambios",
+      "panelLabel": "Panel de revisión",
+      "frameTitle": "Revisión de esta merge request",
+      "openInNewTab": "Abrir en una pestaña nueva",
+      "close": "Cerrar revisión",
+      "resize": "Cambiar el ancho del panel de revisión",
+      "frameBlocked": "Esta instancia de GitLab no permite cargar la revisión dentro de esta página. Ábrela en una pestaña nueva."
+    }
   },
   "pulls": {
     "loading": "Cargando pull requests…",
@@ -453,6 +462,7 @@
     "tokenRequired": "Se necesita un token de {provider} para escribir en este pull request.",
     "diffNotLoaded": "El diff aún no ha terminado de cargarse.",
     "noViewer": "No se pudo determinar el usuario de {provider} de este token.",
+    "gitlabSiteRequired": "Configura PR_SITE_ORIGIN para compartir análisis en esta instancia de GitLab.",
     "tokenRejected": "{provider} rechazó este token (401). Comprueba que se pegó completo y que no ha sido revocado.",
     "tooLarge": "El análisis es demasiado grande para compartirlo como comentario ({n} caracteres)."
   },
@@ -478,6 +488,53 @@
       "against": "frente a {base}",
       "current": "Rama actual",
       "github": "O un pull request, comparación o commit de GitHub"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Discusiones resueltas",
+    "reopen": "Reabrir",
+    "readOnly": "Solo tienes acceso de lectura.",
+    "unavailable": "Esta acción ya no está disponible. Actualiza la página e inténtalo de nuevo.",
+    "drafts": "Borradores privados",
+    "saveDraft": "Guardar borrador",
+    "publish": "Publicar selección",
+    "discard": "Descartar selección",
+    "confirmPublish": "¿Publicar estos borradores en la solicitud de fusión? ({n})",
+    "confirmDiscard": "¿Eliminar estos borradores de forma permanente? ({n})",
+    "cannotPublish": "Revisa el borrador en GitLab. No se puede publicar en estas diferencias.",
+    "loadDraftsFailed": "No se pudieron cargar los borradores. Comprueba el acceso y la compatibilidad del servidor.",
+    "refreshFailed": "Actualiza para ver las últimas discusiones.",
+    "partial": "Se detuvo tras {done} de {total}. Revisa los borradores y actualiza las diferencias antes de reintentar.",
+    "pr": {
+      "loading": "Cargando merge request…",
+      "loadFailed": "No se pudo cargar este merge request",
+      "newCommits": "Este merge request tiene commits nuevos desde que se guardó en caché."
+    },
+    "pulls": {
+      "search": "Filtrar merge requests",
+      "loading": "Cargando merge requests…",
+      "loadFailed": "No se pudieron cargar los merge requests",
+      "noMatches": "Ningún merge request coincide con tu búsqueda",
+      "empty": "No hay merge requests abiertos",
+      "searchingAll": "Buscando en los {n} merge requests abiertos…"
+    },
+    "share": {
+      "tooltip": "Publica este análisis como comentario en el merge request para que otros puedan cargarlo",
+      "willUpdate": "Tu {comment} existente en este merge request se actualizará como {user} con tu token de {provider}.",
+      "willPost": "Se publicará un comentario en este merge request como {user} con tu token de {provider}.",
+      "anyoneCanLoad": "Cualquiera que vea el merge request puede cargar el análisis compartido.",
+      "available": "Hay análisis de IA compartidos de este merge request:",
+      "notShared": "{login} no ha compartido un análisis de este merge request."
+    },
+    "chat": {
+      "title": "Preguntar sobre este MR",
+      "placeholder": "Pregunta sobre este MR…"
+    },
+    "errors": {
+      "tokenRequired": "Se necesita un token de {provider} para escribir en este merge request."
+    },
+    "review": {
+      "ownPrCommentOnly": "Aquí no puedes aprobar tu propio merge request."
     }
   }
 }

@@ -14,6 +14,7 @@ import { createGitlabSharingApi } from './sharing'
 import { fetchGitlabTokenMeta } from './token-meta'
 
 export interface GitlabSourceOptions {
+  siteOrigin?: string
   /** Looks up who a token is; the app passes a cached lookup so a page load costs no `/user` call. */
   tokenMeta?: (host: string, token: string) => Promise<Pick<GitlabTokenMeta, 'login' | 'scopes'> | undefined>
 }
@@ -26,7 +27,7 @@ function scopesAllowWrite(scopes: string[]): boolean {
 /** A GitLab merge request offers every capability a source can. */
 export type GitlabMergeRequestSource = DiffSource & Required<Pick<DiffSource, 'fingerprint' | 'loadFile' | 'viewer' | 'reviews' | 'sharing'>>
 
-export function createGitlabMergeRequestSource({ host, project, iid }: { host: string, project: string, iid: string }, credentials?: Credentials, { tokenMeta = fetchGitlabTokenMeta }: GitlabSourceOptions = {}): GitlabMergeRequestSource {
+export function createGitlabMergeRequestSource({ host, project, iid }: { host: string, project: string, iid: string }, credentials?: Credentials, { tokenMeta = fetchGitlabTokenMeta, siteOrigin }: GitlabSourceOptions = {}): GitlabMergeRequestSource {
   const client = createGitlabClient(host, credentials)
   const mr: MergeRequestRef = { project, iid }
   const key = serializeRef({ kind: 'gitlab-mr', host, project, iid })
@@ -57,7 +58,13 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
       await fetch()
     if (latest?.headSha !== headSha)
       throw diagnostics.diffOutdated()
-    return latest
+    const version = latest
+    const { diff_refs, sha } = await fetchMergeRequest(client, mr)
+    if (!diff_refs || (sha && sha !== headSha) || diff_refs.head_sha !== headSha
+      || diff_refs.base_sha !== version.baseSha || diff_refs.start_sha !== version.startSha) {
+      throw diagnostics.diffOutdated()
+    }
+    return version
   }
 
   return {
@@ -74,7 +81,7 @@ export function createGitlabMergeRequestSource({ host, project, iid }: { host: s
       return meta && { login: meta.login, canWrite: scopesAllowWrite(meta.scopes) }
     },
     reviews: createGitlabReviewsApi(client, mr, versionAt),
-    sharing: createGitlabSharingApi(client, mr),
+    sharing: createGitlabSharingApi(client, mr, siteOrigin),
     auth: 'gitlab-token',
   }
 }

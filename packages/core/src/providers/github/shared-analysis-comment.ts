@@ -1,6 +1,7 @@
 import type { SharedAnalysis, SharedAnalysisComment } from '../../types/shared-analysis'
 import type { GithubClient } from './client'
-import { parseSharedAnalysisBody, renderSharedAnalysisBody, SITE_ORIGIN } from '../shared-analysis-body'
+import { parseSharedAnalysisBody, renderSharedAnalysisBody } from '../shared-analysis-body'
+import { SITE_ORIGIN } from '../site-origin'
 
 /** GitHub caps comment bodies at 65536 characters. */
 const MAX_BODY_LENGTH = 60_000

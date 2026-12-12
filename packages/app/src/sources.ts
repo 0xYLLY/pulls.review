@@ -5,6 +5,7 @@ import { createGithubClient, createGithubSource, fetchOpenPullRequests } from '@
 import { createGitlabClient, createGitlabReviewDeltaSource, createGitlabSource, fetchOpenMergeRequests } from '@pulls.review/core/gitlab'
 import { resolveStoredTokenMeta } from './composables/useGithubTokenMeta'
 import { resolveStoredGitlabTokenMeta } from './composables/useGitlabTokenMeta'
+import { GITLAB_HOST, GITLAB_SITE_ORIGIN } from './gitlab-host'
 import { repositoryName } from './source-routes'
 
 /**
@@ -18,7 +19,10 @@ export function createSourceForRef(ref: RoutableRef, credentials: Credentials): 
     case 'gitlab-mr':
     case 'gitlab-compare':
     case 'gitlab-commit':
-      return createGitlabSource(ref, credentials, { tokenMeta: (_host, token) => resolveStoredGitlabTokenMeta(token) })
+      return createGitlabSource(ref, credentials, {
+        siteOrigin: ref.host === GITLAB_HOST ? GITLAB_SITE_ORIGIN : undefined,
+        tokenMeta: (_host, token) => resolveStoredGitlabTokenMeta(token),
+      })
     default:
       return createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta })
   }

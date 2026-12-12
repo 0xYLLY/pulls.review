@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FileChange } from '@pulls.review/core/types'
 import type { CommitNav } from '../../composables/useCommitView'
 import type { DiffsStore } from '../../stores/types'
 import type { ChatDraft } from '../chat/chat-quotes'
@@ -10,8 +11,9 @@ import mermaid from '@comark/vue/plugins/mermaid'
 import { Virtualizer } from '@pierre/diffs'
 import { useElementBounding, useElementSize, useEventListener } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useId, useTemplateRef, watch } from 'vue'
-import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
+import { scrollToElement } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
+import { reviewKey } from '../../host-name'
 import { autoRefresh } from '../../state/auto-refresh'
 import { CHAT_PANEL_DOCK_MIN_WIDTH } from '../../state/chat-panel'
 import { GROUP_SIDEBAR_MAX_RATIO, GROUP_SIDEBAR_MIN_WIDTH, groupSidebarWidth, isWide, showGroupSidebar } from '../../state/group-nav'
@@ -170,20 +172,29 @@ watch([groups, headerHeight], () => nextTick(() => {
   updateVisibleFiles()
 }), { immediate: true })
 
-function scrollToGroup(key: string) {
+function expandGroup(key: string, parentKey?: string) {
+  if (parentKey)
+    collapsedGroups.delete(parentKey)
   collapsedGroups.delete(key)
+}
+
+function scrollToGroup(key: string, parentKey?: string) {
+  expandGroup(key, parentKey)
   nextTick(() => {
     scrollToElement((props.document ?? document).getElementById(`group-${key}`))
   })
 }
 
-function selectFileFromDrawer(sha: string, groupKey: string, parentKey?: string) {
-  if (parentKey)
-    collapsedGroups.delete(parentKey)
-  collapsedGroups.delete(groupKey)
-  fileCollapse.set(sha, false)
+function selectFileFromDrawer(file: FileChange, groupKey: string, parentKey?: string) {
+  expandGroup(groupKey, parentKey)
+  fileCollapse.set(file.sha, false)
   nextTick(() => {
-    scrollToFile(props.document ?? document, sha)
+    // Identical files share a blob SHA. Match the path literally within the selected group.
+    const group = (props.document ?? document).getElementById(`group-${groupKey}`)
+    if (group) {
+      const markers = group.querySelectorAll<HTMLElement>('[data-file-start]')
+      scrollToElement([...markers].find(marker => marker.dataset.filePath === file.path))
+    }
   })
 }
 
@@ -373,7 +384,7 @@ function refreshFromBanner() {
             </section>
             <slot name="stale" :refresh="() => store?.refresh()">
               <div v-if="isStale" class="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber:20 rounded-lg bg-amber:10 bg-raised px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-                <span>{{ $t('pr.newCommits') }}</span>
+                <span>{{ $t(reviewKey(store?.auth, 'pr.newCommits')) }}</span>
                 <div class="flex items-center gap-3">
                   <FormCheckbox v-model="autoRefreshNextTime" :label="$t('pr.autoRefreshNextTime')" />
                   <ActionButton size="sm" @click="refreshFromBanner">

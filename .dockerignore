@@ -12,6 +12,7 @@
 !packages/app/src/**
 !packages/core/src/**
 !docker/nginx.conf
+!docker/configure.sh
 **/.git
 **/.env*
 **/.npmrc

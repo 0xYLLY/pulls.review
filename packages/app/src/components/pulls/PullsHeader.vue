@@ -6,6 +6,7 @@ import FormSearchField from '@antfu/design/components/Form/FormSearchField.vue'
 import FormSelect from '@antfu/design/components/Form/FormSelect.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { reviewKey } from '../../host-name'
 import { repositoryName } from '../../source-routes'
 import GithubAvatar from '../GithubAvatar.vue'
 import NavControls from '../NavControls.vue'
@@ -55,7 +56,7 @@ const sortOptions = computed(() => PULL_REQUEST_SORTS.map(value => ({ value, lab
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <FormSearchField v-model="query" :placeholder="$t('pulls.search')" size="sm" class="min-w-60 flex-1" />
+        <FormSearchField v-model="query" :placeholder="$t(reviewKey(store.source.auth, 'pulls.search'))" size="sm" class="min-w-60 flex-1" />
         <FormSelect v-model="sort" :options="sortOptions" class="min-w-48 h-7!" :aria-label="$t('pulls.sort.label')" />
       </div>
     </div>

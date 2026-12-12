@@ -1,7 +1,7 @@
 import type { DiffSource, Viewer } from '@pulls.review/core/types'
 import { Diagnostic } from 'nostics'
 import { computed, ref } from 'vue'
-import { hostName } from '../host-name'
+import { hostName, reviewKey } from '../host-name'
 import { t } from '../i18n'
 
 /**
@@ -24,7 +24,9 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
     if (!current.value)
       await resolve()
     if (!current.value)
-      throw new Error(t('errors.tokenRequired', { provider }))
+      throw new Error(t(reviewKey(auth, 'errors.tokenRequired'), { provider }))
+    if (!canWrite.value)
+      throw new Error(writeBlockedReason.value ?? t('gitlabReview.readOnly'))
     try {
       return await action()
     }
@@ -35,7 +37,7 @@ export function createWriteAccess(viewer: () => Promise<Viewer | undefined>, aut
     }
   }
 
-  return { provider, viewerLogin, canWrite, writeBlockedReason, resolve, write }
+  return { auth, provider, viewerLogin, canWrite, writeBlockedReason, resolve, write }
 }
 
 export type WriteAccess = ReturnType<typeof createWriteAccess>

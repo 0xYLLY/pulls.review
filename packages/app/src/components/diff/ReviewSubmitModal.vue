@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { ReviewVerdict } from '@pulls.review/core/types'
+import type { DiffSource, ReviewVerdict } from '@pulls.review/core/types'
 import type { DiffsStoreReviews } from '../../stores/types'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import ActionToggleGroup from '@antfu/design/components/Action/ActionToggleGroup.vue'
 import FormTextarea from '@antfu/design/components/Form/FormTextarea.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { reviewKey } from '../../host-name'
 import AppModal from '../AppModal.vue'
 
 const props = defineProps<{
   open: boolean
   reviews: DiffsStoreReviews
+  auth?: DiffSource['auth']
   authorLogin?: string
   document?: Document | ShadowRoot
 }>()
@@ -42,6 +44,8 @@ const hasApproved = computed(() => props.reviews.summaries.some(summary =>
   summary.state === 'approved' && !!summary.author && summary.author.login === props.reviews.viewerLogin))
 
 async function run(action: () => Promise<void>) {
+  if (busy.value || !props.reviews.canWrite)
+    return
   busy.value = true
   error.value = undefined
   try {
@@ -74,7 +78,7 @@ async function run(action: () => Promise<void>) {
         v-model="body"
         :rows="4"
         :placeholder="$t('review.summaryPlaceholder')"
-        :disabled="busy"
+        :disabled="busy || !reviews.canWrite"
         :invalid="!!error"
       />
 
@@ -92,7 +96,7 @@ async function run(action: () => Promise<void>) {
           v-if="reviews.pendingReview"
           variant="text"
           class="text-red-600 dark:text-red-400"
-          :disabled="busy"
+          :disabled="busy || !reviews.canWrite"
           @click="run(() => props.reviews.discardPendingReview())"
         >
           {{ $t('review.discard') }}
@@ -100,7 +104,7 @@ async function run(action: () => Promise<void>) {
         <ActionButton
           v-if="reviews.revokeApproval && hasApproved"
           variant="text"
-          :disabled="busy"
+          :disabled="busy || !reviews.canWrite"
           @click="run(() => props.reviews.revokeApproval!())"
         >
           {{ $t('review.revokeApproval') }}
@@ -110,14 +114,14 @@ async function run(action: () => Promise<void>) {
           variant="primary"
           class="px3"
           :loading="busy"
-          :disabled="verdict !== 'APPROVE' && !body.trim() && reviews.pendingCommentCount === 0"
+          :disabled="!reviews.canWrite || (verdict !== 'APPROVE' && !body.trim() && reviews.pendingCommentCount === 0)"
           @click="run(() => props.reviews.submitReview(verdict, body))"
         >
           {{ $t('common.submit') }}
         </ActionButton>
       </div>
       <p v-if="isOwnPr" class="text-xs color-muted">
-        {{ $t('review.ownPrCommentOnly') }}
+        {{ $t(reviewKey(auth, 'review.ownPrCommentOnly')) }}
       </p>
     </div>
   </AppModal>

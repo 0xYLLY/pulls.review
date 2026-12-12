@@ -25,6 +25,7 @@ interface ImportMetaEnv {
    * port (`gitlab.example.com`); `gitlab.com` unless the build set `PR_GITLAB_HOST`.
    */
   readonly PR_GITLAB_HOST: string
+  readonly PR_SITE_ORIGIN: string
   /** Short git sha the embed bundle was built from; only defined by `vite.config.embed.ts`. */
   readonly PR_EMBED_SHA: string | undefined
 }

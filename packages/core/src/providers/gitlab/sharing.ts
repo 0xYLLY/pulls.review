@@ -2,28 +2,29 @@ import type { SharedAnalysis, SharedAnalysisComment } from '../../types/shared-a
 import type { SharingApi } from '../../types/source'
 import type { MergeRequestRef } from './api'
 import type { GitlabClient } from './client'
-import { parseSharedAnalysisBody, renderSharedAnalysisBody, SITE_ORIGIN } from '../shared-analysis-body'
+import { diagnostics } from '../../diagnostics'
+import { parseSharedAnalysisBody, renderSharedAnalysisBody } from '../shared-analysis-body'
 import { mergeRequestUrl } from './api'
 import { GitlabApiError } from './client'
+import { gitlabSiteOrigin } from './deployment'
 import { createNote, fetchRecentNotes, updateNote } from './review-api'
-import { GITLAB_COM } from './url'
 import { asWrite } from './writes'
 
 /** GitLab caps a note at 1,000,000 characters. */
 const MAX_NOTE_LENGTH = 1_000_000
 
-/**
- * The site path that reopens a merge request. gitlab.com projects sit directly
- * under `/gl/`; another instance is named by an `@host` segment, which no
- * namespace can be (a GitLab path never starts with `@`).
- */
-export function gitlabSitePath(host: string, { project, iid }: MergeRequestRef): string {
-  return `/gl/${host === GITLAB_COM ? '' : `@${host}/`}${project}/-/merge_requests/${iid}`
+/** A deployment serves exactly one GitLab instance under /gl/. */
+export function gitlabSitePath({ project, iid }: MergeRequestRef): string {
+  return `/gl/${project}/-/merge_requests/${iid}`
 }
 
-export function renderSharedAnalysisNote(host: string, mr: MergeRequestRef, login: string, analysis: SharedAnalysis): string {
+export function renderSharedAnalysisNote(host: string, mr: MergeRequestRef, login: string, analysis: SharedAnalysis, origin?: string): string {
+  const siteOrigin = gitlabSiteOrigin(host, origin)
+  if (!siteOrigin)
+    throw diagnostics.gitlabSiteRequired()
   return renderSharedAnalysisBody(analysis, {
-    link: `${SITE_ORIGIN}${gitlabSitePath(host, mr)}?from=${login}`,
+    siteOrigin,
+    link: `${siteOrigin}${gitlabSitePath(mr)}?from=${encodeURIComponent(login)}`,
     subject: 'merge request',
     maxLength: MAX_NOTE_LENGTH,
   })
@@ -43,12 +44,12 @@ export async function fetchSharedAnalysisNotes(client: GitlabClient, mr: MergeRe
   })
 }
 
-export function createGitlabSharingApi(client: GitlabClient, mr: MergeRequestRef): SharingApi {
+export function createGitlabSharingApi(client: GitlabClient, mr: MergeRequestRef, siteOrigin?: string): SharingApi {
   const saved = (note: { id: number }) => ({ id: note.id, url: `${mergeRequestUrl(client.host, mr)}#note_${note.id}` })
   return {
     list: () => fetchSharedAnalysisNotes(client, mr),
     upsert: (login, analysis, remembered) => asWrite(async () => {
-      const body = renderSharedAnalysisNote(client.host, mr, login, analysis)
+      const body = renderSharedAnalysisNote(client.host, mr, login, analysis, siteOrigin)
       if (remembered) {
         try {
           return saved(await updateNote(client, mr, remembered.id, body))

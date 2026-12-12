@@ -1,6 +1,7 @@
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
 import type { CommentThread, DiffSource, DiffsPayload, FileChange, GroupedResult, GroupSource, PendingReview, ReviewDraftTarget, ReviewsApi, ReviewSummary, ReviewVerdict } from '@pulls.review/core/types'
 import type { ResolvedGroupWithChildren } from '../components/diff/group-utils'
+import type { ReviewDraftsStore } from './review-drafts-store'
 
 /** A step of the running analysis, already worded in the UI language. */
 export interface LlmProgress { step: number, message: string }
@@ -47,6 +48,7 @@ export interface DiffsStoreLlm {
  */
 export interface DiffsStoreReviews {
   /** What the source's review model has (`ReviewsApi.supports`); the view offers only what is `true`. */
+  readonly drafts?: ReviewDraftsStore
   readonly supports: ReviewsApi['supports']
   readonly threads: CommentThread[]
   readonly summaries: ReviewSummary[]
@@ -74,6 +76,7 @@ export interface DiffsStoreReviews {
   editComment: (commentId: number, body: string) => Promise<void>
   deleteComment: (commentId: number) => Promise<void>
   resolveThread: (threadId: string) => Promise<void>
+  unresolveThread?: (threadId: string) => Promise<void>
   submitReview: (verdict: ReviewVerdict, body: string) => Promise<void>
   discardPendingReview: () => Promise<void>
   /** `undefined` = the source has no approval of the viewer's to withdraw. */

@@ -37,6 +37,11 @@ describe('parseGitlabUrl', () => {
 
   it('reads the URLs of the instance it is given, and only those', () => {
     const host = 'gitlab.example.com:8443'
+    expect(parseGitlabUrl('https://GITLAB.example.com:8443/Group/Project', host))
+      .toEqual({ kind: 'gitlab-project', host, project: 'Group/Project' })
+    expect(parseGitlabUrl('https://gitlab.example.com/Group/Project', host)).toBeUndefined()
+    expect(parseGitlabUrl('https://gitlab.example.com:443/Group/Project', host)).toBeUndefined()
+    expect(parseGitlabUrl('https://gitlab.example.com:8443:443/Group/Project', host)).toBeUndefined()
     expect(parseGitlabUrl('https://gitlab.example.com:8443/group/sub/project/-/merge_requests/9', host))
       .toEqual({ kind: 'gitlab-mr', host, project: 'group/sub/project', iid: '9' })
     expect(parseGitlabUrl('group/project!9', host)).toEqual({ kind: 'gitlab-mr', host, project: 'group/project', iid: '9' })

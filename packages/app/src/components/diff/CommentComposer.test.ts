@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { i18n } from '../../i18n'
 import CommentComposer from './CommentComposer.vue'
 
-function mountComposer(props: { hasPendingReview: boolean, reviewMode?: boolean }) {
+function mountComposer(props: { hasPendingReview: boolean, reviewMode?: boolean, canDraft?: boolean }) {
   const wrapper = mount(CommentComposer, { props, global: { plugins: [i18n] } })
   const labels = () => wrapper.findAll('button').map(button => button.text())
   return { wrapper, labels }
@@ -13,6 +13,15 @@ describe('commentComposer', () => {
   it('offers a single comment or a review by default', () => {
     expect(mountComposer({ hasPendingReview: false }).labels()).toEqual(['Cancel', 'Add single comment', 'Start a review'])
     expect(mountComposer({ hasPendingReview: true }).labels()).toEqual(['Cancel', 'Add review comment'])
+  })
+
+  it('saves a private draft only on explicit selection and keeps the immediate shortcut', async () => {
+    const { wrapper, labels } = mountComposer({ hasPendingReview: false, reviewMode: false, canDraft: true })
+    expect(labels()).toEqual(['Cancel', 'Add single comment', 'Save draft'])
+    await wrapper.find('textarea').setValue('check this')
+    await wrapper.findAll('button')[2]!.trigger('click')
+    await wrapper.find('textarea').trigger('keydown.enter', { ctrlKey: true })
+    expect(wrapper.emitted('submit')).toEqual([['check this', 'draft'], ['check this', 'single']])
   })
 
   it('posts at once, by button or shortcut, where the source has no pending reviews', async () => {

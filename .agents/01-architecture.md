@@ -109,11 +109,12 @@ analysis strategy later never touches the view layer:
     listing names the files; the raw diff supplies blob shas, binary markers
     and the patches the listing left out. A listing GitLab cut at its file
     limit sets `DiffsPayload.incomplete`, shown as a banner. Its `reviews`
-    reports `supports: { pendingReview: false, requestChanges: false }` (a
-    comment posts at once, approving is its own call), and the view offers
-    only what `supports` allows. The ref carries its `host`. A build serves
+    reports `supports: { pendingReview: false, requestChanges: false }`.
+    Immediate comments and approvals are separate from private draft notes
+    (`reviews.drafts`, [Plan 14](../plans/14-gitlab-review-interactions.md)).
+    The ref carries its `host`. A build serves
     one instance under `/gl/...`: gitlab.com, or the host `PR_GITLAB_HOST`
-    named at build time (`app/gitlab-host.ts`).
+    named at build time or Docker startup (`app/gitlab-host.ts`).
   - `gitlab-compare` / `gitlab-commit` (`createGitlabCompareSource`,
     `createGitlabCommitSource`, `plans/13-gitlab-diff-history.md`) - the same
     two diffs as GitHub's, at `/gl/{project...}/-/compare/{base}...{head}` and
@@ -256,7 +257,8 @@ repos read one. Contract:
 
 - Body: line 1 is the literal marker `<!-- pulls.review data -->`; then a link
   to `https://pulls.review/gh/{owner}/{repo}/{n}?from={login}` (hardcoded
-  origin — a preview host MUST NOT leak into a public comment); then a
+  origin) or the GitLab deployment's trusted `PR_SITE_ORIGIN` and `/gl/`
+  route. A preview host MUST NOT leak into a public comment. Next comes a
   `<details>` with model/time/head attribution and a fenced ```` ```json ````
   block `{ headSha, result }` (`SharedAnalysisSchema`). Exact template in
   `plans/07-share-result.md`. Unmarked or invalid comments are ignored, never an
@@ -417,6 +419,12 @@ land later without a rewrite:
   so the page reflows beside the drawer; `https://pulls.review/gh/...` links
   to the current PR open in the drawer (honouring `?from=`), with an appended
   icon that still opens the site in a new tab.
+- The site build also emits a GitLab userscript template
+  (`vite.config.gitlab.ts`, `plans/15-gitlab-userscript.md`). Unlike the
+  GitHub embed it carries no app code: `app/embed/gitlab/` adds an opener and a
+  drawer that frames the site's `/gl/...` page, which keeps its own origin,
+  storage and credentials. The deployment fills in the site origin and GitLab
+  host.
 - Diff layout (split/unified) is user-toggleable; both are supported by
   `@pierre/diffs`.
 - The group list is user-toggleable between tabs in the sticky `DiffsHeader`
