@@ -20,6 +20,19 @@ The store enforces write access even when an action is invoked directly.
 GitLab makes the final permission decision. A forbidden write disables
 further writes for that session.
 
+## Viewer changes
+
+Changing the token or leaving the view cancels the current session. Every
+GitLab review and sharing request carries that session through to the final
+write. Cancellation cannot undo a request GitLab has already accepted. For
+example, an approval can succeed before the session ends, but the app
+won't send the accompanying summary as the next viewer.
+
+The cache records the login alongside a shared analysis note's ID. The
+app reuses the ID only for that login. When the owner is missing or differs,
+it looks for the current viewer's note before posting. Responses from an
+ended session cannot replace the new viewer's draft list or note.
+
 ## Private draft notes
 
 GitLab's [Draft Notes API](https://docs.gitlab.com/api/draft_notes/) gives
