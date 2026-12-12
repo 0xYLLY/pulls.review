@@ -27,7 +27,7 @@ const ref = props.sourceRef
 const from = typeof route.query.from === 'string' ? route.query.from : undefined
 
 const parent = createDiffsStore(createSourceForRef(ref, credentials), { cache, llm, from })
-const { store, commitNav, viewKey } = useCommitView(parent, commitSourceForRef(ref, credentials), { cache, llm }, reviewDeltaSourceForRef(ref, credentials))
+const { store, commitNav, since, showAll, viewKey } = useCommitView(parent, commitSourceForRef(ref, credentials), { cache, llm }, reviewDeltaSourceForRef(ref, credentials))
 
 // Matches the header's title and label; before the diff loads, the repo still
 // identifies what is opening.
@@ -55,7 +55,7 @@ onMounted(() => parent.load())
       <template #error="{ error: err, retry }">
         <!-- What came since a reviewed head may be impossible to show: the full diff still is. -->
         <FeedbackEmptyState
-          v-if="commitNav?.baseline?.viewing"
+          v-if="since"
           icon="i-ph:git-diff-duotone"
           :title="$t('gitlabHistory.unavailable')"
         >
@@ -63,7 +63,7 @@ onMounted(() => parent.load())
             {{ localizeError(err).message }}
           </template>
           <template #actions>
-            <ActionButton variant="primary" @click="commitNav?.select()">
+            <ActionButton variant="primary" @click="showAll">
               {{ $t('gitlabHistory.showAll') }}
             </ActionButton>
             <ActionButton @click="retry">

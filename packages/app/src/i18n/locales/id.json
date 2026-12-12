@@ -141,6 +141,7 @@
     "unavailable": "Tidak dapat menampilkan perubahan sejak review Anda",
     "showAll": "Tampilkan semua perubahan",
     "rewritten": "Commit yang terakhir Anda review ({sha}) tidak lagi ada di riwayat merge request ini: commit itu di-rebase atau di-force-push. Review semua perubahan; file yang tidak berubah tetap bertanda sudah direview.",
+    "preparing": "GitLab masih menyiapkan diff merge request ini. Coba lagi sebentar lagi.",
     "missing": "Commit yang terakhir Anda review ({sha}) tidak lagi tersedia. Review semua perubahan; file yang tidak berubah tetap bertanda sudah direview."
   },
   "embed": {

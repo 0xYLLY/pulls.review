@@ -295,7 +295,9 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     async load(file: FileChange) {
       const loaded = diff.value
       const key = cacheKey.value
-      if (!loaded?.base || !loaded.head || !key)
+      // Only the old side needs a base: a root commit has none, and adds every file it has.
+      const base = file.status === 'added' ? undefined : loaded?.base
+      if (!loaded?.head || !key || (file.status !== 'added' && !base))
         throw new Error(t('errors.diffNotLoaded'))
       const loadSide = async (path: string, sha: string) => {
         const cached = await cache.fileContents.get(key, sha, path)
@@ -307,7 +309,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         return content
       }
       const [old, current] = await Promise.all([
-        file.status === 'added' ? undefined : loadSide(file.previousPath ?? file.path, loaded.base.sha),
+        base ? loadSide(file.previousPath ?? file.path, base.sha) : undefined,
         file.status === 'removed' ? undefined : loadSide(file.path, loaded.head.sha),
       ])
       return { old, new: current }

@@ -6,6 +6,7 @@ import memoryDriver from 'unstorage/drivers/memory'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { t } from '../i18n'
 import { createDiffsStore } from '../stores/diffs-store'
 import { useCommitView } from './useCommitView'
 
@@ -29,13 +30,18 @@ interface SetupOptions {
   auth?: DiffSource['auth']
   /** Gives the page a review delta source; its diff is titled by the two shas. */
   delta?: boolean
-  /** Seeds the parent's reviewed baseline before it loads. */
+  /** Seeds the parent's reviewed baseline before it loads, cached at head `head`. */
   baseline?: string
+  /** The head the parent's host answers with now; `''` while GitLab is still preparing the diff. */
+  remoteHead?: string
+  /** Lets the parent check that head for staleness. */
+  fingerprint?: boolean
 }
 
-async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true, auth, delta = false, baseline }: SetupOptions = {}) {
+async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, { commitSource = true, auth, delta = false, baseline, remoteHead = 'head', fingerprint = false }: SetupOptions = {}) {
   const cache = createCacheRepositories(createStorage({ driver: memoryDriver() }))
   const fetched: string[] = []
+  const remote = { head: remoteHead }
   if (baseline) {
     await cache.diffs.putDiff(JSON.stringify(parentPayload.ref), { ...parentPayload, commits, files: [] }, 'head')
     await cache.diffs.setReviewBaseline(JSON.stringify(parentPayload.ref), baseline)
@@ -43,7 +49,13 @@ async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, {
   let view!: ReturnType<typeof useCommitView>
   const Page = defineComponent({
     setup() {
-      const parent = createDiffsStore({ ...source({ ...parentPayload, commits }), auth }, { cache })
+      const parentSource: DiffSource = {
+        key: async () => JSON.stringify(parentPayload.ref),
+        fetch: async () => ({ ...parentPayload, commits, head: { sha: remote.head, ref: 'feature' }, files: [] }),
+        ...(fingerprint ? { fingerprint: async () => remote.head } : {}),
+        auth,
+      }
+      const parent = createDiffsStore(parentSource, { cache })
       const sourceFor = (sha: string) => {
         fetched.push(sha)
         return source({ ref: { kind: 'paste', hash: sha }, title: `commit ${sha}` })
@@ -60,8 +72,8 @@ async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS, {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/diff', component: Page }] })
   await router.push(path)
   mount(Page, { global: { plugins: [router] } })
-  await vi.waitFor(() => expect(view.store.value.diff).toBeDefined())
-  return { view, router, fetched }
+  await vi.waitFor(() => expect(view.store.value.diff ?? view.store.value.error).toBeDefined())
+  return { view, router, fetched, remote }
 }
 
 describe('useCommitView', () => {
@@ -161,6 +173,44 @@ describe('useCommitView review baseline', () => {
 
     view.commitNav.value!.select('bbb')
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/diff?commit=bbb'))
+  })
+
+  it('shows a newer head of a cached parent as stale while showing changes since review, and rebuilds the delta on refresh', async () => {
+    const { view, fetched } = await setup('/diff?since=reviewed', COMMITS, { delta: true, baseline: 'reviewed', fingerprint: true, remoteHead: 'newer' })
+
+    await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('since reviewed'))
+    expect(view.viewKey.value).toBe('since:reviewed..head')
+    await vi.waitFor(() => expect(view.store.value.isStale).toBe(true))
+    expect(view.store.value.canRefresh).toBe(true)
+
+    await view.store.value.refresh()
+    await vi.waitFor(() => expect(view.viewKey.value).toBe('since:reviewed..newer'))
+    await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('since reviewed'))
+    expect(view.store.value.isStale).toBe(false)
+    expect(fetched).toEqual(['reviewed..head', 'reviewed..newer'])
+  })
+
+  it('waits for GitLab to prepare a head rather than showing the whole diff under ?since=, and retries the parent', async () => {
+    const { view, fetched, remote } = await setup('/diff?since=reviewed', COMMITS, { delta: true, remoteHead: '' })
+
+    expect(view.store.value.diff).toBeUndefined()
+    expect(view.store.value.error?.message).toBe(t('gitlabHistory.preparing'))
+    expect(view.since.value).toBe('reviewed')
+    expect(fetched).toEqual([])
+
+    remote.head = 'head'
+    await view.store.value.load()
+    await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('since reviewed'))
+    expect(fetched).toEqual(['reviewed..head'])
+  })
+
+  it('shows the whole diff of a merge request with no head yet only once the reviewer asks for it', async () => {
+    const { view, router } = await setup('/diff?since=reviewed', COMMITS, { delta: true, remoteHead: '' })
+    expect(view.store.value.diff).toBeUndefined()
+
+    view.showAll()
+    await vi.waitFor(() => expect(router.currentRoute.value.query.since).toBeUndefined())
+    await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('parent'))
   })
 
   it('ignores ?since= where the diff has no delta source', async () => {

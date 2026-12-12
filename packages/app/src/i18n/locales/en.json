@@ -141,6 +141,7 @@
     "unavailable": "Can't show the changes since your review",
     "showAll": "Show all changes",
     "rewritten": "The commit you reviewed up to ({sha}) is no longer in this merge request's history: it was rebased or force-pushed. Review all changes; files that did not change keep their reviewed marks.",
+    "preparing": "GitLab is still preparing this merge request's diff. Try again in a moment.",
     "missing": "The commit you reviewed up to ({sha}) is no longer available. Review all changes; files that did not change keep their reviewed marks."
   },
   "embed": {

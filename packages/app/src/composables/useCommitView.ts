@@ -3,6 +3,7 @@ import type { DiffsStoreOptions } from '../stores/diffs-store'
 import type { DiffsStore } from '../stores/types'
 import { computed, effectScope, onScopeDispose, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { t } from '../i18n'
 import { createDiffsStore } from '../stores/diffs-store'
 
 /** The head a diff was reviewed up to, and the view of what its head added since. */
@@ -36,6 +37,11 @@ export interface CommitNav {
 /** What a diff's head added since `baseline`. */
 export type ReviewDeltaSourceFactory = (baseline: string, head: string) => DiffSource
 
+/** `store`, except that the fields `over` defines are read from `over`. A getter there stays reactive. */
+function overlay(store: DiffsStore, over: Partial<DiffsStore>): DiffsStore {
+  return new Proxy(store, { get: (target, key) => Reflect.get(key in over ? over : target, key) })
+}
+
 /**
  * Lets a diff with several commits be read one commit at a time: `?commit=<sha>` on the
  * diff's own route opens that commit as its own store, so the parent (and its commit
@@ -60,9 +66,23 @@ export function useCommitView(parent: DiffsStore, sourceFor: ((sha: string) => D
       return { key: `commit:${selected.value}`, source: () => sourceFor!(selected.value!) }
     // The delta needs the parent's head, so it opens once the parent has loaded.
     if (since.value && head.value)
-      return { key: `since:${since.value}..${head.value}`, source: () => deltaSourceFor!(since.value!, head.value!) }
+      return { key: `since:${since.value}..${head.value}`, source: () => deltaSourceFor!(since.value!, head.value!), followsParent: true }
     return undefined
   })
+
+  /**
+   * The delta is of the parent's head, so the parent says when it is out of date: a newer
+   * head or a force push shows as stale here, and refreshing the parent rebuilds the delta
+   * against the new head.
+   */
+  function followParent(child: DiffsStore): DiffsStore {
+    return overlay(child, {
+      get isStale() { return parent.isStale },
+      get isLoading() { return child.isLoading || parent.isLoading },
+      canRefresh: parent.canRefresh,
+      refresh: () => parent.refresh(),
+    })
+  }
 
   // Each child store lives in its own scope so swapping views disposes the previous one.
   const childStore = shallowRef<DiffsStore>()
@@ -74,15 +94,29 @@ export function useCommitView(parent: DiffsStore, sourceFor: ((sha: string) => D
     const next = view.value
     if (next) {
       scope = effectScope()
-      childStore.value = scope.run(() => createDiffsStore(next.source(), options))
-      childStore.value!.load()
+      const child = scope.run(() => createDiffsStore(next.source(), options))!
+      childStore.value = next.followsParent ? followParent(child) : child
+      child.load()
     }
   }, { immediate: true })
   onScopeDispose(() => scope?.stop())
   // Another commit is another diff: start reading it from the top.
   watch(() => view.value?.key, () => window.scrollTo({ top: 0 }))
 
-  const store = computed(() => childStore.value ?? parent)
+  /**
+   * `?since=` on a parent that loaded without a head (GitLab is still preparing its diff):
+   * there is nothing to compare yet. The page says so rather than showing the whole diff,
+   * and its review actions, under the historical URL. Retrying refetches the parent.
+   */
+  const headPending = computed(() => !!since.value && !!parent.diff && !head.value)
+  const pendingError = computed(() => new Error(t('gitlabHistory.preparing')))
+  const pending = overlay(parent, {
+    diff: undefined,
+    get error() { return parent.error ?? pendingError.value },
+    load: () => parent.refresh(),
+  })
+
+  const store = computed(() => childStore.value ?? (headPending.value ? pending : parent))
 
   function select(sha?: string) {
     router.push({ query: { ...route.query, commit: sha, since: undefined } })
@@ -118,5 +152,14 @@ export function useCommitView(parent: DiffsStore, sourceFor: ((sha: string) => D
     return { commits: browsable ? commits : [], selected: selected.value, select, auth: parent.auth, baseline: baseline.value }
   })
 
-  return { store, commitNav, selected, viewKey: computed(() => view.value?.key ?? '') }
+  return {
+    store,
+    commitNav,
+    selected,
+    /** The sha `?since=` names, while the page shows (or waits to show) what came after it. */
+    since,
+    /** Leaves a commit or `?since=` for the whole diff. */
+    showAll: () => select(),
+    viewKey: computed(() => view.value?.key ?? (headPending.value ? `since:${since.value}` : '')),
+  }
 }

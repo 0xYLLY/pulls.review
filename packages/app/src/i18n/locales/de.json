@@ -141,6 +141,7 @@
     "unavailable": "Die Änderungen seit deinem Review können nicht angezeigt werden",
     "showAll": "Alle Änderungen anzeigen",
     "rewritten": "Der Commit, bis zu dem du reviewt hast ({sha}), ist nicht mehr im Verlauf dieses Merge Requests: Er wurde per Rebase oder Force-Push ersetzt. Prüfe alle Änderungen; unveränderte Dateien behalten ihre Review-Markierung.",
+    "preparing": "GitLab bereitet den Diff dieses Merge Requests noch vor. Versuche es gleich noch einmal.",
     "missing": "Der Commit, bis zu dem du reviewt hast ({sha}), ist nicht mehr verfügbar. Prüfe alle Änderungen; unveränderte Dateien behalten ihre Review-Markierung."
   },
   "embed": {
