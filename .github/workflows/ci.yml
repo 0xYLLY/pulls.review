@@ -36,6 +36,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --ignore-scripts --frozen-lockfile
       - run: sh docker/configure.test.sh
+      - run: sh docker/registry-login.test.sh
       - run: pnpm run test
 
   lint:
