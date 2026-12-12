@@ -7,7 +7,7 @@ import GitlabTokenSettings from './GitlabTokenSettings.vue'
 
 const meta = { login: 'reviewer', avatarUrl: 'https://avatars.example.org/a', name: null, scopes: ['api'], expiresAt: null, setAt: Date.now() }
 
-describe('GitLab token card', () => {
+describe('the GitLab token card', () => {
   it.each(['cached', 'fresh'])('uses initials for an external avatar in %s metadata', async (source) => {
     const wrapper = mount(GitlabTokenSettings, {
       props: { tokenSet: true, meta: source === 'cached' ? meta : null },

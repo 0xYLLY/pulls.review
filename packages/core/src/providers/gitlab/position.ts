@@ -144,8 +144,9 @@ export function fromGitlabPosition(position: GitlabPositionJson, headSha: string
   const anchor = { path: position.new_path, side }
   if (!headSha || position.head_sha !== headSha || line === undefined
     || (refs?.baseSha !== undefined && (!refs.baseSha || position.base_sha !== refs.baseSha))
-    || (refs?.startSha !== undefined && (!refs.startSha || position.start_sha !== refs.startSha)))
+    || (refs?.startSha !== undefined && (!refs.startSha || position.start_sha !== refs.startSha))) {
     return { ...anchor, outdated: true }
+  }
   const start = position.line_range?.start
   const startLine = start ? start.new_line ?? start.old_line ?? undefined : undefined
   return startLine === undefined || startLine === line
