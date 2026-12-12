@@ -272,9 +272,9 @@ function navigateToFile(sha: string) {
           />
         </div>
         <template v-if="!collapsed">
-          <template v-for="file of group.files" :key="file.sha">
+          <template v-for="file of group.files" :key="`${file.sha}:${file.path}`">
             <!-- Non-sticky anchor for scroll-spy (DiffsPage) and jump-to-file: the file header is sticky, so its own rect stays put once stuck. -->
-            <div :data-file-start="file.sha" class="scroll-mt-[var(--diffs-header-height)]" />
+            <div :data-file-start="file.sha" :data-file-path="file.path" class="scroll-mt-[var(--diffs-header-height)]" />
             <FileDiff
               :ref="el => setFileDiffRef(file.sha, el as InstanceType<typeof FileDiff> | null)"
               :store="store"
