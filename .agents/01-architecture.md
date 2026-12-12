@@ -113,7 +113,7 @@ analysis strategy later never touches the view layer:
     comment posts at once, approving is its own call), and the view offers
     only what `supports` allows. The ref carries its `host`. A build serves
     one instance under `/gl/...`: gitlab.com, or the host `PR_GITLAB_HOST`
-    named at build time (`app/gitlab-host.ts`).
+    named at build time or Docker startup (`app/gitlab-host.ts`).
   - Every payload with history carries `commits` (oldest first, with author
     and date). A diff with more than one commit can be read commit by commit:
     `?commit=<sha>` on the diff's own route (PR, compare, local range) opens
@@ -245,7 +245,8 @@ repos read one. Contract:
 
 - Body: line 1 is the literal marker `<!-- pulls.review data -->`; then a link
   to `https://pulls.review/gh/{owner}/{repo}/{n}?from={login}` (hardcoded
-  origin — a preview host MUST NOT leak into a public comment); then a
+  origin) or the GitLab deployment's trusted `PR_SITE_ORIGIN` and `/gl/`
+  route. A preview host MUST NOT leak into a public comment. Next comes a
   `<details>` with model/time/head attribution and a fenced ```` ```json ````
   block `{ headSha, result }` (`SharedAnalysisSchema`). Exact template in
   `plans/07-share-result.md`. Unmarked or invalid comments are ignored, never an

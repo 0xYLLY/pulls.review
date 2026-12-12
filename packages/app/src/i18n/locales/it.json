@@ -439,6 +439,7 @@
     "tokenRequired": "Serve un token {provider} per scrivere in questa pull request.",
     "diffNotLoaded": "Il diff non ha ancora finito di caricarsi.",
     "noViewer": "Impossibile determinare l'utente {provider} di questo token.",
+    "gitlabSiteRequired": "Configura PR_SITE_ORIGIN per condividere le analisi su questa istanza GitLab.",
     "tokenRejected": "{provider} ha rifiutato questo token (401). Controlla che sia stato incollato per intero e che non sia stato revocato.",
     "tooLarge": "L'analisi è troppo grande per essere condivisa come commento ({n} caratteri)."
   },

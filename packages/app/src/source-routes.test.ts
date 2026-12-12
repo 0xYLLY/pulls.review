@@ -87,8 +87,19 @@ describe('source routes', () => {
 
 describe('a build for a self-managed GitLab instance', () => {
   afterEach(() => {
+    document.head.querySelector('meta[name="pr-gitlab-host"]')?.remove()
     vi.unstubAllEnvs()
     vi.resetModules()
+  })
+
+  it('reopens a deployed note on the configured host with the requested author', async () => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pr-gitlab-host" content="gitlab.example.com:8443" data-site-origin="https://review.example.com:9443">')
+    const { refFromRoute, router } = await selfManaged()
+    const { GITLAB_SITE_ORIGIN } = await import('./gitlab-host')
+    expect(GITLAB_SITE_ORIGIN).toBe('https://review.example.com:9443')
+    const route = router.resolve('/gl/group/sub/project/-/merge_requests/5?from=ada%2Bbot')
+    expect(route.query.from).toBe('ada+bot')
+    expect(refFromRoute(route)).toEqual({ kind: 'gitlab-mr', host: 'gitlab.example.com:8443', project: 'group/sub/project', iid: '5' })
   })
 
   async function selfManaged() {

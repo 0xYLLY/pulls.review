@@ -20,28 +20,33 @@ To use pulls.review on the website, simply visit [pulls.review](https://pulls.re
 Paste a gitlab.com merge request URL on [pulls.review](https://pulls.review), or open `pulls.review/gl/{group}/{project}/-/merge_requests/{number}` directly. A project URL lists its open merge requests.
 
 - Public merge requests open without a token. GitLab only serves discussions to a token, so comments and shared analyses need one even there.
-- For private projects, comments and approvals, add a personal access token under **Settings > GitLab**. `read_api` is enough to read; commenting and approving need `api`. The token stays in your browser and is only sent to gitlab.com.
+- For private projects, comments and approvals, add a personal access token under **Settings > GitLab**. Reading needs `read_api`. Commenting and approving need `api`. The browser sends the token only to the configured GitLab instance.
 - Comments post at once: GitLab has no pending review to collect them in, and no way to request changes through its API.
 - A build talks to one GitLab instance, gitlab.com by default. For a self-managed instance, build the site with `PR_GITLAB_HOST` set to its host and serve the result yourself:
 
   ```sh
-  PR_GITLAB_HOST=gitlab.example.com pnpm run build
+  PR_GITLAB_HOST=gitlab.example.com:8443 PR_SITE_ORIGIN=https://review.example.com:9443 pnpm run build
   ```
 
   Or build it as a Docker image, which serves the site on port 80:
 
   ```sh
-  docker build --build-arg PR_GITLAB_HOST=gitlab.example.com -t pulls-review .
-  docker run -p 8080:80 pulls-review
+  docker build --build-arg PR_GITLAB_HOST=gitlab.example.com:8443 \
+    --build-arg PR_SITE_ORIGIN=https://review.example.com:9443 -t pulls-review .
+  docker run -p 127.0.0.1:8080:80 pulls-review
   ```
 
   The image build also takes its base images and npm registry as arguments (`NODE_IMAGE`, `NGINX_IMAGE`, `NPM_REGISTRY`), for a network that reaches them through its own mirrors.
 
   The instance must be reachable over HTTPS from the browser and allow cross-origin API requests, which GitLab does by default.
 
+  Set `PR_SITE_ORIGIN` to the trusted HTTPS origin serving the review app, including any nonstandard port. Do not include credentials, a path, a query or a fragment. Private instances can read reviews without this setting, but sharing requires it. Only gitlab.com defaults to the public site. The GitLab image job takes its host and port from `CI_SERVER_FQDN` and its site from the `PR_SITE_ORIGIN` CI variable.
+
 ### Download a Docker image for offline use
 
 Each push to the fork's GitLab feature and integration branches builds a generic Linux amd64 image. Open **Actions → GitLab offline image**, select the run for the trusted commit, and download `pulls-review-linux-amd64-<commit>` within 14 days. Extract the ZIP and transfer both files to the offline machine.
+
+On GitLab, set `SITE_OFFLINE_ARCHIVE=true` on a protected default branch with a trusted Docker runner. Download the generic archive from the `offline-image` job. The registry image remains specific to your installation.
 
 From the extracted directory, set `sha` to the full commit ID from the run. Verify the transfer before loading the image.
 
@@ -49,10 +54,14 @@ From the extracted directory, set `sha` to the full commit ID from the run. Veri
 sha='<commit>'
 sha256sum -c "pulls-review-$sha.tar.gz.sha256" &&
   docker load -i "pulls-review-$sha.tar.gz" &&
-  docker run --pull=never --rm -p 127.0.0.1:8080:80 "pulls-review:$sha"
+  docker run --pull=never --rm -p 127.0.0.1:8080:80 \
+    -e PR_GITLAB_HOST=gitlab.example.com:8443 \
+    -e PR_SITE_ORIGIN=https://review.example.com:9443 "pulls-review:$sha"
 ```
 
-Open `http://127.0.0.1:8080`. Loading and running this archive requires no registry access. The browser still needs access to the configured GitLab instance to fetch merge requests.
+Replace both example addresses with your internal services. Terminate TLS at the configured site origin and forward requests to `http://127.0.0.1:8080`. Loading and running this archive requires no registry access. The browser must reach the GitLab API. Keep external model providers disabled and restrict browser egress to approved internal services on isolated networks.
+
+These public settings override image defaults at startup. Changing the host also clears the previous site's origin unless you supply a new one. Never put tokens or keys in either setting. Nginx allows framing by the site itself and the configured HTTPS GitLab origin. If a build includes the GitLab userscript template, both settings are required to serve `/pulls-review-gitlab.user.js`.
 
 ## Use in GitHub
 

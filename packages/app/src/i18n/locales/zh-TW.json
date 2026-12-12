@@ -439,6 +439,7 @@
     "tokenRequired": "寫入此 pull request 需要 {provider} token。",
     "diffNotLoaded": "diff 尚未載入完成。",
     "noViewer": "無法判斷此 token 對應的 {provider} 使用者。",
+    "gitlabSiteRequired": "請設定 PR_SITE_ORIGIN 以在此 GitLab 執行個體上分享分析結果。",
     "tokenRejected": "{provider} 拒絕了此 token（401）。請確認已完整貼上且未被撤銷。",
     "tooLarge": "分析內容過大，無法以留言分享（{n} 個字元）。"
   },
