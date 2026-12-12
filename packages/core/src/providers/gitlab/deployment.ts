@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '../site-origin'
 import { GITLAB_COM } from './url'
 
 /** Accept a DNS name or IPv4 address and an optional HTTPS port, never URL credentials or a path. */
@@ -16,11 +17,11 @@ export function gitlabHost(value: string): string {
 /** Configuration comes only from the build or the deployment, never the browser location. */
 export function gitlabSiteOrigin(host: string, value?: string): string | undefined {
   if (!value)
-    return host === GITLAB_COM ? 'https://pulls.review' : undefined
+    return host === GITLAB_COM ? SITE_ORIGIN : undefined
   if (!value.startsWith('https://'))
     throw new Error('PR_SITE_ORIGIN must be an HTTPS origin.')
   const origin = `https://${gitlabHost(value.slice(8).replace(/\/$/, ''))}`
-  if (host !== GITLAB_COM && origin === 'https://pulls.review')
+  if (host !== GITLAB_COM && origin === SITE_ORIGIN)
     throw new Error('Configure a site for this GitLab instance.')
   return origin
 }

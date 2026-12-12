@@ -11,7 +11,7 @@ invalid() {
 validate_host() {
   case "$1" in ''|*[!a-zA-Z0-9.:-]*) invalid ;; esac
   awk -v host="$1" 'BEGIN {
-    if (split(host, parts, ":") > 2 || length(parts[1]) > 253) exit 1
+    if (split(host, parts, ":") > 2 || parts[1] == "" || length(parts[1]) > 253) exit 1
     if (index(host, ":") && (parts[2] !~ /^[1-9][0-9]*$/ || parts[2] > 65535)) exit 1
     n = split(parts[1], labels, "[.]")
     for (i = 1; i <= n; i++) {

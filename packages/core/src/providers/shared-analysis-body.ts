@@ -3,6 +3,7 @@ import { compressToBase64, decompressFromBase64 } from 'lz-string-es'
 import * as v from 'valibot'
 import { diagnostics } from '../diagnostics'
 import { SharedAnalysisSchema } from '../types/shared-analysis'
+import { SITE_ORIGIN } from './site-origin'
 
 /**
  * The body of a shared-analysis comment, the same on every host that carries one
@@ -10,8 +11,6 @@ import { SharedAnalysisSchema } from '../types/shared-analysis'
  * analysis as a fenced block.
  */
 
-/** Never `location.origin`: the comment is public, a preview host must not leak into it. */
-export const SITE_ORIGIN = 'https://pulls.review'
 const MARKER = '<!-- pulls.review data -->'
 
 export interface SharedAnalysisBodyOptions {
