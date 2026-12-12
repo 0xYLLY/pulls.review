@@ -41,6 +41,9 @@ export const diagnostics = defineDiagnostics({
       why: 'GitLab did not accept the approval.',
       fix: 'You may be the author, have approved already, or not be an eligible approver.',
     },
+    gitlabSiteRequired: {
+      why: 'Configure PR_SITE_ORIGIN to share analyses on this GitLab instance.',
+    },
     commentTooLarge: {
       why: (p: { n: number }) => `The analysis is too large to post as a comment (${p.n} characters).`,
       data: (p: { n: number }) => ({ n: p.n }),

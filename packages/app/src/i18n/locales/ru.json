@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Ревью изменений",
-    "updateUserscript": "Обновить userscript"
+    "updateUserscript": "Обновить userscript",
+    "gitlab": {
+      "open": "Ревью изменений",
+      "panelLabel": "Панель ревью",
+      "frameTitle": "Ревью этого merge request",
+      "openInNewTab": "Открыть в новой вкладке",
+      "close": "Закрыть ревью",
+      "resize": "Изменить ширину панели ревью",
+      "frameBlocked": "Этот экземпляр GitLab не позволяет загрузить ревью внутри страницы. Откройте его в новой вкладке."
+    }
   },
   "pulls": {
     "loading": "Загрузка pull request'ов…",
@@ -439,6 +448,7 @@
     "tokenRequired": "Для записи в этот pull request нужен токен {provider}.",
     "diffNotLoaded": "Diff ещё не загрузился.",
     "noViewer": "Не удалось определить пользователя {provider} для этого токена.",
+    "gitlabSiteRequired": "Настройте PR_SITE_ORIGIN для публикации анализа в этом экземпляре GitLab.",
     "tokenRejected": "{provider} отклонил этот токен (401). Проверьте, что он вставлен полностью и не отозван.",
     "tooLarge": "Анализ слишком велик, чтобы поделиться им в комментарии ({n} символов)."
   },

@@ -87,16 +87,35 @@ describe('source routes', () => {
 
 describe('a build for a self-managed GitLab instance', () => {
   afterEach(() => {
+    document.head.querySelector('meta[name="pr-gitlab-host"]')?.remove()
     vi.unstubAllEnvs()
     vi.resetModules()
   })
 
-  async function selfManaged() {
-    vi.stubEnv('PR_GITLAB_HOST', 'gitlab.example.com')
+  it('reopens a deployed note on the configured host with the requested author', async () => {
+    document.head.insertAdjacentHTML('beforeend', '<meta name="pr-gitlab-host" content="gitlab.example.com:8443" data-site-origin="https://review.example.com:9443">')
+    const { refFromRoute, router } = await selfManaged()
+    const { GITLAB_SITE_ORIGIN } = await import('./gitlab-host')
+    expect(GITLAB_SITE_ORIGIN).toBe('https://review.example.com:9443')
+    const route = router.resolve('/gl/group/sub/project/-/merge_requests/5?from=ada%2Bbot')
+    expect(route.query.from).toBe('ada+bot')
+    expect(refFromRoute(route)).toEqual({ kind: 'gitlab-mr', host: 'gitlab.example.com:8443', project: 'group/sub/project', iid: '5' })
+  })
+
+  async function selfManaged(host = 'gitlab.example.com') {
+    vi.stubEnv('PR_GITLAB_HOST', host)
     vi.resetModules()
     const built = await import('./source-routes')
     return { ...built, router: createRouter({ history: createMemoryHistory(), routes: [...built.repositoryRoutes(page), ...built.routes(page)] }) }
   }
+
+  it('accepts equivalent HTTPS authorities but keeps other ports separate', async () => {
+    const { routeFromUrl } = await selfManaged('GitLab.example.com:443')
+    const path = '/Group/Project/-/merge_requests/5'
+    expect(routeFromUrl(`https://gitlab.example.com${path}`)).toBe(`/gl${path}`)
+    expect(routeFromUrl(`https://GITLAB.example.com:443${path}`)).toBe(`/gl${path}`)
+    expect(routeFromUrl(`https://gitlab.example.com:8443${path}`)).toBeUndefined()
+  })
 
   it('opens that instance under /gl/, and reads its URLs', async () => {
     const { refFromRoute, routeFromUrl, router } = await selfManaged()

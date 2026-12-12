@@ -4,6 +4,7 @@ import { t } from './index'
 
 /** Core diagnostics the UI has a translation for, by code. */
 const DIAGNOSTIC_MESSAGES = {
+  gitlabSiteRequired: () => t('errors.gitlabSiteRequired'),
   llmNotConfigured: (data: Record<string, unknown>) => t('analyze.notConfigured', data),
   agentSessionLost: (data: Record<string, unknown>) => t('analyze.agentSessionLost', data),
   tokenRejected: (data: Record<string, unknown>) => t('errors.tokenRejected', data),

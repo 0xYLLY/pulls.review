@@ -22,8 +22,9 @@ diff.
   the merge request, approve and revoke approval.
 - Sharing an AI analysis as a note, in the comment format of Plan 07.
 
-Not built: CI status, a GitLab userscript, compare and commit routes, OAuth,
-merging, and more than one GitLab instance in a single build.
+Not built: CI status, compare and commit routes, OAuth,
+merging, and more than one GitLab instance in a single build. The GitLab
+userscript is Plan 15.
 
 ## The ref and its keys
 
@@ -115,7 +116,7 @@ outdated too.
 ## Sharing
 
 A shared analysis is a note with the same body as GitHub's comment, linking to
-`https://pulls.review/gl/{project}/-/merge_requests/{iid}?from={username}`.
+`{PR_SITE_ORIGIN}/gl/{project}/-/merge_requests/{iid}?from={username}`.
 Discovery reads the 100 most recently updated notes in one request. Sharing
 updates the viewer's own note when one exists. The body format now lives in
 `providers/shared-analysis-body.ts`; GitHub's output is unchanged.
@@ -149,8 +150,10 @@ as `GITLAB_HOST` (`app/gitlab-host.ts`):
 Requests go to `https://{host}/api/v4`. An instance served under a path prefix,
 or over plain HTTP, is not supported.
 
-Not done for a self-managed build: the link in a shared analysis still points
-at `https://pulls.review/gl/@{host}/...`, which such a deployment cannot open.
+Docker also accepts the host and site origin at startup. The site origin is
+an explicit HTTPS origin, never taken from a browser location or request
+header. Only gitlab.com defaults to `https://pulls.review`. Other instances
+need an origin to write a shared analysis. Reads still work without one.
 
 ## Known gaps
 

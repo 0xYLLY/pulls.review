@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Revisiona le modifiche",
-    "updateUserscript": "Aggiorna lo userscript"
+    "updateUserscript": "Aggiorna lo userscript",
+    "gitlab": {
+      "open": "Revisiona le modifiche",
+      "panelLabel": "Pannello di revisione",
+      "frameTitle": "Revisione di questa merge request",
+      "openInNewTab": "Apri in una nuova scheda",
+      "close": "Chiudi la revisione",
+      "resize": "Ridimensiona il pannello di revisione",
+      "frameBlocked": "Questa istanza GitLab non consente di caricare la revisione in questa pagina. Aprila in una nuova scheda."
+    }
   },
   "pulls": {
     "loading": "Caricamento delle pull request…",
@@ -439,6 +448,7 @@
     "tokenRequired": "Serve un token {provider} per scrivere in questa pull request.",
     "diffNotLoaded": "Il diff non ha ancora finito di caricarsi.",
     "noViewer": "Impossibile determinare l'utente {provider} di questo token.",
+    "gitlabSiteRequired": "Configura PR_SITE_ORIGIN per condividere le analisi su questa istanza GitLab.",
     "tokenRejected": "{provider} ha rifiutato questo token (401). Controlla che sia stato incollato per intero e che non sia stato revocato.",
     "tooLarge": "L'analisi è troppo grande per essere condivisa come commento ({n} caratteri)."
   },

@@ -1,0 +1,70 @@
+name: GitLab offline image
+
+on:
+  push:
+    branches:
+      - 'gitlab/**'
+      - integration/gitlab
+      - feat/gitlab_support
+      - build/docker-gitlab-ci
+      - 'fix/gitlab-review-security*'
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.repository == '0xYLLY/pulls.review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test generic Linux image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="pulls-review:$GITHUB_SHA"
+          # Only the final filesystem and generic image config belong in the archive.
+          docker build --platform linux/amd64 --provenance=false --sbom=false \
+            --tag "$image" . >/dev/null 2>&1
+          id=$(docker run --detach --pull=never -p 127.0.0.1::80 \
+            -e PR_GITLAB_HOST=gitlab.example.com:8443 \
+            -e PR_SITE_ORIGIN=https://review.example.com:9443 "$image" 2>/dev/null)
+          trap 'docker rm -f "$id" ${bare:+"$bare"} >/dev/null 2>&1' EXIT
+          address=$(docker port "$id" 80/tcp)
+          page=$(curl -fsi --retry 10 --retry-all-errors --retry-delay 1 \
+            "http://$address/gl/group/project/-/merge_requests/1?from=bot")
+          grep -Fq 'id="app"' <<< "$page"
+          grep -Fq "frame-ancestors 'self' https://gitlab.example.com:8443" <<< "$page"
+          grep -Fq 'data-site-origin="https://review.example.com:9443"' <<< "$page"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "http://$address/pulls-review-gitlab.user.js.template")" = 404
+          # The userscript is served rendered with the configured hosts, and only then.
+          script=$(curl -fs "http://$address/pulls-review-gitlab.user.js")
+          grep -Fq '// @match        https://gitlab.example.com/*' <<< "$script"
+          grep -Fq '// @include      https://gitlab.example.com:8443/*' <<< "$script"
+          grep -Fq '// @downloadURL  https://review.example.com:9443/pulls-review-gitlab.user.js' <<< "$script"
+          grep -Fq "siteOrigin: 'https://review.example.com:9443'" <<< "$script"
+          grep -Fq "gitlabHost: 'gitlab.example.com:8443'" <<< "$script"
+          if grep -Fq '{{PR_' <<< "$script"; then exit 1; fi
+          bare=$(docker run --detach --pull=never -p 127.0.0.1::80 "$image" 2>/dev/null)
+          bare_address=$(docker port "$bare" 80/tcp)
+          curl -fs --retry 10 --retry-all-errors --retry-delay 1 -o /dev/null "http://$bare_address/"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "http://$bare_address/pulls-review-gitlab.user.js")" = 404
+      - name: Save image and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="pulls-review-$GITHUB_SHA.tar.gz"
+          docker save "pulls-review:$GITHUB_SHA" | gzip -n > "$file"
+          sha256sum "$file" > "$file.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulls-review-linux-amd64-${{ github.sha }}
+          path: |
+            pulls-review-${{ github.sha }}.tar.gz
+            pulls-review-${{ github.sha }}.tar.gz.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Änderungen reviewen",
-    "updateUserscript": "Userscript aktualisieren"
+    "updateUserscript": "Userscript aktualisieren",
+    "gitlab": {
+      "open": "Änderungen reviewen",
+      "panelLabel": "Review-Bereich",
+      "frameTitle": "Review dieses Merge Requests",
+      "openInNewTab": "In neuem Tab öffnen",
+      "close": "Review schließen",
+      "resize": "Breite des Review-Bereichs ändern",
+      "frameBlocked": "Diese GitLab-Instanz lässt das Review nicht innerhalb dieser Seite laden. Öffne es stattdessen in einem neuen Tab."
+    }
   },
   "pulls": {
     "loading": "Pull Requests werden geladen…",
@@ -439,6 +448,7 @@
     "tokenRequired": "Zum Schreiben in diesen Pull Request ist ein {provider}-Token erforderlich.",
     "diffNotLoaded": "Das Diff ist noch nicht fertig geladen.",
     "noViewer": "Der {provider}-Benutzer dieses Tokens konnte nicht ermittelt werden.",
+    "gitlabSiteRequired": "Zum Teilen von Analysen auf dieser GitLab-Instanz muss PR_SITE_ORIGIN konfiguriert sein.",
     "tokenRejected": "{provider} hat dieses Token abgelehnt (401). Prüfe, ob es vollständig eingefügt wurde und nicht widerrufen ist.",
     "tooLarge": "Die Analyse ist zu groß, um als Kommentar geteilt zu werden ({n} Zeichen)."
   },

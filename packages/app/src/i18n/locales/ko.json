@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "변경 사항 리뷰",
-    "updateUserscript": "유저스크립트 업데이트"
+    "updateUserscript": "유저스크립트 업데이트",
+    "gitlab": {
+      "open": "변경 사항 리뷰",
+      "panelLabel": "리뷰 패널",
+      "frameTitle": "이 머지 리퀘스트의 리뷰",
+      "openInNewTab": "새 탭에서 열기",
+      "close": "리뷰 닫기",
+      "resize": "리뷰 패널 너비 조절",
+      "frameBlocked": "이 GitLab 인스턴스는 이 페이지 안에서 리뷰를 불러오도록 허용하지 않습니다. 새 탭에서 여세요."
+    }
   },
   "pulls": {
     "loading": "pull request 불러오는 중…",
@@ -439,6 +448,7 @@
     "tokenRequired": "이 pull request에 쓰려면 {provider} 토큰이 필요합니다.",
     "diffNotLoaded": "diff 불러오기가 아직 끝나지 않았습니다.",
     "noViewer": "이 토큰의 {provider} 사용자를 확인할 수 없습니다.",
+    "gitlabSiteRequired": "이 GitLab 인스턴스에서 분석을 공유하려면 PR_SITE_ORIGIN을 설정하세요.",
     "tokenRejected": "{provider}에서 이 토큰을 거부했습니다 (401). 완전히 붙여 넣었는지, 취소되지 않았는지 확인하세요.",
     "tooLarge": "분석이 너무 커서 댓글로 공유할 수 없습니다 ({n}자)."
   },

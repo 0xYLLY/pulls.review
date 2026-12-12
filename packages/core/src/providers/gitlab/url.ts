@@ -15,9 +15,11 @@ const SHORTHAND_RE = /^([\w.-]+(?:\/[\w.-]+)+)!(\d+)$/
  * to any depth. The path matches lazily: `-` is a legal path character, and a greedy
  * match would take `/-/merge_requests/1` for three more namespaces.
  */
-function urlPattern(host: string): RegExp {
-  const escaped = host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`^(?:https?://)?${escaped}/([\\w.-]+(?:/[\\w.-]+)+?)(?:/-/([^\\s?#]*))?/?(?:[?#]|$)`)
+const URL_RE = /^(?:https?:\/\/)?([\w.-]+(?::\d+)?)\/([\w.-]+(?:\/[\w.-]+)+?)(?:\/-\/([^\s?#]*))?\/?(?:[?#]|$)/i
+
+/** Compare the HTTPS authority only. Project paths retain their original case. */
+function authority(host: string): string {
+  return host.toLowerCase().replace(/:443$/, '')
 }
 
 /**
@@ -30,10 +32,10 @@ export function parseGitlabUrl(text: string, host = GITLAB_COM): GitlabLocation 
   if (shorthand)
     return { kind: 'gitlab-mr', host, project: shorthand[1]!, iid: shorthand[2]! }
 
-  const match = urlPattern(host).exec(text.trim())
-  if (!match)
+  const match = URL_RE.exec(text.trim())
+  if (!match || authority(match[1]!) !== authority(host))
     return undefined
-  const [, project = '', page = ''] = match
+  const [, , project = '', page = ''] = match
   const iid = /^merge_requests\/(\d+)/.exec(page)?.[1]
   return iid
     ? { kind: 'gitlab-mr', host, project, iid }

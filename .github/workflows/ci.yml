@@ -4,12 +4,40 @@ on:
   push:
     branches:
       - main
+      - 'gitlab/**'
+      - integration/gitlab
+      - feat/gitlab_support
+      - build/docker-gitlab-ci
+      - 'fix/gitlab-review-security*'
 
   pull_request:
     branches:
       - main
+      - 'gitlab/**'
+      - integration/gitlab
+      - feat/gitlab_support
+      - build/docker-gitlab-ci
+      - 'fix/gitlab-review-security*'
+
+permissions:
+  contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - run: sh docker/configure.test.sh
+      - run: pnpm run test
+
   lint:
     runs-on: ubuntu-latest
     steps:

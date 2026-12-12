@@ -114,7 +114,7 @@ analysis strategy later never touches the view layer:
     (`reviews.drafts`, [Plan 14](../plans/14-gitlab-review-interactions.md)).
     The ref carries its `host`. A build serves
     one instance under `/gl/...`: gitlab.com, or the host `PR_GITLAB_HOST`
-    named at build time (`app/gitlab-host.ts`).
+    named at build time or Docker startup (`app/gitlab-host.ts`).
   - Every payload with history carries `commits` (oldest first, with author
     and date). A diff with more than one commit can be read commit by commit:
     `?commit=<sha>` on the diff's own route (PR, compare, local range) opens
@@ -246,7 +246,8 @@ repos read one. Contract:
 
 - Body: line 1 is the literal marker `<!-- pulls.review data -->`; then a link
   to `https://pulls.review/gh/{owner}/{repo}/{n}?from={login}` (hardcoded
-  origin — a preview host MUST NOT leak into a public comment); then a
+  origin) or the GitLab deployment's trusted `PR_SITE_ORIGIN` and `/gl/`
+  route. A preview host MUST NOT leak into a public comment. Next comes a
   `<details>` with model/time/head attribution and a fenced ```` ```json ````
   block `{ headSha, result }` (`SharedAnalysisSchema`). Exact template in
   `plans/07-share-result.md`. Unmarked or invalid comments are ignored, never an
@@ -407,6 +408,12 @@ land later without a rewrite:
   so the page reflows beside the drawer; `https://pulls.review/gh/...` links
   to the current PR open in the drawer (honouring `?from=`), with an appended
   icon that still opens the site in a new tab.
+- The site build also emits a GitLab userscript template
+  (`vite.config.gitlab.ts`, `plans/15-gitlab-userscript.md`). Unlike the
+  GitHub embed it carries no app code: `app/embed/gitlab/` adds an opener and a
+  drawer that frames the site's `/gl/...` page, which keeps its own origin,
+  storage and credentials. The deployment fills in the site origin and GitLab
+  host.
 - Diff layout (split/unified) is user-toggleable; both are supported by
   `@pierre/diffs`.
 - The group list is user-toggleable between tabs in the sticky `DiffsHeader`

@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Review Changes",
-    "updateUserscript": "Update userscript"
+    "updateUserscript": "Update userscript",
+    "gitlab": {
+      "open": "Review changes",
+      "panelLabel": "Review panel",
+      "frameTitle": "Review of this merge request",
+      "openInNewTab": "Open in a new tab",
+      "close": "Close review",
+      "resize": "Resize review panel",
+      "frameBlocked": "This GitLab instance does not let the review load inside this page. Open it in a new tab instead."
+    }
   },
   "pulls": {
     "loading": "Loading pull requests…",
@@ -448,6 +457,7 @@
     "tokenRequired": "A {provider} token is required to write to this pull request.",
     "diffNotLoaded": "The diff has not finished loading yet.",
     "noViewer": "Could not determine the {provider} user of this token.",
+    "gitlabSiteRequired": "Configure PR_SITE_ORIGIN to share analyses on this GitLab instance.",
     "tokenRejected": "{provider} rejected this token (401). Check that it was pasted completely and has not been revoked.",
     "tooLarge": "The analysis is too large to share as a comment ({n} characters)."
   },

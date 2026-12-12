@@ -5,6 +5,7 @@ import { createGithubClient, createGithubSource, fetchOpenPullRequests } from '@
 import { createGitlabClient, createGitlabMergeRequestSource, fetchOpenMergeRequests } from '@pulls.review/core/gitlab'
 import { resolveStoredTokenMeta } from './composables/useGithubTokenMeta'
 import { resolveStoredGitlabTokenMeta } from './composables/useGitlabTokenMeta'
+import { GITLAB_HOST, GITLAB_SITE_ORIGIN } from './gitlab-host'
 import { repositoryName } from './source-routes'
 
 /**
@@ -15,7 +16,10 @@ import { repositoryName } from './source-routes'
 /** The live source behind a routable ref, looking tokens up through this browser's meta cache. */
 export function createSourceForRef(ref: RoutableRef, credentials: Credentials): DiffSource {
   return ref.kind === 'gitlab-mr'
-    ? createGitlabMergeRequestSource(ref, credentials, { tokenMeta: (_host, token) => resolveStoredGitlabTokenMeta(token) })
+    ? createGitlabMergeRequestSource(ref, credentials, {
+        siteOrigin: ref.host === GITLAB_HOST ? GITLAB_SITE_ORIGIN : undefined,
+        tokenMeta: (_host, token) => resolveStoredGitlabTokenMeta(token),
+      })
     : createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta })
 }
 

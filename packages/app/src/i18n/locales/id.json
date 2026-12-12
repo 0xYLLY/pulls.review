@@ -131,7 +131,16 @@
   },
   "embed": {
     "reviewChanges": "Tinjau Perubahan",
-    "updateUserscript": "Perbarui userscript"
+    "updateUserscript": "Perbarui userscript",
+    "gitlab": {
+      "open": "Tinjau Perubahan",
+      "panelLabel": "Panel tinjauan",
+      "frameTitle": "Tinjauan merge request ini",
+      "openInNewTab": "Buka di tab baru",
+      "close": "Tutup tinjauan",
+      "resize": "Ubah lebar panel tinjauan",
+      "frameBlocked": "Instans GitLab ini tidak mengizinkan tinjauan dimuat di halaman ini. Buka di tab baru saja."
+    }
   },
   "pulls": {
     "loading": "Memuat pull request…",
@@ -439,6 +448,7 @@
     "tokenRequired": "Token {provider} diperlukan untuk menulis ke pull request ini.",
     "diffNotLoaded": "Diff belum selesai dimuat.",
     "noViewer": "Pengguna {provider} untuk token ini tidak dapat ditentukan.",
+    "gitlabSiteRequired": "Atur PR_SITE_ORIGIN untuk berbagi analisis di instans GitLab ini.",
     "tokenRejected": "{provider} menolak token ini (401). Pastikan token ditempel lengkap dan belum dicabut.",
     "tooLarge": "Analisis terlalu besar untuk dibagikan sebagai komentar ({n} karakter)."
   },

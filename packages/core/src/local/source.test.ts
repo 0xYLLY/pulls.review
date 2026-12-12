@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -57,6 +57,31 @@ describe('local source', () => {
     expect(await source.loadFile!('a.ts', diff.head!.sha)).toBe('two\n')
     expect(await source.loadFile!('a.ts', diff.base!.sha)).toBe('one\n')
     expect(await source.loadFile!('../outside.txt', diff.head!.sha)).toBeUndefined()
+  })
+
+  it('detects a same-size edit made in the same timestamp tick as the index', async () => {
+    // Make the cached stat data match after the edit without depending on the filesystem clock.
+    sh('config', 'core.trustctime', 'false')
+    const tick = 1_700_000_000
+    const file = join(repo, 'a.ts')
+    const index = join(repo, '.git', 'index')
+    write('a.ts', 'one\n')
+    utimesSync(file, tick, tick)
+    commit('init')
+    utimesSync(index, tick, tick)
+    const original = readFileSync(index)
+    const source = createLocalSource({ cwd: repo, target: '' })
+    const before = await source.fingerprint()
+
+    write('a.ts', 'two\n')
+    utimesSync(file, tick, tick)
+    const diff = await source.fetch()
+
+    expect(diff.files).toMatchObject([{ path: 'a.ts', status: 'modified', additions: 1, deletions: 1 }])
+    expect(diff.head!.sha).not.toBe(before)
+    expect(await source.fingerprint()).toBe(diff.head!.sha)
+    expect(readFileSync(index)).toEqual(original)
+    expect(statSync(index).mtimeMs).toBe(tick * 1000)
   })
 
   it('moves the working-tree fingerprint when HEAD moves under an unchanged diff', async () => {

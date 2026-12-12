@@ -3,6 +3,7 @@ import { compressToBase64, decompressFromBase64 } from 'lz-string-es'
 import * as v from 'valibot'
 import { diagnostics } from '../diagnostics'
 import { SharedAnalysisSchema } from '../types/shared-analysis'
+import { SITE_ORIGIN } from './site-origin'
 
 /**
  * The body of a shared-analysis comment, the same on every host that carries one
@@ -10,11 +11,10 @@ import { SharedAnalysisSchema } from '../types/shared-analysis'
  * analysis as a fenced block.
  */
 
-/** Never `location.origin`: the comment is public, a preview host must not leak into it. */
-export const SITE_ORIGIN = 'https://pulls.review'
 const MARKER = '<!-- pulls.review data -->'
 
 export interface SharedAnalysisBodyOptions {
+  siteOrigin?: string
   /** The site URL that reopens this diff with the analysis loaded. */
   link: string
   /** What the host calls the thing under review, e.g. `pull request`. */
@@ -38,7 +38,7 @@ function renderPayload(analysis: SharedAnalysis, compress: boolean): string {
     : ['```json', JSON.stringify(analysis, null, 2), '```'].join('\n')
 }
 
-export function renderSharedAnalysisBody(analysis: SharedAnalysis, { link, subject, maxLength }: SharedAnalysisBodyOptions): string {
+export function renderSharedAnalysisBody(analysis: SharedAnalysis, { link, subject, maxLength, siteOrigin = SITE_ORIGIN }: SharedAnalysisBodyOptions): string {
   const { result } = analysis
   const render = (compress: boolean) => [
     MARKER,
@@ -52,7 +52,7 @@ export function renderSharedAnalysisBody(analysis: SharedAnalysis, { link, subje
     `💭 analyzed by \`${result.model ?? result.source}\``,
     `🕰️ ${formatUtcMinutes(result.generatedAt)} UTC`,
     `🔗 head ${analysis.headSha.slice(0, 7)}`,
-    `🤖 automated by [pulls.review](${SITE_ORIGIN})`,
+    `🤖 automated by [pulls.review](${siteOrigin})`,
     '',
     renderPayload(analysis, compress),
     '',

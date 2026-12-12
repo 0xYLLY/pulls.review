@@ -36,8 +36,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [open: boolean]
-  'selectGroup': [key: string]
-  'selectFile': [sha: string, groupKey: string, parentKey?: string]
+  'selectGroup': [key: string, parentKey?: string]
+  'selectFile': [file: FileChange, groupKey: string, parentKey?: string]
   'selectDescription': []
 }>()
 
@@ -104,14 +104,14 @@ function onSelectDescription() {
   emit('selectDescription')
 }
 
-function onSelectGroup(key: string) {
+function onSelectGroup(row: Extract<DrawerRow, { type: 'group' }>) {
   close()
-  emit('selectGroup', key)
+  emit('selectGroup', row.group.key, row.parentKey)
 }
 
 function onSelectFile(row: Extract<DrawerRow, { type: 'file' }>) {
   close()
-  emit('selectFile', row.file.sha, row.groupKey, row.parentKey)
+  emit('selectFile', row.file, row.groupKey, row.parentKey)
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
                   <button
                     type="button"
                     class="min-w-0 flex flex-1 items-center gap-1.5 py-1 text-left font-medium"
-                    @click="onSelectGroup(entry.row.group.key)"
+                    @click="onSelectGroup(entry.row)"
                   >
                     <GroupCategoryIcon :category="entry.row.group.category" class="shrink-0 text-sm" />
                     <span class="truncate" :title="entry.row.group.label">{{ entry.row.group.label }}</span>
