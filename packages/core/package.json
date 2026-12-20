@@ -1,7 +1,7 @@
 {
   "name": "@pulls.review/core",
   "type": "module",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Fetch, parse, group and summarize pull request diffs - the runtime-agnostic core of pulls.review.",
   "author": "Anthony Fu <hi@antfu.me>",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "./cache": "./dist/cache.js",
     "./patch-parser": "./dist/patch-parser.js",
     "./github": "./dist/github.js",
+    "./gitlab": "./dist/gitlab.js",
     "./paste": "./dist/paste.js",
     "./analyze": "./dist/analyze.js",
     "./llm": "./dist/llm.js",

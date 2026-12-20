@@ -93,6 +93,35 @@ describe('diff cache', () => {
     expect(back!.lastViewedAt).toBeGreaterThan(1000)
   })
 
+  it('keeps GitLab history without stale range anchors across legacy reads, retargets and late writes', async () => {
+    const { cache } = cacheWith()
+    const entry = makeEntry('a', 'head', 1000)
+    const diff: PrCacheEntry['diff'] = {
+      ...entry.diff,
+      ref: { kind: 'gitlab-mr', host: 'gitlab.com', project: 'group/project', iid: '1' },
+      head: { sha: 'head', ref: 'feature' },
+      base: { sha: 'base', ref: 'main' },
+      startSha: 'start',
+    }
+    const reviews = {
+      threads: [{ rootId: 1, path: 'a.ts', side: 'additions' as const, line: 3, startLine: 1, startSide: 'deletions' as const, outdated: false, pending: false, comments: [] }],
+      summaries: [],
+    }
+    const history = { rootId: 1, path: 'a.ts', side: 'additions', outdated: true, pending: false, comments: [] }
+    await cache.put({ ...entry, diff, reviews })
+    expect((await cache.get('a'))?.reviews?.threads).toEqual([history])
+
+    const pinned = { ...reviews, anchorRevision: { headSha: 'head', baseSha: 'base', startSha: 'start' } }
+    await cache.setReviewData('a', pinned)
+    expect((await cache.get('a'))?.reviews?.threads).toEqual(reviews.threads)
+    const next = await cache.putDiff('a', { ...diff, startSha: 'retargeted' }, 'head')
+    expect(next.reviews?.threads).toEqual([history])
+    const current = { ...pinned, anchorRevision: { ...pinned.anchorRevision, startSha: 'retargeted' }, threads: [] }
+    await cache.setReviewData('a', current)
+    await cache.setReviewData('a', pinned)
+    expect((await cache.get('a'))?.reviews).toEqual(current)
+  })
+
   it('putDiff flags a reviewed file whose sha changed, and keeps the flag until it is cleared', async () => {
     const { cache, marks } = cacheWith()
     const entry = makeEntry('a', 'sha-1', 1000)
@@ -176,6 +205,21 @@ describe('diff cache', () => {
     expect(back!.headSha).toBe('sha-b')
   })
 
+  it('keeps a reviewed baseline across a refetch until it is cleared', async () => {
+    const { cache } = cacheWith()
+    await cache.put(makeEntry('a', 'sha-a', 1000))
+
+    await cache.setReviewBaseline('a', 'sha-a')
+    await cache.putDiff('a', { ...makeEntry('a', 'sha-b', 2000).diff }, 'sha-b')
+    expect((await cache.get('a'))!.reviewBaseline).toBe('sha-a')
+
+    await cache.setReviewBaseline('a', undefined)
+    expect((await cache.get('a'))!.reviewBaseline).toBeUndefined()
+    // Nothing to record a baseline on: no entry is made up for it.
+    await cache.setReviewBaseline('missing', 'sha-a')
+    expect(await cache.get('missing')).toBeUndefined()
+  })
+
   it('evicts the least-recently-viewed entries once the entry-count budget is exceeded', async () => {
     const { cache } = cacheWith({ maxEntries: 2 })
     await cache.put(makeEntry('old', 'sha-old', 1000))
@@ -213,6 +257,16 @@ describe('diff cache', () => {
     await cache.put(makeEntry('new', 'sha-new', 2000))
 
     expect(await marks.get(['sha-old', 'sha-new'])).toEqual(new Set(['sha-new']))
+  })
+
+  it('keeps the mark of a retained file keyed by a nested path when another diff is evicted', async () => {
+    const { cache, marks } = cacheWith({ maxEntries: 1 })
+    const nested = 'base..head:assets/img/logo.png'
+    await marks.set(['sha-old', nested], true)
+    await cache.put(makeEntry('old', 'sha-old', 1000))
+    await cache.put(makeEntry('new', nested, 2000))
+
+    expect(await marks.get(['sha-old', nested])).toEqual(new Set([nested]))
   })
 
   it('listRecent returns metadata most-recently-viewed first, capped at the limit', async () => {

@@ -76,11 +76,15 @@ export const DiffsPayloadSchema = v.object({
   // always does; a bare pasted patch usually doesn't unless a git diff
   // preamble is present, so these stay optional at the schema level).
   base: v.optional(RefSchema),
+  /** Target tip at diff creation, when the provider distinguishes it from the merge base. */
+  startSha: v.optional(v.string()),
   head: v.optional(RefSchema),
   createdAt: v.optional(v.string()),
   updatedAt: v.optional(v.string()),
   pullRequest: v.optional(PullRequestMetaSchema),
   commits: v.optional(v.array(CommitSchema)), // oldest first; absent when the source has no commit history
   files: v.array(FileChangeSchema),
+  /** The source stopped listing at its own limit: more files changed than `files` holds. */
+  incomplete: v.optional(v.literal(true)),
 })
 export type DiffsPayload = v.InferOutput<typeof DiffsPayloadSchema>

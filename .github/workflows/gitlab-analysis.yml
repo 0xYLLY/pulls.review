@@ -1,0 +1,38 @@
+name: GitLab analysis image check
+
+on:
+  push:
+    branches:
+      - 'gitlab/**'
+      - integration/gitlab
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == '0xYLLY/pulls.review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the generic analysis image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --file docker/analysis.Dockerfile \
+            --build-arg NODE_IMAGE=node:24 \
+            --build-arg NPM_REGISTRY=https://registry.npmjs.org/ \
+            --provenance=false --sbom=false \
+            --tag "pulls-review-analysis:$GITHUB_SHA" . >/dev/null 2>&1
+      - name: Verify the CLI rejects an unconfigured job offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          output=$(docker run --rm --pull=never --network=none \
+            "pulls-review-analysis:$GITHUB_SHA" node /opt/review/analyze 2>&1) || status=$?
+          test "$status" -eq 1
+          test "$output" = "GitLab analysis stopped during configuration."

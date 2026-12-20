@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "ドロップして diff / .patch ファイルを読み込む",
     "tagline": "変更ファイルをグループ化し、要点を要約して、スコープごとにレビュー。すべてブラウザ内でローカルに動作します。",
-    "documentTitle": "プルリクエストのレビューを、明快に、整理して",
+    "documentTitle": "コードレビューを、明快に、整理して",
     "open": "開く",
-    "pasteHint": "GitHub の pull request URL を貼り付けるか、下のデモを選んでください。",
+    "reviewUrl": "レビュー URL",
+    "urlExample": "{provider} の例",
+    "pasteHint": "GitHub の pull request または GitLab の merge request の URL を貼り付けるか、下のデモを選んでください。",
     "recentlyViewed": "// 最近見たもの",
     "recentRepositories": "// 最近見たリポジトリ",
     "tryDemos": "// デモを試す",
@@ -43,7 +45,7 @@
       "tests": "テスト",
       "docs": "ドキュメントと依存関係"
     },
-    "uploadTitle": "PR なしで diff をレビュー",
+    "uploadTitle": "差分をレビュー",
     "uploadDescription": "unified diff をアップロードまたは貼り付けるか、{diff} / {patch} ファイルをこのページのどこかにドロップしてください。",
     "uploadButton": "diff をアップロード",
     "embedTitle": "github.com に埋め込んで使う",
@@ -55,7 +57,7 @@
     "actionsTitle": "GitHub Actions で自動解析を設定する",
     "actionsDescription": "CI で各プルリクエストを一度だけ解析し、結果を PR コメントとして投稿します。レビュアーごとにモデルのキーを用意する必要はありません。",
     "cliTitle": "CLI でローカルの git の変更に使う",
-    "cliDescription": "push する前に、ワーキングツリー・コミット・ブランチを PR と同じようにグループ化・要約してレビューできます。",
+    "cliDescription": "push する前に、ワーキングツリー・コミット・ブランチをグループ化・要約してレビューできます。",
     "viewGuide": "ガイドを見る"
   },
   "guide": {
@@ -110,6 +112,7 @@
     "loadFailed": "この pull request を読み込めませんでした",
     "somethingWrong": "問題が発生しました",
     "newCommits": "キャッシュ後にこの pull request に新しいコミットがあります。",
+    "incomplete": "この変更の一部のみ表示しています。ホストが上限でファイルの一覧を打ち切りました。",
     "autoRefreshNextTime": "次回から自動更新",
     "endOfDiff": "diff の末尾に到達しました。",
     "rules": "ルール",
@@ -128,9 +131,33 @@
     "newer": "次のコミット",
     "back": "すべての変更に戻る"
   },
+  "gitlabHistory": {
+    "menu": "レビュー履歴",
+    "since": "前回のレビュー以降の変更 ({sha})",
+    "sinceLabel": "{sha} 以降",
+    "reviewedUpTo": "{sha} までレビュー済み",
+    "noBaseline": "まだレビュー済みにしていません",
+    "mark": "{sha} までレビュー済みにする",
+    "upToDate": "最新のコミットまでレビュー済み",
+    "clear": "レビュー済みの記録を消去",
+    "unavailable": "前回のレビュー以降の変更を表示できません",
+    "showAll": "すべての変更を表示",
+    "rewritten": "レビュー済みにしたコミット ({sha}) は、リベースまたはフォースプッシュにより、このマージリクエストの履歴にもうありません。すべての変更をレビューしてください。変更のないファイルはレビュー済みのままです。",
+    "preparing": "GitLab はこのマージリクエストの差分をまだ準備しています。少し待ってから再試行してください。",
+    "missing": "レビュー済みにしたコミット ({sha}) はもう利用できません。すべての変更をレビューしてください。変更のないファイルはレビュー済みのままです。"
+  },
   "embed": {
     "reviewChanges": "変更をレビュー",
-    "updateUserscript": "ユーザースクリプトを更新"
+    "updateUserscript": "ユーザースクリプトを更新",
+    "gitlab": {
+      "open": "変更をレビュー",
+      "panelLabel": "レビューパネル",
+      "frameTitle": "このマージリクエストのレビュー",
+      "openInNewTab": "新しいタブで開く",
+      "close": "レビューを閉じる",
+      "resize": "レビューパネルの幅を変更",
+      "frameBlocked": "この GitLab インスタンスでは、このページ内にレビューを読み込めません。新しいタブで開いてください。"
+    }
   },
   "pulls": {
     "loading": "pull request を読み込み中…",
@@ -190,12 +217,12 @@
     "updateButton": "共有コメントを更新",
     "sharing": "共有中…",
     "tooltip": "この分析を pull request のコメントとして投稿し、他の人が読み込めるようにします",
-    "needsToken": "共有には書き込み権限のある GitHub トークンが必要です",
+    "needsToken": "共有には書き込み権限のある {provider} トークンが必要です",
     "failed": "共有に失敗しました：{message}",
     "titleUpdate": "共有した分析を更新",
-    "titleShare": "この分析を GitHub で共有",
-    "willUpdate": "この pull request 上の既存の{comment}を、あなたの GitHub トークンで {user} として更新します。",
-    "willPost": "この pull request に、あなたの GitHub トークンで {user} として公開コメントを投稿します。",
+    "titleShare": "この分析を {provider} で共有",
+    "willUpdate": "この pull request 上の既存の{comment}を、あなたの {provider} トークンで {user} として更新します。",
+    "willPost": "この pull request に、あなたの {provider} トークンで {user} として公開コメントを投稿します。",
     "commentLink": "コメント",
     "contains": "コメントの内容：",
     "containsLink": "{site} でこのレビューを開くリンク",
@@ -313,6 +340,7 @@
     "approve": "承認",
     "requestChanges": "変更をリクエスト",
     "discard": "レビューを破棄",
+    "revokeApproval": "承認を取り消す",
     "leaveComment": "コメントを書く",
     "addSingle": "単独コメントを追加",
     "addToReview": "レビューコメントを追加",
@@ -370,10 +398,18 @@
       "checking": "トークンを確認中…",
       "couldNotVerify": "このトークンを検証できませんでした。"
     },
+    "gitlabToken": {
+      "label": "GitLab 個人アクセストークン",
+      "optional": "公開プロジェクトでは任意。非公開プロジェクト、コメント、レビューには必須です。",
+      "scopes": "読み取りには {readApi} スコープ、コメントと承認には {api} が必要です。",
+      "generate": "GitLab で生成 →",
+      "noScopes": "スコープ不明"
+    },
     "tabs": {
       "appearance": "外観",
       "behavior": "動作",
       "github": "GitHub",
+      "gitlab": "GitLab",
       "ai": "AI 分析",
       "notSetUp": "未設定"
     },
@@ -382,7 +418,8 @@
       "description": "モデルプロバイダーを設定すると AI 生成の要約が有効になります。このブラウザにのみ保存され、選択したプロバイダーにのみ送信されます。",
       "provider": "プロバイダー",
       "baseUrl": "Base URL",
-      "baseUrlDescription": "OpenAI 互換の chat completions エンドポイント（OpenAI 本体、ローカルサーバーなど）。",
+      "baseUrlDescription": "API のベース URL（例: https://api.openai.com/v1）。",
+      "openaiProtocol": "API プロトコル",
       "apiKey": "API キー",
       "gatewayHint": "{link} のトークン。1 つのトークンで対応するすべてのベンダーにアクセスできます。",
       "anthropicHint": "{link}。このブラウザから直接呼び出します（gateway なし）。",
@@ -425,10 +462,11 @@
     "generated": { "label": "生成物", "summary": "生成物やビルド成果物の変更。" }
   },
   "errors": {
-    "tokenRequired": "この pull request に書き込むには GitHub トークンが必要です。",
+    "tokenRequired": "この pull request に書き込むには {provider} トークンが必要です。",
     "diffNotLoaded": "diff の読み込みがまだ完了していません。",
-    "noViewer": "このトークンの GitHub ユーザーを特定できませんでした。",
-    "tokenRejected": "GitHub がこのトークンを拒否しました（401）。完全に貼り付けられているか、取り消されていないか確認してください。",
+    "noViewer": "このトークンの {provider} ユーザーを特定できませんでした。",
+    "gitlabSiteRequired": "この GitLab インスタンスで分析結果を共有するには PR_SITE_ORIGIN を設定してください。",
+    "tokenRejected": "{provider} がこのトークンを拒否しました（401）。完全に貼り付けられているか、取り消されていないか確認してください。",
     "tooLarge": "分析が大きすぎてコメントとして共有できません（{n} 文字）。"
   },
   "local": {
@@ -441,7 +479,7 @@
       "submit": "続ける"
     },
     "picker": {
-      "tagline": "ローカルのブランチ、範囲、未コミットの変更をプルリクエストのようにレビュー。グループ化して要約し、1 つずつ確認できます。",
+      "tagline": "ローカルのブランチ、範囲、未コミットの変更をレビュー。グループ化して要約し、1 つずつ確認できます。",
       "title": "ローカルの変更をレビュー",
       "base": "ベース",
       "head": "ヘッド",
@@ -452,7 +490,54 @@
       "branches": "ブランチ",
       "against": "{base} に対して",
       "current": "チェックアウト中",
-      "github": "または GitHub のプルリクエスト・比較・コミット"
+      "remote": "またはレビュー・比較・コミットを開く"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "解決済みのディスカッション",
+    "reopen": "再開",
+    "readOnly": "読み取り専用です。",
+    "unavailable": "この操作は利用できなくなりました。再読み込みしてからやり直してください。",
+    "drafts": "非公開の下書き",
+    "saveDraft": "下書きを保存",
+    "publish": "選択項目を公開",
+    "discard": "選択項目を破棄",
+    "confirmPublish": "以下の下書き（{n} 件）をマージリクエストに公開しますか？",
+    "confirmDiscard": "以下の下書き（{n} 件）を完全に削除しますか？",
+    "cannotPublish": "この差分には公開できません。GitLab で下書きを確認してください。",
+    "loadDraftsFailed": "下書きを読み込めません。アクセス権とサーバーの対応状況を確認してください。",
+    "refreshFailed": "最新のディスカッションを表示するには再読み込みしてください。",
+    "partial": "{total} 件中 {done} 件で停止しました。下書きを確認し、差分を再読み込みしてから再試行してください。",
+    "pr": {
+      "loading": "マージリクエストを読み込み中…",
+      "loadFailed": "このマージリクエストを読み込めませんでした",
+      "newCommits": "キャッシュ後にこのマージリクエストに新しいコミットがあります。"
+    },
+    "pulls": {
+      "search": "マージリクエストを絞り込む",
+      "loading": "マージリクエストを読み込み中…",
+      "loadFailed": "マージリクエストを読み込めませんでした",
+      "noMatches": "検索に一致するマージリクエストはありません",
+      "empty": "オープンなマージリクエストはありません",
+      "searchingAll": "{n} 件のオープンなマージリクエストをすべて検索中…"
+    },
+    "share": {
+      "tooltip": "この分析をマージリクエストのコメントとして投稿し、他の人が読み込めるようにします",
+      "willUpdate": "このマージリクエスト上の既存の{comment}を、あなたの {provider} トークンで {user} として更新します。",
+      "willPost": "このマージリクエストに、あなたの {provider} トークンで {user} としてコメントを投稿します。",
+      "anyoneCanLoad": "このマージリクエストを見る誰でも共有された分析を読み込めます。",
+      "available": "このマージリクエストに共有された AI 分析があります：",
+      "notShared": "{login} はこのマージリクエストの分析を共有していません。"
+    },
+    "chat": {
+      "title": "この MR について質問",
+      "placeholder": "この MR について質問…"
+    },
+    "errors": {
+      "tokenRequired": "このマージリクエストに書き込むには {provider} トークンが必要です。"
+    },
+    "review": {
+      "ownPrCommentOnly": "ここでは自分のマージリクエストを承認できません。"
     }
   }
 }

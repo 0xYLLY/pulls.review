@@ -3,7 +3,7 @@ import * as v from 'valibot'
 import { AgentSessionRefSchema, GroupedResultSchema } from '../types/analyze'
 import { ReviewDataSchema } from '../types/comment-threads'
 import { DiffsPayloadSchema, PullRequestStateSchema } from '../types/diff'
-import { PullRequestListPageSchema } from '../types/pull-request-list'
+import { PullRequestListPageSchema, RepositoryRefSchema } from '../types/pull-request-list'
 import { SourceRefSchema } from '../types/source'
 
 /**
@@ -45,8 +45,8 @@ export const PrCacheMetaSchema = v.object({
   fileShas: v.array(v.string()),
   lastViewedAt: v.number(), // for LRU
   sizeBytes: v.number(), // approx, for budget accounting
-  /** The viewer's own shared-analysis PR comment, reused (PATCHed) on later shares. */
-  sharedComment: v.optional(v.object({ id: v.number(), url: v.string() })),
+  /** Older entries without a login must be rediscovered before updating a note. */
+  sharedComment: v.optional(v.object({ id: v.number(), url: v.string(), login: v.optional(v.string()) })),
   /**
    * Paths whose reviewed `sha` was replaced by a refetch (see `putDiff`): the file was
    * reviewed, then changed in later commits. Cleared per path when it's marked again.
@@ -59,6 +59,11 @@ export const PrCacheMetaSchema = v.object({
    * before it existed, which read as "unknown" rather than "current".
    */
   analyzedHeadSha: v.optional(v.string()),
+  /**
+   * The head commit the viewer marked as reviewed, so the view can show only what came
+   * after it. Set and cleared only by the viewer; `putDiff` keeps it across a refetch.
+   */
+  reviewBaseline: v.optional(v.string()),
 })
 export type PrCacheMeta = v.InferOutput<typeof PrCacheMetaSchema>
 
@@ -72,7 +77,7 @@ export const PrCacheBodySchema = v.object({
 export type PrCacheBody = v.InferOutput<typeof PrCacheBodySchema>
 
 /** One cached diff as callers see it; stored as a `PrCacheMeta` plus a `PrCacheBody`. */
-export type PrCacheEntry = Pick<PrCacheMeta, 'key' | 'headSha' | 'lastViewedAt' | 'sizeBytes' | 'sharedComment' | 'changedSinceReviewed' | 'analyzedHeadSha'> & PrCacheBody
+export type PrCacheEntry = Pick<PrCacheMeta, 'key' | 'headSha' | 'lastViewedAt' | 'sizeBytes' | 'sharedComment' | 'changedSinceReviewed' | 'analyzedHeadSha' | 'reviewBaseline'> & PrCacheBody
 
 /**
  * Per-file "reviewed" mark, keyed by the file's `sha` (see FileChangeSchema) rather
@@ -95,10 +100,16 @@ export type FileReviewState = v.InferOutput<typeof FileReviewStateSchema>
  * revalidation nobody asked for. `lastViewedAt` doubles as the home page's
  * "recent repositories" order and the LRU eviction key.
  */
-export const PullRequestListCacheEntrySchema = v.object({
-  owner: v.string(),
-  repo: v.string(),
-  page: PullRequestListPageSchema,
-  lastViewedAt: v.number(),
-})
+export const PullRequestListCacheEntrySchema = v.union([
+  v.object({
+    repository: RepositoryRefSchema,
+    page: PullRequestListPageSchema,
+    lastViewedAt: v.number(),
+  }),
+  // An entry written when every list belonged to a GitHub repository.
+  v.pipe(
+    v.object({ owner: v.string(), repo: v.string(), page: PullRequestListPageSchema, lastViewedAt: v.number() }),
+    v.transform(({ owner, repo, ...entry }) => ({ repository: { kind: 'github-repo' as const, owner, repo }, ...entry })),
+  ),
+])
 export type PullRequestListCacheEntry = v.InferOutput<typeof PullRequestListCacheEntrySchema>

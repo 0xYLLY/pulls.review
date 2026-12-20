@@ -1,7 +1,7 @@
 import type { Commit, DiffsPayload } from '../types/diff'
 import type { DiffSource } from '../types/source'
 import type { LocalTarget } from './target'
-import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, rm, stat, utimes } from 'node:fs/promises'
 import { devNull, tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { computeContentHash, parsePatch } from '../patch-parser'
@@ -63,6 +63,25 @@ async function resolveTarget(root: string, target: LocalTarget, text: string): P
   }
 }
 
+async function copyIndex(realIndex: string, index: string) {
+  let seconds: number
+  try {
+    // Git rechecks contents when a file's mtime is at least the index's mtime.
+    // A fresh copy can hide same-size edits made in the same tick. Round down
+    // to whole seconds so the temporary index never moves that cutoff forward.
+    const { mtimeNs } = await stat(realIndex, { bigint: true })
+    seconds = Number(mtimeNs / 1_000_000_000n)
+  }
+  catch (error) {
+    // A new repository may have no index yet.
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+      return
+    throw error
+  }
+  await copyFile(realIndex, index)
+  await utimes(index, seconds, seconds)
+}
+
 /**
  * The working tree against `base`, untracked files included: they are marked
  * intent-to-add in a throwaway copy of the index, so the user's own index is never touched.
@@ -72,7 +91,7 @@ async function worktreeDiff(root: string, base: string): Promise<string> {
   try {
     const index = join(dir, 'index')
     const realIndex = resolve(root, (await git(root, ['rev-parse', '--git-path', 'index'])).trim())
-    await copyFile(realIndex, index).catch(() => {})
+    await copyIndex(realIndex, index)
     const env = { GIT_INDEX_FILE: index }
     await git(root, ['add', '--intent-to-add', '--', '.'], { env })
     return await git(root, [...DIFF_ARGS, base, '--'], { env })

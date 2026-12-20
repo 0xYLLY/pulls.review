@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Suelta para cargar tu archivo diff / .patch",
     "tagline": "Agrupa los archivos cambiados, resume lo importante y revísalos ámbito por ámbito. Todo funciona localmente en tu navegador.",
-    "documentTitle": "Revisiones de pull requests claras y organizadas",
+    "documentTitle": "Revisiones de código claras y organizadas",
     "open": "Abrir",
-    "pasteHint": "Pega la URL de cualquier pull request de GitHub o elige una demo abajo.",
+    "reviewUrl": "URL de revisión",
+    "urlExample": "Ejemplo de {provider}",
+    "pasteHint": "Pega la URL de un pull request de GitHub o merge request de GitLab, o elige una demo abajo.",
     "recentlyViewed": "// vistos recientemente",
     "recentRepositories": "// repositorios vistos recientemente",
     "tryDemos": "// prueba algunas demos",
@@ -43,7 +45,7 @@
       "tests": "Pruebas",
       "docs": "Docs y dependencias"
     },
-    "uploadTitle": "Revisa un diff sin PR",
+    "uploadTitle": "Revisa un diff",
     "uploadDescription": "Sube o pega un unified diff, o suelta un archivo {diff} / {patch} en cualquier parte de esta página.",
     "uploadButton": "Subir un diff",
     "embedTitle": "Úsalo integrado en github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Configura el análisis automático con GitHub Actions",
     "actionsDescription": "Analiza cada pull request una vez en CI y publica el resultado como comentario, para que cada revisor no necesite su propia clave de modelo.",
     "cliTitle": "Ejecútalo sobre cambios locales de git con la CLI",
-    "cliDescription": "Revisa tu árbol de trabajo, un commit o una rama antes de hacer push, agrupado y resumido como un PR.",
+    "cliDescription": "Revisa tu árbol de trabajo, un commit o una rama antes de hacer push, agrupado y resumido.",
     "viewGuide": "Ver guía"
   },
   "guide": {
@@ -110,6 +112,7 @@
     "loadFailed": "No se pudo cargar este pull request",
     "somethingWrong": "Algo salió mal",
     "newCommits": "Este pull request tiene commits nuevos desde que se guardó en caché.",
+    "incomplete": "Solo se muestra una parte de este cambio: el host dejó de listar archivos al llegar a su límite.",
     "autoRefreshNextTime": "Actualizar automáticamente la próxima vez",
     "endOfDiff": "Has llegado al final del diff.",
     "rules": "Reglas",
@@ -128,9 +131,33 @@
     "newer": "Commit más reciente",
     "back": "Volver a todos los cambios"
   },
+  "gitlabHistory": {
+    "menu": "Historial de revisión",
+    "since": "Cambios desde tu revisión ({sha})",
+    "sinceLabel": "Desde {sha}",
+    "reviewedUpTo": "Revisado hasta {sha}",
+    "noBaseline": "Aún no marcado como revisado",
+    "mark": "Marcar como revisado hasta {sha}",
+    "upToDate": "Revisado hasta el último commit",
+    "clear": "Quitar marca de revisión",
+    "unavailable": "No se pueden mostrar los cambios desde tu revisión",
+    "showAll": "Mostrar todos los cambios",
+    "rewritten": "El commit hasta el que revisaste ({sha}) ya no está en el historial de esta merge request: se hizo rebase o force-push. Revisa todos los cambios; los archivos que no cambiaron conservan su marca de revisado.",
+    "preparing": "GitLab todavía está preparando el diff de esta merge request. Vuelve a intentarlo en un momento.",
+    "missing": "El commit hasta el que revisaste ({sha}) ya no está disponible. Revisa todos los cambios; los archivos que no cambiaron conservan su marca de revisado."
+  },
   "embed": {
     "reviewChanges": "Revisar cambios",
-    "updateUserscript": "Actualizar userscript"
+    "updateUserscript": "Actualizar userscript",
+    "gitlab": {
+      "open": "Revisar cambios",
+      "panelLabel": "Panel de revisión",
+      "frameTitle": "Revisión de esta merge request",
+      "openInNewTab": "Abrir en una pestaña nueva",
+      "close": "Cerrar revisión",
+      "resize": "Cambiar el ancho del panel de revisión",
+      "frameBlocked": "Esta instancia de GitLab no permite cargar la revisión dentro de esta página. Ábrela en una pestaña nueva."
+    }
   },
   "pulls": {
     "loading": "Cargando pull requests…",
@@ -190,12 +217,12 @@
     "updateButton": "Actualizar comentario compartido",
     "sharing": "Compartiendo…",
     "tooltip": "Publica este análisis como comentario en el pull request para que otros puedan cargarlo",
-    "needsToken": "Para compartir se necesita un token de GitHub con permiso de escritura",
+    "needsToken": "Para compartir se necesita un token de {provider} con permiso de escritura",
     "failed": "Error al compartir: {message}",
     "titleUpdate": "Actualizar tu análisis compartido",
-    "titleShare": "Compartir este análisis en GitHub",
-    "willUpdate": "Tu {comment} existente en este pull request se actualizará como {user} con tu token de GitHub.",
-    "willPost": "Se publicará un comentario público en este pull request como {user} con tu token de GitHub.",
+    "titleShare": "Compartir este análisis en {provider}",
+    "willUpdate": "Tu {comment} existente en este pull request se actualizará como {user} con tu token de {provider}.",
+    "willPost": "Se publicará un comentario público en este pull request como {user} con tu token de {provider}.",
     "commentLink": "comentario",
     "contains": "El comentario contiene:",
     "containsLink": "un enlace para abrir esta revisión en {site}",
@@ -313,6 +340,7 @@
     "approve": "Aprobar",
     "requestChanges": "Solicitar cambios",
     "discard": "Descartar revisión",
+    "revokeApproval": "Retirar aprobación",
     "leaveComment": "Deja un comentario",
     "addSingle": "Añadir comentario único",
     "addToReview": "Añadir comentario de revisión",
@@ -370,10 +398,18 @@
       "checking": "Comprobando token…",
       "couldNotVerify": "No se pudo verificar este token."
     },
+    "gitlabToken": {
+      "label": "Token de acceso personal de GitLab",
+      "optional": "Opcional para proyectos públicos; obligatorio para proyectos privados, comentarios o revisiones.",
+      "scopes": "Leer requiere el scope {readApi}; comentar y aprobar requieren {api}.",
+      "generate": "Generar uno en GitLab →",
+      "noScopes": "Scopes desconocidos"
+    },
     "tabs": {
       "appearance": "Apariencia",
       "behavior": "Comportamiento",
       "github": "GitHub",
+      "gitlab": "GitLab",
       "ai": "Análisis con IA",
       "notSetUp": "Aún sin configurar"
     },
@@ -382,7 +418,8 @@
       "description": "Configura un proveedor de modelos para habilitar resúmenes generados por IA. Se guarda solo en este navegador y se envía únicamente al proveedor que elijas.",
       "provider": "Proveedor",
       "baseUrl": "URL base",
-      "baseUrlDescription": "Cualquier endpoint de chat completions compatible con OpenAI (OpenAI, un servidor local, etc.).",
+      "baseUrlDescription": "La URL base de la API, por ejemplo https://api.openai.com/v1.",
+      "openaiProtocol": "Protocolo de la API",
       "apiKey": "API key",
       "gatewayHint": "Un token de {link}, que llega a cualquiera de sus proveedores compatibles con un solo token.",
       "anthropicHint": "Una {link}, llamada directamente desde este navegador (sin gateway).",
@@ -425,10 +462,11 @@
     "generated": { "label": "Generados", "summary": "Cambios en archivos generados o de build." }
   },
   "errors": {
-    "tokenRequired": "Se necesita un token de GitHub para escribir en este pull request.",
+    "tokenRequired": "Se necesita un token de {provider} para escribir en este pull request.",
     "diffNotLoaded": "El diff aún no ha terminado de cargarse.",
-    "noViewer": "No se pudo determinar el usuario de GitHub de este token.",
-    "tokenRejected": "GitHub rechazó este token (401). Comprueba que se pegó completo y que no ha sido revocado.",
+    "noViewer": "No se pudo determinar el usuario de {provider} de este token.",
+    "gitlabSiteRequired": "Configura PR_SITE_ORIGIN para compartir análisis en esta instancia de GitLab.",
+    "tokenRejected": "{provider} rechazó este token (401). Comprueba que se pegó completo y que no ha sido revocado.",
     "tooLarge": "El análisis es demasiado grande para compartirlo como comentario ({n} caracteres)."
   },
   "local": {
@@ -441,7 +479,7 @@
       "submit": "Continuar"
     },
     "picker": {
-      "tagline": "Revisa tus ramas locales, rangos y cambios sin confirmar como un pull request: agrupados, resumidos, un ámbito a la vez.",
+      "tagline": "Revisa tus ramas locales, rangos y cambios sin confirmar: agrupados, resumidos, un ámbito a la vez.",
       "title": "Revisar cambios locales",
       "base": "Base",
       "head": "Head",
@@ -452,7 +490,54 @@
       "branches": "Ramas",
       "against": "frente a {base}",
       "current": "Rama actual",
-      "github": "O un pull request, comparación o commit de GitHub"
+      "remote": "O abre una revisión, comparación o commit"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Discusiones resueltas",
+    "reopen": "Reabrir",
+    "readOnly": "Solo tienes acceso de lectura.",
+    "unavailable": "Esta acción ya no está disponible. Actualiza la página e inténtalo de nuevo.",
+    "drafts": "Borradores privados",
+    "saveDraft": "Guardar borrador",
+    "publish": "Publicar selección",
+    "discard": "Descartar selección",
+    "confirmPublish": "¿Publicar estos borradores en la solicitud de fusión? ({n})",
+    "confirmDiscard": "¿Eliminar estos borradores de forma permanente? ({n})",
+    "cannotPublish": "Revisa el borrador en GitLab. No se puede publicar en estas diferencias.",
+    "loadDraftsFailed": "No se pudieron cargar los borradores. Comprueba el acceso y la compatibilidad del servidor.",
+    "refreshFailed": "Actualiza para ver las últimas discusiones.",
+    "partial": "Se detuvo tras {done} de {total}. Revisa los borradores y actualiza las diferencias antes de reintentar.",
+    "pr": {
+      "loading": "Cargando merge request…",
+      "loadFailed": "No se pudo cargar este merge request",
+      "newCommits": "Este merge request tiene commits nuevos desde que se guardó en caché."
+    },
+    "pulls": {
+      "search": "Filtrar merge requests",
+      "loading": "Cargando merge requests…",
+      "loadFailed": "No se pudieron cargar los merge requests",
+      "noMatches": "Ningún merge request coincide con tu búsqueda",
+      "empty": "No hay merge requests abiertos",
+      "searchingAll": "Buscando en los {n} merge requests abiertos…"
+    },
+    "share": {
+      "tooltip": "Publica este análisis como comentario en el merge request para que otros puedan cargarlo",
+      "willUpdate": "Tu {comment} existente en este merge request se actualizará como {user} con tu token de {provider}.",
+      "willPost": "Se publicará un comentario en este merge request como {user} con tu token de {provider}.",
+      "anyoneCanLoad": "Cualquiera que vea el merge request puede cargar el análisis compartido.",
+      "available": "Hay análisis de IA compartidos de este merge request:",
+      "notShared": "{login} no ha compartido un análisis de este merge request."
+    },
+    "chat": {
+      "title": "Preguntar sobre este MR",
+      "placeholder": "Pregunta sobre este MR…"
+    },
+    "errors": {
+      "tokenRequired": "Se necesita un token de {provider} para escribir en este merge request."
+    },
+    "review": {
+      "ownPrCommentOnly": "Aquí no puedes aprobar tu propio merge request."
     }
   }
 }

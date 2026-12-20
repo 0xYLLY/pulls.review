@@ -1,9 +1,29 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { GITLAB_HOST } from '../gitlab-host'
 import { i18n } from '../i18n'
 import GithubAvatar from './GithubAvatar.vue'
 
 describe('github avatar source', () => {
+  it.each([undefined, '', '  ', 'https://avatars.example.org/a', '//avatars.example.org/a', 'data:,avatar', 'https://['])('uses an initial for a missing or external GitLab URL (%s)', (avatarUrl) => {
+    const wrapper = mount(GithubAvatar, {
+      props: { login: 'reviewer', auth: 'gitlab-token', avatarUrl },
+      global: { plugins: [i18n] },
+    })
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.text()).toBe('R')
+  })
+
+  it('resolves GitLab avatars on the configured instance only', async () => {
+    const wrapper = mount(GithubAvatar, {
+      props: { login: 'reviewer', auth: 'gitlab-token', avatarUrl: '/uploads/avatar.png' },
+      global: { plugins: [i18n] },
+    })
+    expect(wrapper.get('img').attributes('src')).toBe(`https://${GITLAB_HOST}/uploads/avatar.png`)
+    await wrapper.setProps({ avatarUrl: `https://${GITLAB_HOST}/uploads/current.png` })
+    expect(wrapper.get('img').attributes('src')).toBe(`https://${GITLAB_HOST}/uploads/current.png`)
+  })
+
   it('uses the avatar URL returned by GitHub for bot accounts', () => {
     const avatarUrl = 'https://avatars.githubusercontent.com/in/1144995?v=4'
     const wrapper = mount(GithubAvatar, {

@@ -28,3 +28,24 @@ export const CommitSelected: Story = {
 export const UnknownCommit: Story = {
   args: { nav: { commits, selected: 'deadbeefcafe', select: () => {} } },
 }
+
+// A GitLab merge request: authors are display names, and its head can be marked as reviewed up to.
+const gitlabCommits: Commit[] = commits.map(commit => ({ ...commit, author: { name: 'Ada Lovelace' } }))
+const head = 'c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4'
+const baseline = { head, open: () => {}, mark: () => {}, clear: () => {} }
+
+export const ReviewedBefore: Story = {
+  args: { nav: { commits: gitlabCommits, select: () => {}, auth: 'gitlab-token', baseline: { ...baseline, sha: commits[0]!.sha } } },
+}
+
+export const ViewingSinceReview: Story = {
+  args: { nav: { commits: gitlabCommits, select: () => {}, auth: 'gitlab-token', baseline: { ...baseline, sha: commits[0]!.sha, viewing: commits[0]!.sha } } },
+}
+
+export const ReviewedUpToHead: Story = {
+  args: { nav: { commits: gitlabCommits, select: () => {}, auth: 'gitlab-token', baseline: { ...baseline, sha: head } } },
+}
+
+export const SingleCommitNotYetReviewed: Story = {
+  args: { nav: { commits: [], select: () => {}, auth: 'gitlab-token', baseline } },
+}

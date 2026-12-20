@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "拖放以載入 diff / .patch 檔案",
     "tagline": "將變更檔案分組、摘要重點，一個範圍一個範圍地審閱。所有內容都在你的瀏覽器本機執行。",
-    "documentTitle": "清晰有序的拉取請求審閱",
+    "documentTitle": "清晰有序的程式碼審閱",
     "open": "開啟",
-    "pasteHint": "貼上任意 GitHub pull request 網址，或選擇下方的範例。",
+    "reviewUrl": "審閱網址",
+    "urlExample": "{provider} 範例",
+    "pasteHint": "貼上 GitHub pull request 或 GitLab merge request 網址，或選擇下方的範例。",
     "recentlyViewed": "// 最近檢視",
     "recentRepositories": "// 最近查看的儲存庫",
     "tryDemos": "// 試試範例",
@@ -43,7 +45,7 @@
       "tests": "測試",
       "docs": "文件與相依套件"
     },
-    "uploadTitle": "不需 PR 也能審閱 diff",
+    "uploadTitle": "審閱差異",
     "uploadDescription": "上傳或貼上 unified diff，或將 {diff} / {patch} 檔案拖放到本頁任意位置。",
     "uploadButton": "上傳 diff",
     "embedTitle": "嵌入到 github.com 中使用",
@@ -55,7 +57,7 @@
     "actionsTitle": "透過 GitHub Actions 設定自動分析",
     "actionsDescription": "在 CI 中對每個拉取請求分析一次，並將結果以 PR 留言發布，審閱者不需各自準備模型金鑰。",
     "cliTitle": "透過 CLI 用於本機 git 變更",
-    "cliDescription": "在推送之前，像審閱 PR 一樣分組並摘要你的工作目錄、某個提交或某個分支。",
+    "cliDescription": "在推送之前，分組並摘要你的工作目錄、某個提交或某個分支。",
     "viewGuide": "查看指南"
   },
   "guide": {
@@ -110,6 +112,7 @@
     "loadFailed": "無法載入此 pull request",
     "somethingWrong": "發生了一些問題",
     "newCommits": "自快取以來，此 pull request 有新的提交。",
+    "incomplete": "僅顯示此變更的一部分：主機在達到上限後停止列出檔案。",
     "autoRefreshNextTime": "下次自動重新整理",
     "endOfDiff": "你已到達 diff 結尾。",
     "rules": "規則",
@@ -128,9 +131,33 @@
     "newer": "下一個提交",
     "back": "返回所有變更"
   },
+  "gitlabHistory": {
+    "menu": "審查紀錄",
+    "since": "自上次審查以來的變更 ({sha})",
+    "sinceLabel": "自 {sha} 起",
+    "reviewedUpTo": "已審查至 {sha}",
+    "noBaseline": "尚未標記為已審查",
+    "mark": "標記為已審查至 {sha}",
+    "upToDate": "已審查至最新提交",
+    "clear": "清除審查標記",
+    "unavailable": "無法顯示自上次審查以來的變更",
+    "showAll": "顯示所有變更",
+    "rewritten": "你審查到的提交 ({sha}) 因重定基底或強制推送，已不在此合併請求的歷史中。請審查所有變更；未變更的檔案會保留已審查標記。",
+    "preparing": "GitLab 仍在準備此合併請求的差異。請稍後再試。",
+    "missing": "你審查到的提交 ({sha}) 已無法取得。請審查所有變更；未變更的檔案會保留已審查標記。"
+  },
   "embed": {
     "reviewChanges": "審查變更",
-    "updateUserscript": "更新使用者腳本"
+    "updateUserscript": "更新使用者腳本",
+    "gitlab": {
+      "open": "審查變更",
+      "panelLabel": "審查面板",
+      "frameTitle": "此合併請求的審查",
+      "openInNewTab": "在新分頁中開啟",
+      "close": "關閉審查",
+      "resize": "調整審查面板寬度",
+      "frameBlocked": "此 GitLab 執行個體不允許在本頁面內載入審查。請改在新分頁中開啟。"
+    }
   },
   "pulls": {
     "loading": "正在載入 pull request…",
@@ -190,12 +217,12 @@
     "updateButton": "更新已分享的留言",
     "sharing": "分享中…",
     "tooltip": "將此分析以留言形式發布到 pull request，供他人載入",
-    "needsToken": "分享需要具有寫入權限的 GitHub token",
+    "needsToken": "分享需要具有寫入權限的 {provider} token",
     "failed": "分享失敗：{message}",
     "titleUpdate": "更新你分享的分析",
-    "titleShare": "在 GitHub 上分享此分析",
-    "willUpdate": "將使用你的 GitHub token，以 {user} 的身分更新你在此 pull request 上既有的 {comment}。",
-    "willPost": "將使用你的 GitHub token，以 {user} 的身分在此 pull request 上發布一則公開留言。",
+    "titleShare": "在 {provider} 上分享此分析",
+    "willUpdate": "將使用你的 {provider} token，以 {user} 的身分更新你在此 pull request 上既有的 {comment}。",
+    "willPost": "將使用你的 {provider} token，以 {user} 的身分在此 pull request 上發布一則公開留言。",
     "commentLink": "留言",
     "contains": "留言包含：",
     "containsLink": "在 {site} 上開啟此審閱的連結",
@@ -313,6 +340,7 @@
     "approve": "核准",
     "requestChanges": "要求修改",
     "discard": "放棄審查",
+    "revokeApproval": "撤銷核准",
     "leaveComment": "留下留言",
     "addSingle": "新增單則留言",
     "addToReview": "新增審查留言",
@@ -370,10 +398,18 @@
       "checking": "正在檢查 token…",
       "couldNotVerify": "無法驗證此 token。"
     },
+    "gitlabToken": {
+      "label": "GitLab Personal Access Token",
+      "optional": "公開專案可選；私有專案、留言或提交審查時必需。",
+      "scopes": "讀取需要 {readApi} scope；留言與核准需要 {api}。",
+      "generate": "在 GitLab 上產生 →",
+      "noScopes": "Scope 未知"
+    },
     "tabs": {
       "appearance": "外觀",
       "behavior": "行為",
       "github": "GitHub",
+      "gitlab": "GitLab",
       "ai": "AI 分析",
       "notSetUp": "尚未設定"
     },
@@ -382,7 +418,8 @@
       "description": "設定模型供應商以啟用 AI 產生的摘要。僅儲存在此瀏覽器中，且只傳送給你選擇的供應商。",
       "provider": "供應商",
       "baseUrl": "Base URL",
-      "baseUrlDescription": "任何相容 OpenAI 的 chat completions endpoint（OpenAI 本身、本機伺服器等）。",
+      "baseUrlDescription": "API 的基礎 URL，例如 https://api.openai.com/v1。",
+      "openaiProtocol": "API 通訊協定",
       "apiKey": "API key",
       "gatewayHint": "一個 {link} token，憑單一 token 即可存取其支援的所有廠商。",
       "anthropicHint": "一個 {link}，直接從此瀏覽器呼叫（不經過 gateway）。",
@@ -425,10 +462,11 @@
     "generated": { "label": "產生檔案", "summary": "產生或建置產物的變更。" }
   },
   "errors": {
-    "tokenRequired": "寫入此 pull request 需要 GitHub token。",
+    "tokenRequired": "寫入此 pull request 需要 {provider} token。",
     "diffNotLoaded": "diff 尚未載入完成。",
-    "noViewer": "無法判斷此 token 對應的 GitHub 使用者。",
-    "tokenRejected": "GitHub 拒絕了此 token（401）。請確認已完整貼上且未被撤銷。",
+    "noViewer": "無法判斷此 token 對應的 {provider} 使用者。",
+    "gitlabSiteRequired": "請設定 PR_SITE_ORIGIN 以在此 GitLab 執行個體上分享分析結果。",
+    "tokenRejected": "{provider} 拒絕了此 token（401）。請確認已完整貼上且未被撤銷。",
     "tooLarge": "分析內容過大，無法以留言分享（{n} 個字元）。"
   },
   "local": {
@@ -441,7 +479,7 @@
       "submit": "繼續"
     },
     "picker": {
-      "tagline": "像審查 Pull Request 一樣審查本機分支、範圍和未提交的變更：分組、摘要、逐一範圍檢視。",
+      "tagline": "審查本機分支、範圍和未提交的變更：分組、摘要、逐一範圍檢視。",
       "title": "審查本機變更",
       "base": "基準",
       "head": "頭部",
@@ -452,7 +490,54 @@
       "branches": "分支",
       "against": "對比 {base}",
       "current": "目前分支",
-      "github": "或開啟 GitHub 的 Pull Request、比較或提交"
+      "remote": "或開啟審閱、比較或提交"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "已解決的討論",
+    "reopen": "重新開啟",
+    "readOnly": "你只有唯讀權限。",
+    "unavailable": "此操作已無法使用。請重新整理後再試一次。",
+    "drafts": "私人草稿",
+    "saveDraft": "儲存草稿",
+    "publish": "發布所選草稿",
+    "discard": "捨棄所選草稿",
+    "confirmPublish": "要將以下 {n} 份草稿發布到合併請求嗎？",
+    "confirmDiscard": "要永久刪除這 {n} 份草稿嗎？",
+    "cannotPublish": "此草稿無法發布至目前的差異。請在 GitLab 中查看。",
+    "loadDraftsFailed": "無法載入草稿。請檢查存取權限與伺服器支援情況。",
+    "refreshFailed": "重新整理以查看最新討論。",
+    "partial": "完成 {done}/{total} 後停止。請檢查草稿並重新整理差異後再試一次。",
+    "pr": {
+      "loading": "正在載入合併請求…",
+      "loadFailed": "無法載入此合併請求",
+      "newCommits": "自快取以來，此合併請求有新的提交。"
+    },
+    "pulls": {
+      "search": "篩選合併請求",
+      "loading": "正在載入合併請求…",
+      "loadFailed": "無法載入合併請求",
+      "noMatches": "沒有符合搜尋條件的合併請求",
+      "empty": "沒有開放的合併請求",
+      "searchingAll": "正在搜尋全部 {n} 個開放的合併請求…"
+    },
+    "share": {
+      "tooltip": "將此分析以留言形式發布到合併請求，供他人載入",
+      "willUpdate": "將使用你的 {provider} token，以 {user} 的身分更新你在此合併請求上既有的 {comment}。",
+      "willPost": "將使用你的 {provider} token，以 {user} 的身分在此合併請求上發布一則留言。",
+      "anyoneCanLoad": "任何檢視此合併請求的人都可以載入分享的分析。",
+      "available": "此合併請求有可用的 AI 分析分享：",
+      "notShared": "{login} 尚未分享此合併請求的分析。"
+    },
+    "chat": {
+      "title": "詢問此 MR",
+      "placeholder": "詢問此 MR…"
+    },
+    "errors": {
+      "tokenRequired": "寫入此合併請求需要 {provider} token。"
+    },
+    "review": {
+      "ownPrCommentOnly": "此處無法核准自己的合併請求。"
     }
   }
 }

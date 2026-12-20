@@ -40,17 +40,21 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
   const cacheKey = ref<string>()
   const reviewed = ref(new Set<string>())
   const changedSinceReviewed = ref(new Set<string>())
+  const reviewBaseline = ref<string>()
   const llmSession = shallowRef<LlmSession>()
   const llm = shallowRef<DiffsStoreLlm>()
-
-  if (getCurrentScope())
-    onScopeDispose(() => llm.value?.abort())
 
   // SWR seeds for the sub-stores, set when a cached PR entry carries them.
   let cachedReviewData: ReviewData | undefined
   let cachedSharedComment: PrCacheEntry['sharedComment']
 
-  const access = createWriteAccess(source.viewer ?? (async () => undefined))
+  const access = createWriteAccess(source.viewer ?? (async () => undefined), source.auth)
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      access.session.value.abort()
+      llm.value?.abort()
+    })
+  }
 
   const reviews = source.reviews
     ? createReviewsStore(source.reviews, {
@@ -128,6 +132,12 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       await cache.diffs.setChangedSinceReviewed(cacheKey.value, [...remaining])
   }
 
+  async function setReviewBaseline(sha: string | undefined) {
+    reviewBaseline.value = sha
+    if (cacheKey.value)
+      await cache.diffs.setReviewBaseline(cacheKey.value, sha)
+  }
+
   /** The free, instant modes; `llm` runs only through `llm.reanalyze` (see `llm-store.ts`). */
   async function runAnalysis(mode: Exclude<GroupSource, 'llm'>) {
     if (!diff.value)
@@ -178,20 +188,34 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         getDiff: () => diff.value,
         getCacheKey: () => cacheKey.value,
         getAiResult: () => aiResult.value,
+        getAnalyzedHeadSha: () => analyzedHeadSha.value,
         cachedComment: () => cachedSharedComment,
         applyResult: applySharedResult,
       })
     : undefined
+
+  source.onCredentialsChange?.(() => {
+    access.invalidate()
+    if (diff.value) {
+      void reviews?.load()
+      void shared?.discover()
+    }
+  })
 
   /**
    * Installs a diff plus whatever was persisted for it. The AI result and chat session
    * are kept on purpose: `resolveGroups` reconciles them against the newer diff, so a
    * refresh never throws away a paid analysis.
    */
-  async function install(key: string, entry: Pick<PrCacheEntry, 'diff' | 'analyzedBy' | 'analyzedHeadSha' | 'llmSession' | 'changedSinceReviewed'>) {
+  async function install(key: string, entry: PrCacheEntry) {
     diff.value = entry.diff
+    source.onDisplay?.(entry.diff)
     cacheKey.value = key
+    // Replace the previous anchors before yielding to analysis or rendering the new diff.
+    cachedReviewData = entry.reviews
+    void reviews?.load()
     changedSinceReviewed.value = new Set(entry.changedSinceReviewed)
+    reviewBaseline.value = entry.reviewBaseline
     analyzedBy.value = { ...entry.analyzedBy, 'rule-based': await ruleBasedAdapter.analyze(entry.diff) }
     analyzedHeadSha.value = entry.analyzedHeadSha
     llmSession.value = entry.llmSession as LlmSession | undefined
@@ -242,7 +266,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       const key = await source.key()
       const cached = await cache.diffs.get(key)
       if (cached) {
-        cachedReviewData = cached.reviews
         cachedSharedComment = cached.sharedComment
         await cache.diffs.touch(key)
         await install(key, cached)
@@ -251,9 +274,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       else {
         await fetchFresh()
       }
-      // Threads and shared analyses load after (and independently of) the diff -
-      // a failure there never blocks the diff view itself.
-      void reviews?.load()
       void shared?.discover(opts.from)
       await llmReady
     }
@@ -271,7 +291,6 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     try {
       await fetchFresh()
       isStale.value = false
-      void reviews?.load()
       void shared?.discover()
     }
     catch (err) {
@@ -287,7 +306,9 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     async load(file: FileChange) {
       const loaded = diff.value
       const key = cacheKey.value
-      if (!loaded?.base || !loaded.head || !key)
+      // Only the old side needs a base: a root commit has none, and adds every file it has.
+      const base = file.status === 'added' ? undefined : loaded?.base
+      if (!loaded?.head || !key || (file.status !== 'added' && !base))
         throw new Error(t('errors.diffNotLoaded'))
       const loadSide = async (path: string, sha: string) => {
         const cached = await cache.fileContents.get(key, sha, path)
@@ -299,7 +320,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         return content
       }
       const [old, current] = await Promise.all([
-        file.status === 'added' ? undefined : loadSide(file.previousPath ?? file.path, loaded.base.sha),
+        base ? loadSide(file.previousPath ?? file.path, base.sha) : undefined,
         file.status === 'removed' ? undefined : loadSide(file.path, loaded.head.sha),
       ])
       return { old, new: current }
@@ -334,5 +355,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     load,
     refresh,
     setReviewed,
+    reviewBaseline,
+    setReviewBaseline,
   }) as DiffsStore
 }

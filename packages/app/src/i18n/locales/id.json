@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Lepaskan untuk memuat berkas diff / .patch Anda",
     "tagline": "Mengelompokkan berkas yang berubah, merangkum yang penting, dan meninjaunya satu lingkup sekaligus. Semuanya berjalan lokal di browser Anda.",
-    "documentTitle": "Tinjauan pull request yang jelas dan teratur",
+    "documentTitle": "Tinjauan kode yang jelas dan teratur",
     "open": "Buka",
-    "pasteHint": "Tempel URL pull request GitHub mana pun, atau pilih demo di bawah.",
+    "reviewUrl": "URL tinjauan",
+    "urlExample": "Contoh {provider}",
+    "pasteHint": "Tempel URL pull request GitHub atau merge request GitLab, atau pilih demo di bawah.",
     "recentlyViewed": "// baru dilihat",
     "recentRepositories": "// repositori yang baru dilihat",
     "tryDemos": "// coba beberapa demo",
@@ -43,7 +45,7 @@
       "tests": "Pengujian",
       "docs": "Dokumentasi & dependensi"
     },
-    "uploadTitle": "Tinjau diff tanpa PR",
+    "uploadTitle": "Tinjau diff",
     "uploadDescription": "Unggah atau tempel unified diff, atau seret berkas {diff} / {patch} ke mana saja di halaman ini.",
     "uploadButton": "Unggah diff",
     "embedTitle": "Gunakan tertanam di github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Siapkan analisis otomatis dengan GitHub Actions",
     "actionsDescription": "Analisis setiap pull request sekali di CI dan kirim hasilnya sebagai komentar PR, jadi setiap reviewer tidak perlu kunci model sendiri.",
     "cliTitle": "Jalankan pada perubahan git lokal dengan CLI",
-    "cliDescription": "Tinjau working tree, sebuah commit, atau branch sebelum push, dikelompokkan dan diringkas seperti PR.",
+    "cliDescription": "Tinjau working tree, sebuah commit, atau branch sebelum push, dikelompokkan dan diringkas.",
     "viewGuide": "Lihat panduan"
   },
   "guide": {
@@ -110,6 +112,7 @@
     "loadFailed": "Pull request ini tidak dapat dimuat",
     "somethingWrong": "Terjadi kesalahan",
     "newCommits": "Pull request ini memiliki commit baru sejak disimpan di cache.",
+    "incomplete": "Hanya sebagian perubahan ini yang ditampilkan: host berhenti mendaftar file pada batasnya.",
     "autoRefreshNextTime": "Muat ulang otomatis lain kali",
     "endOfDiff": "Anda telah mencapai akhir diff.",
     "rules": "Aturan",
@@ -128,9 +131,33 @@
     "newer": "Commit lebih baru",
     "back": "Kembali ke semua perubahan"
   },
+  "gitlabHistory": {
+    "menu": "Riwayat review",
+    "since": "Perubahan sejak review Anda ({sha})",
+    "sinceLabel": "Sejak {sha}",
+    "reviewedUpTo": "Sudah direview hingga {sha}",
+    "noBaseline": "Belum ditandai sudah direview",
+    "mark": "Tandai sudah direview hingga {sha}",
+    "upToDate": "Sudah direview hingga commit terbaru",
+    "clear": "Hapus tanda review",
+    "unavailable": "Tidak dapat menampilkan perubahan sejak review Anda",
+    "showAll": "Tampilkan semua perubahan",
+    "rewritten": "Commit yang terakhir Anda review ({sha}) tidak lagi ada di riwayat merge request ini: commit itu di-rebase atau di-force-push. Review semua perubahan; file yang tidak berubah tetap bertanda sudah direview.",
+    "preparing": "GitLab masih menyiapkan diff merge request ini. Coba lagi sebentar lagi.",
+    "missing": "Commit yang terakhir Anda review ({sha}) tidak lagi tersedia. Review semua perubahan; file yang tidak berubah tetap bertanda sudah direview."
+  },
   "embed": {
     "reviewChanges": "Tinjau Perubahan",
-    "updateUserscript": "Perbarui userscript"
+    "updateUserscript": "Perbarui userscript",
+    "gitlab": {
+      "open": "Tinjau Perubahan",
+      "panelLabel": "Panel tinjauan",
+      "frameTitle": "Tinjauan merge request ini",
+      "openInNewTab": "Buka di tab baru",
+      "close": "Tutup tinjauan",
+      "resize": "Ubah lebar panel tinjauan",
+      "frameBlocked": "Instans GitLab ini tidak mengizinkan tinjauan dimuat di halaman ini. Buka di tab baru saja."
+    }
   },
   "pulls": {
     "loading": "Memuat pull request…",
@@ -190,12 +217,12 @@
     "updateButton": "Perbarui komentar yang dibagikan",
     "sharing": "Membagikan…",
     "tooltip": "Kirim analisis ini sebagai komentar di pull request agar orang lain dapat memuatnya",
-    "needsToken": "Membagikan memerlukan token GitHub dengan akses tulis",
+    "needsToken": "Membagikan memerlukan token {provider} dengan akses tulis",
     "failed": "Gagal membagikan: {message}",
     "titleUpdate": "Perbarui analisis yang Anda bagikan",
-    "titleShare": "Bagikan analisis ini di GitHub",
-    "willUpdate": "{comment} Anda yang sudah ada di pull request ini akan diperbarui sebagai {user} dengan token GitHub Anda.",
-    "willPost": "Komentar publik akan dikirim ke pull request ini sebagai {user} dengan token GitHub Anda.",
+    "titleShare": "Bagikan analisis ini di {provider}",
+    "willUpdate": "{comment} Anda yang sudah ada di pull request ini akan diperbarui sebagai {user} dengan token {provider} Anda.",
+    "willPost": "Komentar publik akan dikirim ke pull request ini sebagai {user} dengan token {provider} Anda.",
     "commentLink": "Komentar",
     "contains": "Komentar berisi:",
     "containsLink": "tautan untuk membuka tinjauan ini di {site}",
@@ -313,6 +340,7 @@
     "approve": "Setujui",
     "requestChanges": "Minta perubahan",
     "discard": "Buang tinjauan",
+    "revokeApproval": "Cabut persetujuan",
     "leaveComment": "Tulis komentar",
     "addSingle": "Tambah satu komentar",
     "addToReview": "Tambah komentar tinjauan",
@@ -370,10 +398,18 @@
       "checking": "Memeriksa token…",
       "couldNotVerify": "Token ini tidak dapat diverifikasi."
     },
+    "gitlabToken": {
+      "label": "GitLab Personal Access Token",
+      "optional": "Opsional untuk proyek publik; wajib untuk proyek privat, komentar, atau memberi review.",
+      "scopes": "Membaca memerlukan scope {readApi}; berkomentar dan menyetujui memerlukan {api}.",
+      "generate": "Buat di GitLab →",
+      "noScopes": "Scope tidak diketahui"
+    },
     "tabs": {
       "appearance": "Tampilan",
       "behavior": "Perilaku",
       "github": "GitHub",
+      "gitlab": "GitLab",
       "ai": "Analisis AI",
       "notSetUp": "Belum diatur"
     },
@@ -382,7 +418,8 @@
       "description": "Konfigurasikan penyedia model untuk mengaktifkan ringkasan buatan AI. Hanya disimpan di browser ini dan hanya dikirim ke penyedia yang Anda pilih.",
       "provider": "Penyedia",
       "baseUrl": "URL dasar",
-      "baseUrlDescription": "Endpoint chat completions apa pun yang kompatibel dengan OpenAI (OpenAI sendiri, server lokal, dll.).",
+      "baseUrlDescription": "URL dasar API, misalnya https://api.openai.com/v1.",
+      "openaiProtocol": "Protokol API",
       "apiKey": "API key",
       "gatewayHint": "Token {link}, yang menjangkau semua vendor yang didukung dengan satu token.",
       "anthropicHint": "{link}, dipanggil langsung dari browser ini (tanpa gateway).",
@@ -425,10 +462,11 @@
     "generated": { "label": "Hasil generate", "summary": "Perubahan berkas hasil generate atau build." }
   },
   "errors": {
-    "tokenRequired": "Token GitHub diperlukan untuk menulis ke pull request ini.",
+    "tokenRequired": "Token {provider} diperlukan untuk menulis ke pull request ini.",
     "diffNotLoaded": "Diff belum selesai dimuat.",
-    "noViewer": "Pengguna GitHub untuk token ini tidak dapat ditentukan.",
-    "tokenRejected": "GitHub menolak token ini (401). Pastikan token ditempel lengkap dan belum dicabut.",
+    "noViewer": "Pengguna {provider} untuk token ini tidak dapat ditentukan.",
+    "gitlabSiteRequired": "Atur PR_SITE_ORIGIN untuk berbagi analisis di instans GitLab ini.",
+    "tokenRejected": "{provider} menolak token ini (401). Pastikan token ditempel lengkap dan belum dicabut.",
     "tooLarge": "Analisis terlalu besar untuk dibagikan sebagai komentar ({n} karakter)."
   },
   "local": {
@@ -441,7 +479,7 @@
       "submit": "Lanjutkan"
     },
     "picker": {
-      "tagline": "Tinjau branch lokal, rentang, dan perubahan yang belum di-commit seperti pull request: dikelompokkan, diringkas, satu cakupan setiap kali.",
+      "tagline": "Tinjau branch lokal, rentang, dan perubahan yang belum di-commit: dikelompokkan, diringkas, satu cakupan setiap kali.",
       "title": "Tinjau perubahan lokal",
       "base": "Basis",
       "head": "Head",
@@ -452,7 +490,54 @@
       "branches": "Branch",
       "against": "terhadap {base}",
       "current": "Branch saat ini",
-      "github": "Atau pull request, perbandingan, atau commit GitHub"
+      "remote": "Atau buka tinjauan, perbandingan, atau commit"
+    }
+  },
+  "gitlabReview": {
+    "resolved": "Diskusi terselesaikan",
+    "reopen": "Buka kembali",
+    "readOnly": "Akses Anda hanya untuk membaca.",
+    "unavailable": "Tindakan ini tidak tersedia lagi. Muat ulang dan coba lagi.",
+    "drafts": "Draf pribadi",
+    "saveDraft": "Simpan draf",
+    "publish": "Terbitkan pilihan",
+    "discard": "Buang pilihan",
+    "confirmPublish": "Terbitkan draf ini pada permintaan penggabungan? ({n})",
+    "confirmDiscard": "Hapus draf ini secara permanen? ({n})",
+    "cannotPublish": "Periksa draf di GitLab. Draf tidak dapat diterbitkan pada diff ini.",
+    "loadDraftsFailed": "Draf gagal dimuat. Periksa akses dan dukungan server.",
+    "refreshFailed": "Muat ulang untuk melihat diskusi terbaru.",
+    "partial": "Berhenti setelah {done} dari {total}. Periksa draf dan muat ulang diff sebelum mencoba lagi.",
+    "pr": {
+      "loading": "Memuat merge request…",
+      "loadFailed": "Merge request ini tidak dapat dimuat",
+      "newCommits": "Merge request ini memiliki commit baru sejak disimpan di cache."
+    },
+    "pulls": {
+      "search": "Filter merge request",
+      "loading": "Memuat merge request…",
+      "loadFailed": "Tidak dapat memuat merge request",
+      "noMatches": "Tidak ada merge request yang cocok dengan pencarian Anda",
+      "empty": "Tidak ada merge request yang terbuka",
+      "searchingAll": "Mencari di semua {n} merge request terbuka…"
+    },
+    "share": {
+      "tooltip": "Kirim analisis ini sebagai komentar di merge request agar orang lain dapat memuatnya",
+      "willUpdate": "{comment} Anda yang sudah ada di merge request ini akan diperbarui sebagai {user} dengan token {provider} Anda.",
+      "willPost": "Komentar akan dikirim ke merge request ini sebagai {user} dengan token {provider} Anda.",
+      "anyoneCanLoad": "Siapa pun yang melihat merge request dapat memuat analisis yang dibagikan.",
+      "available": "Analisis AI yang dibagikan untuk merge request ini tersedia:",
+      "notShared": "{login} belum membagikan analisis merge request ini."
+    },
+    "chat": {
+      "title": "Tanya tentang MR ini",
+      "placeholder": "Tanya tentang MR ini…"
+    },
+    "errors": {
+      "tokenRequired": "Token {provider} diperlukan untuk menulis ke merge request ini."
+    },
+    "review": {
+      "ownPrCommentOnly": "Anda tidak dapat menyetujui merge request sendiri di sini."
     }
   }
 }

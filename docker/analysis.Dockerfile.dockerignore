@@ -1,0 +1,17 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/actions/package.json
+!packages/core/package.json
+!packages/actions/tsconfig.json
+!packages/core/tsconfig.json
+!packages/actions/tsdown.config.ts
+!packages/core/tsdown.config.ts
+!packages/actions/src/**
+!packages/core/src/**
+**/*.test.ts
+**/.env*
+**/.npmrc
+**/node_modules
+**/*.log
