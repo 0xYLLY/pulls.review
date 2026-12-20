@@ -26,6 +26,10 @@ function mergeRequest(headSha = 'head') {
 
 const diffs = [{ old_path: 'a.ts', new_path: 'a.ts', new_file: false, renamed_file: false, deleted_file: false, diff: '@@ -1,2 +1,2 @@\n keep\n-old\n+new\n' }]
 
+function changedFiles(count: number) {
+  return Array.from({ length: count }, (_, i) => ({ ...diffs[0]!, old_path: `${i}.ts`, new_path: `${i}.ts` }))
+}
+
 interface Call { method: string, url: string, body?: unknown, auth: string | null }
 
 /** Answers each request by the first route whose key its `METHOD url` ends with; records every call. */
@@ -50,7 +54,7 @@ function stubGitlab(routes: Record<string, (call: Call) => Response | unknown>) 
 
 const read = {
   [`GET ${API}`]: () => mergeRequest(),
-  [`GET ${API}/diffs`]: () => diffs,
+  [`GET ${API}/diffs?per_page=30&page=1`]: () => diffs,
   [`GET ${API}/commits`]: () => [],
 }
 
@@ -84,6 +88,57 @@ describe('gitlab merge request source', () => {
     stubGitlab(read)
     const diff = await createGitlabMergeRequestSource(ref).fetch()
     expect(diff.files[0]!.sha).toMatch(/^[0-9a-f]{64}$/)
+  })
+
+  it.each([31, 60])('reads all %i files without pagination headers, probing after full pages', async (count) => {
+    const host = 'gitlab.example.org:8443'
+    const api = `https://${host}/api/v4/projects/group%2Fsub%2Fproject/merge_requests/12`
+    const files = changedFiles(count)
+    const calls = stubGitlab({
+      [`GET ${api}`]: () => ({ ...mergeRequest(), changes_count: String(count), web_url: `https://${host}/group/sub/project/-/merge_requests/12` }),
+      [`GET ${api}/commits`]: () => [],
+      [`GET ${api}/diffs?per_page=30&page=1`]: () => files.slice(0, 30),
+      [`GET ${api}/diffs?per_page=30&page=2`]: () => files.slice(30),
+      [`GET ${api}/diffs?per_page=30&page=3`]: () => [],
+    })
+
+    const payload = await createGitlabMergeRequestSource({ ...ref, host }).fetch()
+
+    expect(payload.files.map(file => file.path)).toEqual(files.map(file => file.new_path))
+    expect(payload.incomplete).toBeUndefined()
+    expect(calls.filter(call => call.url.includes('/diffs?'))).toHaveLength(count === 60 ? 3 : 2)
+  })
+
+  it('honors an explicit last page even when full and preserves the instance file limit warning', async () => {
+    const files = changedFiles(60)
+    stubGitlab({
+      ...read,
+      [`GET ${API}`]: () => ({ ...mergeRequest(), changes_count: '60+' }),
+      [`GET ${API}/diffs?per_page=30&page=1`]: () => Response.json(files.slice(0, 30), { headers: { 'x-next-page': '2' } }),
+      [`GET ${API}/diffs?per_page=30&page=2`]: () => Response.json(files.slice(30), { headers: { 'x-next-page': '' } }),
+    })
+    const payload = await createGitlabMergeRequestSource(ref).fetch()
+    expect(payload.files).toHaveLength(60)
+    expect(payload.incomplete).toBe(true)
+  })
+
+  it('rejects repeated pages when a proxy ignores the page parameter', async () => {
+    const files = changedFiles(30)
+    stubGitlab({
+      ...read,
+      [`GET ${API}/diffs?per_page=30&page=1`]: () => files,
+      [`GET ${API}/diffs?per_page=30&page=2`]: () => files,
+    })
+    await expect(createGitlabMergeRequestSource(ref).fetch()).rejects.toThrow('repeated merge request diff page')
+  })
+
+  it('propagates errors on a later diff page', async () => {
+    stubGitlab({
+      ...read,
+      [`GET ${API}/diffs?per_page=30&page=1`]: () => Response.json(diffs, { headers: { 'x-next-page': '2' } }),
+      [`GET ${API}/diffs?per_page=30&page=2`]: () => Response.json({ message: 'Unavailable' }, { status: 500 }),
+    })
+    await expect(createGitlabMergeRequestSource(ref).fetch()).rejects.toMatchObject({ status: 500, message: 'Unavailable' })
   })
 
   it('sends the token with every request once there is one', async () => {

@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "拖放以載入 diff / .patch 檔案",
     "tagline": "將變更檔案分組、摘要重點，一個範圍一個範圍地審閱。所有內容都在你的瀏覽器本機執行。",
-    "documentTitle": "清晰有序的拉取請求審閱",
+    "documentTitle": "清晰有序的程式碼審閱",
     "open": "開啟",
-    "pasteHint": "貼上任意 GitHub pull request 或 GitLab merge request 網址，或選擇下方的範例。",
+    "reviewUrl": "審閱網址",
+    "urlExample": "{provider} 範例",
+    "pasteHint": "貼上 GitHub pull request 或 GitLab merge request 網址，或選擇下方的範例。",
     "recentlyViewed": "// 最近檢視",
     "recentRepositories": "// 最近查看的儲存庫",
     "tryDemos": "// 試試範例",
@@ -43,7 +45,7 @@
       "tests": "測試",
       "docs": "文件與相依套件"
     },
-    "uploadTitle": "不需 PR 也能審閱 diff",
+    "uploadTitle": "審閱差異",
     "uploadDescription": "上傳或貼上 unified diff，或將 {diff} / {patch} 檔案拖放到本頁任意位置。",
     "uploadButton": "上傳 diff",
     "embedTitle": "嵌入到 github.com 中使用",
@@ -55,7 +57,7 @@
     "actionsTitle": "透過 GitHub Actions 設定自動分析",
     "actionsDescription": "在 CI 中對每個拉取請求分析一次，並將結果以 PR 留言發布，審閱者不需各自準備模型金鑰。",
     "cliTitle": "透過 CLI 用於本機 git 變更",
-    "cliDescription": "在推送之前，像審閱 PR 一樣分組並摘要你的工作目錄、某個提交或某個分支。",
+    "cliDescription": "在推送之前，分組並摘要你的工作目錄、某個提交或某個分支。",
     "viewGuide": "查看指南"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "繼續"
     },
     "picker": {
-      "tagline": "像審查 Pull Request 一樣審查本機分支、範圍和未提交的變更：分組、摘要、逐一範圍檢視。",
+      "tagline": "審查本機分支、範圍和未提交的變更：分組、摘要、逐一範圍檢視。",
       "title": "審查本機變更",
       "base": "基準",
       "head": "頭部",
@@ -488,7 +490,7 @@
       "branches": "分支",
       "against": "對比 {base}",
       "current": "目前分支",
-      "github": "或開啟 GitHub 的 Pull Request、比較或提交"
+      "remote": "或開啟審閱、比較或提交"
     }
   },
   "gitlabReview": {

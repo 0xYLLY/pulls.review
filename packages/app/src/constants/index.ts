@@ -1,2 +1,2 @@
 export const appName = 'pulls.review'
-export const appDescription = 'A better way to review a GitHub pull request’s diff: grouped, summarized, and fast.'
+export const appDescription = 'Review GitHub pull requests and GitLab merge requests with grouped files and clear summaries.'

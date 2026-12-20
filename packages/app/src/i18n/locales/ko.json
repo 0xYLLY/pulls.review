@@ -25,8 +25,10 @@
   "landing": {
     "dropHint": "diff / .patch 파일을 놓아 불러오기",
     "tagline": "변경된 파일을 묶고 핵심을 요약해, 한 범위씩 리뷰합니다. 모든 것이 브라우저에서 로컬로 동작합니다.",
-    "documentTitle": "명확하고 체계적인 풀 리퀘스트 리뷰",
+    "documentTitle": "명확하고 체계적인 코드 리뷰",
     "open": "열기",
+    "reviewUrl": "리뷰 URL",
+    "urlExample": "{provider} 예시",
     "pasteHint": "GitHub pull request 또는 GitLab merge request URL을 붙여 넣거나 아래 데모를 선택하세요.",
     "recentlyViewed": "// 최근 본 항목",
     "recentRepositories": "// 최근 본 저장소",
@@ -43,7 +45,7 @@
       "tests": "테스트",
       "docs": "문서 및 의존성"
     },
-    "uploadTitle": "PR 없이 diff 리뷰하기",
+    "uploadTitle": "diff 리뷰",
     "uploadDescription": "unified diff를 업로드하거나 붙여 넣거나, {diff} / {patch} 파일을 이 페이지 어디든 놓으세요.",
     "uploadButton": "diff 업로드",
     "embedTitle": "github.com에 임베드해서 사용",
@@ -55,7 +57,7 @@
     "actionsTitle": "GitHub Actions로 자동 분석 설정",
     "actionsDescription": "CI에서 모든 풀 리퀘스트를 한 번 분석하고 결과를 PR 댓글로 게시하므로, 리뷰어마다 모델 키가 필요하지 않습니다.",
     "cliTitle": "CLI로 로컬 git 변경 사항에 실행",
-    "cliDescription": "push하기 전에 작업 트리, 커밋, 브랜치를 PR처럼 그룹화하고 요약해서 리뷰하세요.",
+    "cliDescription": "push하기 전에 작업 트리, 커밋, 브랜치를 그룹화하고 요약해서 리뷰하세요.",
     "viewGuide": "가이드 보기"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "계속"
     },
     "picker": {
-      "tagline": "로컬 브랜치, 범위, 커밋되지 않은 변경 사항을 풀 리퀘스트처럼 리뷰하세요. 그룹으로 묶고 요약해 범위별로 살펴봅니다.",
+      "tagline": "로컬 브랜치, 범위, 커밋되지 않은 변경 사항을 리뷰하세요. 그룹으로 묶고 요약해 범위별로 살펴봅니다.",
       "title": "로컬 변경 사항 리뷰",
       "base": "베이스",
       "head": "헤드",
@@ -488,7 +490,7 @@
       "branches": "브랜치",
       "against": "{base} 대비",
       "current": "체크아웃됨",
-      "github": "또는 GitHub 풀 리퀘스트, 비교 또는 커밋"
+      "remote": "또는 리뷰, 비교, 커밋 열기"
     }
   },
   "gitlabReview": {

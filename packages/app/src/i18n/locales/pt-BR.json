@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Solte para carregar seu arquivo diff / .patch",
     "tagline": "Agrupa os arquivos alterados, resume o que importa e permite revisar um escopo por vez. Tudo funciona localmente no seu navegador.",
-    "documentTitle": "Revisões de pull requests claras e organizadas",
+    "documentTitle": "Revisões de código claras e organizadas",
     "open": "Abrir",
-    "pasteHint": "Cole a URL de qualquer pull request do GitHub ou merge request do GitLab, ou escolha uma demo abaixo.",
+    "reviewUrl": "URL da revisão",
+    "urlExample": "Exemplo do {provider}",
+    "pasteHint": "Cole a URL de um pull request do GitHub ou merge request do GitLab, ou escolha uma demo abaixo.",
     "recentlyViewed": "// vistos recentemente",
     "recentRepositories": "// repositórios vistos recentemente",
     "tryDemos": "// experimente algumas demos",
@@ -43,7 +45,7 @@
       "tests": "Testes",
       "docs": "Docs e dependências"
     },
-    "uploadTitle": "Revise um diff sem PR",
+    "uploadTitle": "Revise um diff",
     "uploadDescription": "Envie ou cole um unified diff, ou solte um arquivo {diff} / {patch} em qualquer lugar desta página.",
     "uploadButton": "Enviar um diff",
     "embedTitle": "Use integrado ao github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Configure a análise automática com GitHub Actions",
     "actionsDescription": "Analise cada pull request uma vez na CI e publique o resultado como comentário, para que cada revisor não precise da própria chave de modelo.",
     "cliTitle": "Rode em mudanças locais do git com a CLI",
-    "cliDescription": "Revise sua árvore de trabalho, um commit ou uma branch antes do push, agrupados e resumidos como um PR.",
+    "cliDescription": "Revise sua árvore de trabalho, um commit ou uma branch antes do push, agrupados e resumidos.",
     "viewGuide": "Ver guia"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "Continuar"
     },
     "picker": {
-      "tagline": "Revise suas branches locais, intervalos e alterações não commitadas como um pull request: agrupados, resumidos, um escopo por vez.",
+      "tagline": "Revise suas branches locais, intervalos e alterações não commitadas: agrupados, resumidos, um escopo por vez.",
       "title": "Revisar alterações locais",
       "base": "Base",
       "head": "Head",
@@ -488,7 +490,7 @@
       "branches": "Branches",
       "against": "em relação a {base}",
       "current": "Branch atual",
-      "github": "Ou um pull request, comparação ou commit do GitHub"
+      "remote": "Ou abra uma revisão, comparação ou commit"
     }
   },
   "gitlabReview": {

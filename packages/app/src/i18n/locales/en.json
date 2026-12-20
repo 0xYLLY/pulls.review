@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Drop to load your diff / .patch file",
     "tagline": "Groups changed files, summarizes what matters, review them one scope at a time. Everything works locally in your browser.",
-    "documentTitle": "Pull reviews made clear and organized",
+    "documentTitle": "Code reviews made clear and organized",
     "open": "Open",
-    "pasteHint": "Paste any GitHub pull request or GitLab merge request URL, or pick a demo below.",
+    "reviewUrl": "Review URL",
+    "urlExample": "{provider} example",
+    "pasteHint": "Paste a GitHub pull request or GitLab merge request URL, or try a demo below.",
     "recentlyViewed": "// recently viewed",
     "recentRepositories": "// recently viewed repositories",
     "tryDemos": "// try some demos",
@@ -43,7 +45,7 @@
       "tests": "Tests",
       "docs": "Docs & deps"
     },
-    "uploadTitle": "Review a diff without a PR",
+    "uploadTitle": "Review a diff",
     "uploadDescription": "Upload or paste a unified diff, or drop a {diff} / {patch} file anywhere on this page.",
     "uploadButton": "Upload a diff",
     "embedTitle": "Use it embedded on github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Set up auto analyze with GitHub Actions",
     "actionsDescription": "Analyze every pull request once in CI and post the result as a PR comment, so reviewers don't each need a model key.",
     "cliTitle": "Run on local git changes with the CLI",
-    "cliDescription": "Review your working tree, a commit or a branch before you push, grouped and summarized like a PR.",
+    "cliDescription": "Review your working tree, a commit or a branch before you push, grouped and summarized.",
     "viewGuide": "View guide"
   },
   "guide": {
@@ -486,7 +488,7 @@
       "submit": "Continue"
     },
     "picker": {
-      "tagline": "Review your local branches, ranges and uncommitted changes like a pull request: grouped, summarized, one scope at a time.",
+      "tagline": "Review local branches, ranges and uncommitted changes one group at a time.",
       "title": "Review local changes",
       "base": "Base",
       "head": "Head",
@@ -497,7 +499,7 @@
       "branches": "Branches",
       "against": "against {base}",
       "current": "Checked out",
-      "github": "Or a GitHub pull request, compare or commit"
+      "remote": "Or open a review, comparison or commit"
     }
   },
   "gitlabReview": {

@@ -25,8 +25,10 @@
   "landing": {
     "dropHint": "ドロップして diff / .patch ファイルを読み込む",
     "tagline": "変更ファイルをグループ化し、要点を要約して、スコープごとにレビュー。すべてブラウザ内でローカルに動作します。",
-    "documentTitle": "プルリクエストのレビューを、明快に、整理して",
+    "documentTitle": "コードレビューを、明快に、整理して",
     "open": "開く",
+    "reviewUrl": "レビュー URL",
+    "urlExample": "{provider} の例",
     "pasteHint": "GitHub の pull request または GitLab の merge request の URL を貼り付けるか、下のデモを選んでください。",
     "recentlyViewed": "// 最近見たもの",
     "recentRepositories": "// 最近見たリポジトリ",
@@ -43,7 +45,7 @@
       "tests": "テスト",
       "docs": "ドキュメントと依存関係"
     },
-    "uploadTitle": "PR なしで diff をレビュー",
+    "uploadTitle": "差分をレビュー",
     "uploadDescription": "unified diff をアップロードまたは貼り付けるか、{diff} / {patch} ファイルをこのページのどこかにドロップしてください。",
     "uploadButton": "diff をアップロード",
     "embedTitle": "github.com に埋め込んで使う",
@@ -55,7 +57,7 @@
     "actionsTitle": "GitHub Actions で自動解析を設定する",
     "actionsDescription": "CI で各プルリクエストを一度だけ解析し、結果を PR コメントとして投稿します。レビュアーごとにモデルのキーを用意する必要はありません。",
     "cliTitle": "CLI でローカルの git の変更に使う",
-    "cliDescription": "push する前に、ワーキングツリー・コミット・ブランチを PR と同じようにグループ化・要約してレビューできます。",
+    "cliDescription": "push する前に、ワーキングツリー・コミット・ブランチをグループ化・要約してレビューできます。",
     "viewGuide": "ガイドを見る"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "続ける"
     },
     "picker": {
-      "tagline": "ローカルのブランチ、範囲、未コミットの変更をプルリクエストのようにレビュー。グループ化して要約し、1 つずつ確認できます。",
+      "tagline": "ローカルのブランチ、範囲、未コミットの変更をレビュー。グループ化して要約し、1 つずつ確認できます。",
       "title": "ローカルの変更をレビュー",
       "base": "ベース",
       "head": "ヘッド",
@@ -488,7 +490,7 @@
       "branches": "ブランチ",
       "against": "{base} に対して",
       "current": "チェックアウト中",
-      "github": "または GitHub のプルリクエスト・比較・コミット"
+      "remote": "またはレビュー・比較・コミットを開く"
     }
   },
   "gitlabReview": {

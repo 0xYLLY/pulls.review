@@ -2,7 +2,6 @@
 import type { RefSuggestion } from '../components/RefAutocomplete.vue'
 import type { RepoInfo } from '../local/pages'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
-import FormTextInput from '@antfu/design/components/Form/FormTextInput.vue'
 import { computed, inject, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -10,11 +9,11 @@ import AppFooter from '../components/AppFooter.vue'
 import AppHeader from '../components/AppHeader.vue'
 import DiffPill from '../components/DiffPill.vue'
 import LandingHero from '../components/landing/LandingHero.vue'
+import ReviewUrlForm from '../components/landing/ReviewUrlForm.vue'
 import RefAutocomplete from '../components/RefAutocomplete.vue'
 import { useDocumentTitle } from '../composables/useDocumentTitle'
 import { localRpcKey } from '../local/local-rpc-key'
 import { readRepoInfo, routeForPage } from '../local/pages'
-import { routeFromUrl } from '../source-routes'
 
 /** Branches listed; the rest stay reachable by typing them. */
 const BRANCH_LIMIT = 10
@@ -51,15 +50,6 @@ function compare() {
   router.push(routeForPage({ kind: 'compare', range: `${base.value.trim()}...${head.value.trim()}` }))
 }
 
-// The site's `/gh/...` pages are in this build too, reading GitHub with the server's token.
-const githubUrl = ref('')
-const githubRoute = computed(() => routeFromUrl(githubUrl.value))
-
-function openGithub() {
-  if (githubRoute.value)
-    router.push(githubRoute.value)
-}
-
 useDocumentTitle(() => t('local.picker.title'))
 </script>
 
@@ -69,7 +59,7 @@ useDocumentTitle(() => t('local.picker.title'))
 
     <main class="mxa max-w-6xl w-full flex flex-1 flex-col px-6 py-16 sm:py-20">
       <section class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
-        <div class="flex flex-col gap-8">
+        <div class="min-w-0 flex flex-col gap-8">
           <LandingHero />
           <p class="max-w-md text-sm leading-relaxed op-fade">
             {{ $t('local.picker.tagline') }}
@@ -105,20 +95,9 @@ useDocumentTitle(() => t('local.picker.title'))
           </div>
           <div class="max-w-md flex flex-col gap-3">
             <h2 class="text-xs font-mono op-fade">
-              {{ $t('local.picker.github') }}
+              {{ $t('local.picker.remote') }}
             </h2>
-            <form class="flex items-stretch gap-2" @submit.prevent="openGithub">
-              <FormTextInput v-model="githubUrl" icon="i-ph:link-simple-duotone" placeholder="https://github.com/owner/repo/pull/123" class="flex-1" />
-              <ActionButton
-                type="submit"
-                variant="primary"
-                class="pl-3 pr-4"
-                icon="i-ph-arrow-right-bold"
-                :disabled="!githubRoute"
-              >
-                {{ $t('landing.open') }}
-              </ActionButton>
-            </form>
+            <ReviewUrlForm @open="router.push($event)" />
           </div>
         </div>
 

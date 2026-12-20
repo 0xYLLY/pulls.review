@@ -22,8 +22,8 @@ describe('useDocumentTitle', () => {
   })
 
   it('joins the subject with a custom separator', () => {
-    scope.run(() => useDocumentTitle('Pull reviews made clear and organized', ' - '))
-    expect(document.title).toBe('Pull reviews made clear and organized - pulls.review')
+    scope.run(() => useDocumentTitle('Code reviews made clear and organized', ' - '))
+    expect(document.title).toBe('Code reviews made clear and organized - pulls.review')
   })
 
   it('falls back to the plain app name when the subject is empty', () => {

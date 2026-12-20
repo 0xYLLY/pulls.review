@@ -25,8 +25,10 @@
   "landing": {
     "dropHint": "Rilascia per caricare il tuo file diff / .patch",
     "tagline": "Raggruppa i file modificati, riassume ciò che conta e ti fa revisionare un ambito alla volta. Tutto funziona in locale nel tuo browser.",
-    "documentTitle": "Revisioni delle pull request chiare e organizzate",
+    "documentTitle": "Revisioni del codice chiare e organizzate",
     "open": "Apri",
+    "reviewUrl": "URL della revisione",
+    "urlExample": "Esempio per {provider}",
     "pasteHint": "Incolla l'URL di una pull request GitHub o di una merge request GitLab, o scegli una demo qui sotto.",
     "recentlyViewed": "// visti di recente",
     "recentRepositories": "// repository visti di recente",
@@ -43,7 +45,7 @@
       "tests": "Test",
       "docs": "Docs e dipendenze"
     },
-    "uploadTitle": "Revisiona un diff senza PR",
+    "uploadTitle": "Rivedi un diff",
     "uploadDescription": "Carica o incolla un unified diff, oppure trascina un file {diff} / {patch} ovunque in questa pagina.",
     "uploadButton": "Carica un diff",
     "embedTitle": "Usalo integrato su github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Configura l'analisi automatica con GitHub Actions",
     "actionsDescription": "Analizza ogni pull request una volta in CI e pubblica il risultato come commento, così ogni revisore non ha bisogno della propria chiave del modello.",
     "cliTitle": "Eseguilo sulle modifiche git locali con la CLI",
-    "cliDescription": "Rivedi il working tree, un commit o un branch prima del push, raggruppati e riassunti come una PR.",
+    "cliDescription": "Rivedi il working tree, un commit o un branch prima del push, raggruppati e riassunti.",
     "viewGuide": "Vedi la guida"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "Continua"
     },
     "picker": {
-      "tagline": "Revisiona branch locali, intervalli e modifiche non committate come una pull request: raggruppati, riassunti, un ambito alla volta.",
+      "tagline": "Revisiona branch locali, intervalli e modifiche non committate: raggruppati, riassunti, un ambito alla volta.",
       "title": "Revisiona le modifiche locali",
       "base": "Base",
       "head": "Head",
@@ -488,7 +490,7 @@
       "branches": "Branch",
       "against": "rispetto a {base}",
       "current": "Branch attuale",
-      "github": "Oppure una pull request, un confronto o un commit GitHub"
+      "remote": "Oppure apri una revisione, un confronto o un commit"
     }
   },
   "gitlabReview": {
