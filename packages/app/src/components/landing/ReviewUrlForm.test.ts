@@ -15,14 +15,14 @@ const github = 'https://github.com/owner/repo/pull/123'
 const gitlab = 'https://gitlab.com/group/project/-/merge_requests/123'
 let wrapper: ReturnType<typeof mount>
 
-function render(githubToken: string, gitlabToken: string) {
+function render(githubToken: string, gitlabToken: string, hint?: string) {
   settings.value = {
     ...original,
     githubToken,
     gitlabTokens: { 'other.example.org': 'unrelated', [deployment.host]: gitlabToken },
   }
   vi.stubGlobal('fetch', vi.fn())
-  wrapper = mount(ReviewUrlForm, { global: { plugins: [i18n] } })
+  wrapper = mount(ReviewUrlForm, { props: { hint }, global: { plugins: [i18n] } })
 }
 
 afterEach(() => {
@@ -33,6 +33,13 @@ afterEach(() => {
 })
 
 describe('review URL entry', () => {
+  it('describes the native textbox with the web hint, excluding the example URLs', () => {
+    const hint = i18n.global.t('landing.pasteHint')
+    render('', '', hint)
+    const id = wrapper.get('input').attributes('aria-describedby')
+    expect(wrapper.get(`[id="${id}"]`).text()).toBe(hint)
+  })
+
   it.each([
     { gh: '', gl: '', expected: [github, gitlab] },
     { gh: 'saved', gl: '', expected: [github] },
@@ -56,6 +63,8 @@ describe('review URL entry', () => {
     expect(wrapper.findAll('code').map(code => code.text())).toEqual([example])
 
     const input = wrapper.get('input')
+    const id = input.attributes('aria-describedby')
+    expect(wrapper.get(`[id="${id}"]`).text()).toBe(`GitLab (${deployment.host}) or GitHub`)
     await input.setValue(example)
     settings.value = { ...settings.value, githubToken: 'saved' }
     await nextTick()

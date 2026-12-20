@@ -3,6 +3,7 @@ import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import FormTextInput from '@antfu/design/components/Form/FormTextInput.vue'
 import { GITLAB_COM } from '@pulls.review/core/gitlab'
 import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { GITLAB_HOST } from '../../gitlab-host'
 import { routeFromUrl } from '../../source-routes'
 import { settings } from '../../state/settings'
@@ -10,7 +11,21 @@ import { settings } from '../../state/settings'
 defineProps<{ hint?: string }>()
 const emit = defineEmits<{ open: [route: string] }>()
 
+const { locale, t } = useI18n()
+const providerHint = computed(() => {
+  const githubName = t('settings.tabs.github')
+  const gitlabName = `${t('settings.tabs.gitlab')} (${GITLAB_HOST})`
+  return new Intl.ListFormat(locale.value, { type: 'disjunction' })
+    .format(GITLAB_HOST === GITLAB_COM ? [githubName, gitlabName] : [gitlabName, githubName])
+})
+
 const descriptionId = useId()
+// FormTextInput forwards attributes to its wrapping label. Describe the textbox itself.
+const vDescribeInput = {
+  mounted(label: HTMLLabelElement) {
+    label.control?.setAttribute('aria-describedby', descriptionId)
+  },
+}
 const url = ref('')
 const route = computed(() => routeFromUrl(url.value))
 
@@ -33,9 +48,9 @@ function open() {
 </script>
 
 <template>
-  <form class="max-w-md min-w-0 flex flex-col gap-2" :aria-label="$t('landing.reviewUrl')" :aria-describedby="descriptionId" @submit.prevent="open">
+  <form class="max-w-md min-w-0 flex flex-col gap-2" :aria-label="$t('landing.reviewUrl')" @submit.prevent="open">
     <div class="flex items-stretch gap-2">
-      <FormTextInput v-model="url" icon="i-ph:link-simple-duotone" :placeholder="$t('landing.reviewUrl')" class="min-w-0 flex-1">
+      <FormTextInput v-model="url" v-describe-input icon="i-ph:link-simple-duotone" :placeholder="$t('landing.reviewUrl')" class="min-w-0 flex-1">
         <template #prefix>
           <span class="sr-only">{{ $t('landing.reviewUrl') }}</span>
         </template>
@@ -44,9 +59,9 @@ function open() {
         {{ $t('landing.open') }}
       </ActionButton>
     </div>
-    <div :id="descriptionId" class="flex flex-col gap-2 text-xs leading-relaxed">
-      <p v-if="hint" class="op-fade">
-        {{ hint }}
+    <div class="flex flex-col gap-2 text-xs leading-relaxed">
+      <p :id="descriptionId" :class="hint ? 'op-fade' : 'sr-only'">
+        {{ hint || providerHint }}
       </p>
       <dl class="flex flex-col gap-1">
         <div v-for="example in examples" :key="example.provider">
