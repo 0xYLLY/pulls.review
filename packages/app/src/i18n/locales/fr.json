@@ -25,8 +25,10 @@
   "landing": {
     "dropHint": "Déposez pour charger votre fichier diff / .patch",
     "tagline": "Regroupe les fichiers modifiés, résume l'essentiel, et vous les fait relire un périmètre à la fois. Tout fonctionne localement dans votre navigateur.",
-    "documentTitle": "Des revues de pull requests claires et organisées",
+    "documentTitle": "Des revues de code claires et organisées",
     "open": "Ouvrir",
+    "reviewUrl": "URL de la revue",
+    "urlExample": "Exemple {provider}",
     "pasteHint": "Collez l'URL d'une pull request GitHub ou d'une merge request GitLab, ou choisissez une démo ci-dessous.",
     "recentlyViewed": "// vus récemment",
     "recentRepositories": "// dépôts consultés récemment",
@@ -43,7 +45,7 @@
       "tests": "Tests",
       "docs": "Docs et dépendances"
     },
-    "uploadTitle": "Relire un diff sans PR",
+    "uploadTitle": "Relire un diff",
     "uploadDescription": "Importez ou collez un unified diff, ou déposez un fichier {diff} / {patch} n'importe où sur cette page.",
     "uploadButton": "Importer un diff",
     "embedTitle": "Utilisez-le intégré à github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Configurer l'analyse automatique avec GitHub Actions",
     "actionsDescription": "Analysez chaque pull request une fois en CI et publiez le résultat en commentaire, pour que chaque relecteur n'ait pas besoin de sa propre clé de modèle.",
     "cliTitle": "Lancez-le sur vos modifications git locales avec la CLI",
-    "cliDescription": "Relisez votre arbre de travail, un commit ou une branche avant de pousser, groupés et résumés comme une PR.",
+    "cliDescription": "Relisez votre arbre de travail, un commit ou une branche avant de pousser, groupés et résumés.",
     "viewGuide": "Voir le guide"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "Continuer"
     },
     "picker": {
-      "tagline": "Relisez vos branches locales, plages et modifications non commitées comme une pull request : regroupées, résumées, un périmètre à la fois.",
+      "tagline": "Relisez vos branches locales, plages et modifications non commitées : regroupées, résumées, un périmètre à la fois.",
       "title": "Relire les modifications locales",
       "base": "Base",
       "head": "Head",
@@ -488,7 +490,7 @@
       "branches": "Branches",
       "against": "par rapport à {base}",
       "current": "Branche actuelle",
-      "github": "Ou une pull request, une comparaison ou un commit GitHub"
+      "remote": "Ou ouvrir une revue, une comparaison ou un commit"
     }
   },
   "gitlabReview": {

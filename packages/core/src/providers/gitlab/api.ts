@@ -86,9 +86,32 @@ export async function fetchMergeRequest(client: GitlabClient, mr: MergeRequestRe
   return (await client.request(mergeRequestPath(mr), { signal })).json()
 }
 
+// Some self-managed instances fail with HTTP 500 above 30 on this endpoint alone.
+const MR_DIFF_PAGE_SIZE = 30
+
 /** One entry per changed file, up to the instance's file limit (see `GitlabMergeRequestJson.changes_count`). */
-export function fetchMergeRequestDiffs(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabDiffJson[]> {
-  return client.paginate(`${mergeRequestPath(mr)}/diffs`)
+export async function fetchMergeRequestDiffs(client: GitlabClient, mr: MergeRequestRef): Promise<GitlabDiffJson[]> {
+  const path = `${mergeRequestPath(mr)}/diffs?per_page=${MR_DIFF_PAGE_SIZE}`
+  const diffs: GitlabDiffJson[] = []
+  const seen = new Set<string>()
+  for (let page = 1; ; page++) {
+    const response = await client.request(`${path}&page=${page}`)
+    const batch: GitlabDiffJson[] = await response.json()
+    // A proxy ignoring the page parameter must not loop or duplicate files.
+    const paths = JSON.stringify(batch.map(file => [file.old_path, file.new_path]))
+    if (seen.has(paths))
+      throw new Error('GitLab returned a repeated merge request diff page')
+    seen.add(paths)
+    diffs.push(...batch)
+
+    // An empty header explicitly ends the listing. When the header is hidden,
+    // probe after every full page, including an exact multiple of the page size.
+    const next = response.headers.get('x-next-page')
+    if (next === '' || (next === null && batch.length < MR_DIFF_PAGE_SIZE))
+      return diffs
+    if (next !== null && next !== String(page + 1))
+      throw new Error('GitLab returned an invalid next merge request diff page')
+  }
 }
 
 /** Newest first, as GitLab lists them. */

@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Loslassen, um deine diff- / .patch-Datei zu laden",
     "tagline": "Gruppiert geänderte Dateien, fasst das Wesentliche zusammen und lässt dich Bereich für Bereich reviewen. Alles läuft lokal in deinem Browser.",
-    "documentTitle": "Pull-Request-Reviews klar und übersichtlich",
+    "documentTitle": "Code-Reviews klar und übersichtlich",
     "open": "Öffnen",
-    "pasteHint": "Füge eine beliebige GitHub-Pull-Request- oder GitLab-Merge-Request-URL ein oder wähle unten eine Demo.",
+    "reviewUrl": "Review-URL",
+    "urlExample": "Beispiel für {provider}",
+    "pasteHint": "Füge eine GitHub-Pull-Request- oder GitLab-Merge-Request-URL ein oder wähle unten eine Demo.",
     "recentlyViewed": "// zuletzt angesehen",
     "recentRepositories": "// zuletzt angesehene Repositories",
     "tryDemos": "// Demos ausprobieren",
@@ -43,7 +45,7 @@
       "tests": "Tests",
       "docs": "Doku & Abhängigkeiten"
     },
-    "uploadTitle": "Ein Diff ohne PR reviewen",
+    "uploadTitle": "Ein Diff reviewen",
     "uploadDescription": "Lade ein Unified Diff hoch oder füge es ein, oder ziehe eine {diff}- / {patch}-Datei irgendwo auf diese Seite.",
     "uploadButton": "Diff hochladen",
     "embedTitle": "Eingebettet auf github.com nutzen",
@@ -55,7 +57,7 @@
     "actionsTitle": "Automatische Analyse mit GitHub Actions einrichten",
     "actionsDescription": "Jeden Pull Request einmal in der CI analysieren und das Ergebnis als PR-Kommentar posten, damit nicht jeder Reviewer einen eigenen Modell-Key braucht.",
     "cliTitle": "Lokale Git-Änderungen mit der CLI prüfen",
-    "cliDescription": "Prüfe Working Tree, einen Commit oder einen Branch vor dem Push, gruppiert und zusammengefasst wie ein PR.",
+    "cliDescription": "Prüfe Working Tree, einen Commit oder einen Branch vor dem Push, gruppiert und zusammengefasst.",
     "viewGuide": "Anleitung ansehen"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "Weiter"
     },
     "picker": {
-      "tagline": "Reviewe lokale Branches, Bereiche und nicht committete Änderungen wie einen Pull Request: gruppiert, zusammengefasst, ein Bereich nach dem anderen.",
+      "tagline": "Reviewe lokale Branches, Bereiche und nicht committete Änderungen: gruppiert, zusammengefasst, ein Bereich nach dem anderen.",
       "title": "Lokale Änderungen reviewen",
       "base": "Basis",
       "head": "Head",
@@ -488,7 +490,7 @@
       "branches": "Branches",
       "against": "gegen {base}",
       "current": "Ausgecheckt",
-      "github": "Oder ein GitHub-Pull-Request, -Vergleich oder -Commit"
+      "remote": "Oder ein Review, einen Vergleich oder einen Commit öffnen"
     }
   },
   "gitlabReview": {

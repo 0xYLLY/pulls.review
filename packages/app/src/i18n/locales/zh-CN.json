@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "拖放以加载 diff / .patch 文件",
     "tagline": "对变更文件分组、总结要点，一个范围一个范围地审阅。所有内容都在你的浏览器中本地运行。",
-    "documentTitle": "清晰有序的拉取请求审阅",
+    "documentTitle": "清晰有序的代码审阅",
     "open": "打开",
-    "pasteHint": "粘贴任意 GitHub pull request 或 GitLab merge request 链接，或选择下方的示例。",
+    "reviewUrl": "审阅链接",
+    "urlExample": "{provider} 示例",
+    "pasteHint": "粘贴 GitHub pull request 或 GitLab merge request 链接，或选择下方的示例。",
     "recentlyViewed": "// 最近查看",
     "recentRepositories": "// 最近查看的仓库",
     "tryDemos": "// 试试示例",
@@ -43,7 +45,7 @@
       "tests": "测试",
       "docs": "文档与依赖"
     },
-    "uploadTitle": "无需 PR 审阅 diff",
+    "uploadTitle": "审阅差异",
     "uploadDescription": "上传或粘贴 unified diff，或将 {diff} / {patch} 文件拖放到本页任意位置。",
     "uploadButton": "上传 diff",
     "embedTitle": "嵌入到 github.com 中使用",
@@ -55,7 +57,7 @@
     "actionsTitle": "通过 GitHub Actions 设置自动分析",
     "actionsDescription": "在 CI 中对每个拉取请求分析一次，并将结果作为 PR 评论发布，审阅者无需各自准备模型密钥。",
     "cliTitle": "通过 CLI 用于本地 git 改动",
-    "cliDescription": "在推送之前，像审阅 PR 一样分组并总结你的工作区、某个提交或某个分支。",
+    "cliDescription": "在推送之前，分组并总结你的工作区、某个提交或某个分支。",
     "viewGuide": "查看指南"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "继续"
     },
     "picker": {
-      "tagline": "像审查 Pull Request 一样审查本地分支、范围和未提交的更改：分组、摘要、逐个范围查看。",
+      "tagline": "审查本地分支、范围和未提交的更改：分组、摘要、逐个范围查看。",
       "title": "审查本地更改",
       "base": "基准",
       "head": "头部",
@@ -488,7 +490,7 @@
       "branches": "分支",
       "against": "对比 {base}",
       "current": "当前分支",
-      "github": "或打开 GitHub 的 Pull Request、比较或提交"
+      "remote": "或打开审阅、比较或提交"
     }
   },
   "gitlabReview": {

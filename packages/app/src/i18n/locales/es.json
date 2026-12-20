@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Suelta para cargar tu archivo diff / .patch",
     "tagline": "Agrupa los archivos cambiados, resume lo importante y revísalos ámbito por ámbito. Todo funciona localmente en tu navegador.",
-    "documentTitle": "Revisiones de pull requests claras y organizadas",
+    "documentTitle": "Revisiones de código claras y organizadas",
     "open": "Abrir",
-    "pasteHint": "Pega la URL de cualquier pull request de GitHub o merge request de GitLab, o elige una demo abajo.",
+    "reviewUrl": "URL de revisión",
+    "urlExample": "Ejemplo de {provider}",
+    "pasteHint": "Pega la URL de un pull request de GitHub o merge request de GitLab, o elige una demo abajo.",
     "recentlyViewed": "// vistos recientemente",
     "recentRepositories": "// repositorios vistos recientemente",
     "tryDemos": "// prueba algunas demos",
@@ -43,7 +45,7 @@
       "tests": "Pruebas",
       "docs": "Docs y dependencias"
     },
-    "uploadTitle": "Revisa un diff sin PR",
+    "uploadTitle": "Revisa un diff",
     "uploadDescription": "Sube o pega un unified diff, o suelta un archivo {diff} / {patch} en cualquier parte de esta página.",
     "uploadButton": "Subir un diff",
     "embedTitle": "Úsalo integrado en github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Configura el análisis automático con GitHub Actions",
     "actionsDescription": "Analiza cada pull request una vez en CI y publica el resultado como comentario, para que cada revisor no necesite su propia clave de modelo.",
     "cliTitle": "Ejecútalo sobre cambios locales de git con la CLI",
-    "cliDescription": "Revisa tu árbol de trabajo, un commit o una rama antes de hacer push, agrupado y resumido como un PR.",
+    "cliDescription": "Revisa tu árbol de trabajo, un commit o una rama antes de hacer push, agrupado y resumido.",
     "viewGuide": "Ver guía"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "Continuar"
     },
     "picker": {
-      "tagline": "Revisa tus ramas locales, rangos y cambios sin confirmar como un pull request: agrupados, resumidos, un ámbito a la vez.",
+      "tagline": "Revisa tus ramas locales, rangos y cambios sin confirmar: agrupados, resumidos, un ámbito a la vez.",
       "title": "Revisar cambios locales",
       "base": "Base",
       "head": "Head",
@@ -488,7 +490,7 @@
       "branches": "Ramas",
       "against": "frente a {base}",
       "current": "Rama actual",
-      "github": "O un pull request, comparación o commit de GitHub"
+      "remote": "O abre una revisión, comparación o commit"
     }
   },
   "gitlabReview": {

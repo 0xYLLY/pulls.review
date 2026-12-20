@@ -25,9 +25,11 @@
   "landing": {
     "dropHint": "Lepaskan untuk memuat berkas diff / .patch Anda",
     "tagline": "Mengelompokkan berkas yang berubah, merangkum yang penting, dan meninjaunya satu lingkup sekaligus. Semuanya berjalan lokal di browser Anda.",
-    "documentTitle": "Tinjauan pull request yang jelas dan teratur",
+    "documentTitle": "Tinjauan kode yang jelas dan teratur",
     "open": "Buka",
-    "pasteHint": "Tempel URL pull request GitHub atau merge request GitLab mana pun, atau pilih demo di bawah.",
+    "reviewUrl": "URL tinjauan",
+    "urlExample": "Contoh {provider}",
+    "pasteHint": "Tempel URL pull request GitHub atau merge request GitLab, atau pilih demo di bawah.",
     "recentlyViewed": "// baru dilihat",
     "recentRepositories": "// repositori yang baru dilihat",
     "tryDemos": "// coba beberapa demo",
@@ -43,7 +45,7 @@
       "tests": "Pengujian",
       "docs": "Dokumentasi & dependensi"
     },
-    "uploadTitle": "Tinjau diff tanpa PR",
+    "uploadTitle": "Tinjau diff",
     "uploadDescription": "Unggah atau tempel unified diff, atau seret berkas {diff} / {patch} ke mana saja di halaman ini.",
     "uploadButton": "Unggah diff",
     "embedTitle": "Gunakan tertanam di github.com",
@@ -55,7 +57,7 @@
     "actionsTitle": "Siapkan analisis otomatis dengan GitHub Actions",
     "actionsDescription": "Analisis setiap pull request sekali di CI dan kirim hasilnya sebagai komentar PR, jadi setiap reviewer tidak perlu kunci model sendiri.",
     "cliTitle": "Jalankan pada perubahan git lokal dengan CLI",
-    "cliDescription": "Tinjau working tree, sebuah commit, atau branch sebelum push, dikelompokkan dan diringkas seperti PR.",
+    "cliDescription": "Tinjau working tree, sebuah commit, atau branch sebelum push, dikelompokkan dan diringkas.",
     "viewGuide": "Lihat panduan"
   },
   "guide": {
@@ -477,7 +479,7 @@
       "submit": "Lanjutkan"
     },
     "picker": {
-      "tagline": "Tinjau branch lokal, rentang, dan perubahan yang belum di-commit seperti pull request: dikelompokkan, diringkas, satu cakupan setiap kali.",
+      "tagline": "Tinjau branch lokal, rentang, dan perubahan yang belum di-commit: dikelompokkan, diringkas, satu cakupan setiap kali.",
       "title": "Tinjau perubahan lokal",
       "base": "Basis",
       "head": "Head",
@@ -488,7 +490,7 @@
       "branches": "Branch",
       "against": "terhadap {base}",
       "current": "Branch saat ini",
-      "github": "Atau pull request, perbandingan, atau commit GitHub"
+      "remote": "Atau buka tinjauan, perbandingan, atau commit"
     }
   },
   "gitlabReview": {

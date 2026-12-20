@@ -2,9 +2,8 @@
 import type { LandingGuide } from '../components/landing/LandingGuideModal.vue'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
-import FormTextInput from '@antfu/design/components/Form/FormTextInput.vue'
 import { serializeRepositoryRef } from '@pulls.review/core/types'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AppFooter from '../components/AppFooter.vue'
@@ -15,6 +14,7 @@ import ExternalLink from '../components/landing/ExternalLink.vue'
 import LandingDemo from '../components/landing/LandingDemo.vue'
 import LandingGuideModal from '../components/landing/LandingGuideModal.vue'
 import LandingHero from '../components/landing/LandingHero.vue'
+import ReviewUrlForm from '../components/landing/ReviewUrlForm.vue'
 import LoadDiffModal from '../components/load/LoadDiffModal.vue'
 import RepositoryPill from '../components/RepositoryPill.vue'
 import { UPLOAD_SESSION_STORAGE_KEY } from '../composables/uploadSession'
@@ -22,7 +22,7 @@ import { useDocumentTitle } from '../composables/useDocumentTitle'
 import { useRecentDiffs } from '../composables/useRecentDiffs'
 import { useRecentRepositories } from '../composables/useRecentRepositories'
 import { formatTimeAgo } from '../i18n/time-ago'
-import { routeForRef, routeFromUrl } from '../source-routes'
+import { routeForRef } from '../source-routes'
 
 const DEMO_PRS = [
   { owner: 'antfu', repo: 'pulls.review', number: 45, state: 'merged', title: 'feat: review any GitHub compare range or single commit' },
@@ -34,16 +34,8 @@ const DEMO_FROM = 'github-actions[bot]'
 
 const router = useRouter()
 const { locale, t } = useI18n()
-const url = ref('')
 const loadDiffOpen = ref(false)
 const guide = ref<LandingGuide>()
-
-const parsed = computed(() => routeFromUrl(url.value))
-
-function go() {
-  if (parsed.value)
-    router.push(parsed.value)
-}
 
 async function loadFile(file: File) {
   const text = await file.text()
@@ -105,28 +97,12 @@ useDocumentTitle(() => t('landing.documentTitle'), ' - ')
 
     <main class="mxa max-w-6xl w-full flex flex-1 flex-col gap-20 px-6 py-16 sm:py-20">
       <section class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
-        <div class="flex flex-col gap-8">
+        <div class="min-w-0 flex flex-col gap-8">
           <LandingHero />
           <p class="max-w-md text-sm leading-relaxed op-fade">
             {{ $t('landing.tagline') }}
           </p>
-          <div class="max-w-md flex flex-col gap-2">
-            <form class="flex items-stretch gap-2" @submit.prevent="go">
-              <FormTextInput v-model="url" icon="i-ph:link-simple-duotone" placeholder="https://github.com/owner/repo/pull/123" class="flex-1" />
-              <ActionButton
-                type="submit"
-                variant="primary"
-                class="pl-3 pr-4"
-                icon="i-ph-arrow-right-bold"
-                :disabled="!parsed"
-              >
-                {{ $t('landing.open') }}
-              </ActionButton>
-            </form>
-            <p class="text-xs op-fade">
-              {{ $t('landing.pasteHint') }}
-            </p>
-          </div>
+          <ReviewUrlForm :hint="$t('landing.pasteHint')" @open="router.push($event)" />
         </div>
 
         <LandingDemo class="min-w-0 w-full" />

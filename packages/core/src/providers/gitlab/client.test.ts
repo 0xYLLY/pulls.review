@@ -41,12 +41,12 @@ describe('createGitlabClient', () => {
       : json([3], 200, { 'x-next-page': '' }))
     vi.stubGlobal('fetch', fetchMock)
 
-    const items = await createGitlabClient('gitlab.com').paginate<number>('/projects/g%2Fp/merge_requests/1/diffs?x=1')
+    const items = await createGitlabClient('gitlab.com').paginate<number>('/projects/g%2Fp/merge_requests/1/commits?x=1')
 
     expect(items).toEqual([1, 2, 3])
     expect(fetchMock.mock.calls.map(call => call[0])).toEqual([
-      'https://gitlab.com/api/v4/projects/g%2Fp/merge_requests/1/diffs?x=1&per_page=100&page=1',
-      'https://gitlab.com/api/v4/projects/g%2Fp/merge_requests/1/diffs?x=1&per_page=100&page=2',
+      'https://gitlab.com/api/v4/projects/g%2Fp/merge_requests/1/commits?x=1&per_page=100&page=1',
+      'https://gitlab.com/api/v4/projects/g%2Fp/merge_requests/1/commits?x=1&per_page=100&page=2',
     ])
   })
 

@@ -93,7 +93,7 @@ const approvals = { approved_by: [{ user: bob, approved_at: '2026-10-02T08:00:00
 /** `GET` responses by URL, as the app requests them (first pages only: nothing here needs a second). */
 export const MERGE_REQUEST_RESPONSES: Record<string, unknown> = {
   [API]: mergeRequest,
-  [`${API}/diffs?per_page=100&page=1`]: diffs,
+  [`${API}/diffs?per_page=30&page=1`]: diffs,
   [`${API}/commits?per_page=100&page=1`]: commits,
   [`${API}/raw_diffs`]: rawDiff,
   [`${API}/discussions?per_page=100&page=1`]: discussions,
